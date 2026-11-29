@@ -10,6 +10,11 @@ import {
   LoadDemandSummaryTool,
   PowerFactorCompensationTool,
 } from "./electrician/power-tools";
+import {
+  BreakerRcdSelectorTool,
+  MotorStarDeltaTool,
+  TwoWaySwitchWiringTool,
+} from "./electrician/protection-motor-tools";
 
 export function ElectricianTools({ toolId }: { toolId: string }) {
   if (toolId === "ac-power-current") return <AcPowerCurrentTool />;
@@ -18,5 +23,8 @@ export function ElectricianTools({ toolId }: { toolId: string }) {
   if (toolId === "cable-ampacity") return <CableAmpacityTool />;
   if (toolId === "voltage-drop") return <VoltageDropTool />;
   if (toolId === "conduit-tray-fill") return <ConduitTrayFillTool />;
+  if (toolId === "breaker-rcd-selector") return <BreakerRcdSelectorTool />;
+  if (toolId === "motor-star-delta") return <MotorStarDeltaTool />;
+  if (toolId === "two-way-switch-wiring") return <TwoWaySwitchWiringTool />;
   return null;
 }

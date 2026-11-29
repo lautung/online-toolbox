@@ -6,13 +6,13 @@ import { filterTools } from "./tool-search";
 
 describe("ToolRegistry", () => {
   it("contains the target catalog count and preserves its category totals", () => {
-    expect(toolRegistry.all()).toHaveLength(248);
-    expect(categories.map((category) => toolRegistry.categoryCount(category.id))).toEqual([6, 14, 27, 12, 69, 8, 46, 34, 6, 17, 6, 3]);
+    expect(toolRegistry.all()).toHaveLength(251);
+    expect(categories.map((category) => toolRegistry.categoryCount(category.id))).toEqual([6, 14, 27, 12, 69, 8, 46, 34, 6, 17, 9, 3]);
     const coverage = toolRegistry.all().reduce<Record<string, number>>((counts, tool) => {
       counts[tool.coverage] = (counts[tool.coverage] ?? 0) + 1;
       return counts;
     }, {});
-    expect(coverage).toEqual({ full: 61, partial: 155, "catalog-only": 32 });
+    expect(coverage).toEqual({ full: 64, partial: 155, "catalog-only": 32 });
   });
 
   it("provides a stable lookup, resolves execution groups, and searches metadata and keywords", () => {
@@ -27,6 +27,9 @@ describe("ToolRegistry", () => {
     expect(toolRegistry.getBySlug("cable-ampacity")).toMatchObject({ executor: "electrician", coverage: "full", category: "electrician" });
     expect(toolRegistry.getBySlug("voltage-drop")).toMatchObject({ executor: "electrician", coverage: "full", category: "electrician" });
     expect(toolRegistry.getBySlug("conduit-tray-fill")).toMatchObject({ executor: "electrician", coverage: "full", category: "electrician" });
+    expect(toolRegistry.getBySlug("breaker-rcd-selector")).toMatchObject({ executor: "electrician", coverage: "full", category: "electrician" });
+    expect(toolRegistry.getBySlug("motor-star-delta")).toMatchObject({ executor: "electrician", coverage: "full", category: "electrician" });
+    expect(toolRegistry.getBySlug("two-way-switch-wiring")).toMatchObject({ executor: "electrician", coverage: "full", category: "electrician" });
     expect(toolRegistry.getBySlug("rubik-tutorial")).toMatchObject({ executor: "catalog", coverage: "catalog-only" });
     expect(toolRegistry.getBySlug("diff")?.coverage).toBe("partial");
     expect(toolRegistry.getBySlug("zh-convert")?.coverage).toBe("partial");

@@ -1996,4 +1996,28 @@ export const expandedToolSeeds = [
     iconEmoji: "🧵",
     keywords: ["conduit fill","tray fill","穿管","桥架","填充率","线管","JDG","SC","PVC管","外径","平方线","涡流","成束折减"],
   },
+  {
+    slug: "breaker-rcd-selector",
+    title: "断路器与漏保选型",
+    description: "按负载场景匹配 B/C/D 脱扣曲线与 6–125 A MCB / 160–630 A MCCB 优先序列·支持标称截面 B1 30°C 参考载流量 Iz 快选校验 Ib ≤ In ≤ Iz·>125 A 干线禁用 30mA 瞬时漏保",
+    categoryId: "electrician",
+    iconEmoji: "🛡️",
+    keywords: ["breaker","rcd","rcbo","mcb","mccb","断路器","空开","漏保","漏电保护器","脱扣曲线","B型","C型","D型","30mA","强电","平方线"],
+  },
+  {
+    slug: "motor-star-delta",
+    title: "三相电机与星三角起动",
+    description: "同屏对比 2 A/kW 经验速算与铭牌精算额定电流·DOL 5–7 IN 与 Y-Δ 1/3 起动电流及转矩·KM1/KM2/KM3 接触器与热继电器主线 1.0–1.05 IN / 相内 0.58 IN 整定·交互双态 SVG",
+    categoryId: "electrician",
+    iconEmoji: "⚙️",
+    keywords: ["star delta","motor","starter","contactor","thermal relay","星三角","三相电机","异步电动机","接触器","热继电器","起动电流","380V","强电"],
+  },
+  {
+    slug: "two-way-switch-wiring",
+    title: "双控与多控开关接线仿真",
+    description: "一开单控/一开双控/三地多控（含中途开关）/双开双控 4 种拓扑交互点击 SVG 仿真·L 相线/控制跳线/N 中性线/PE 保护导体导通高亮·穿管根数核对表与零线误入开关故障演示",
+    categoryId: "electrician",
+    iconEmoji: "💡",
+    keywords: ["two way switch","wiring","intermediate switch","双控开关","多控开关","中途开关","双开双控","零线误入开关","接线图","穿管根数","强电"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];

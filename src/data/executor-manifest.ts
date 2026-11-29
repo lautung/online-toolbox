@@ -67,6 +67,9 @@ export const EXECUTOR_MANIFEST = [
       "cable-ampacity",
       "voltage-drop",
       "conduit-tray-fill",
+      "breaker-rcd-selector",
+      "motor-star-delta",
+      "two-way-switch-wiring",
     ],
   },
   {
