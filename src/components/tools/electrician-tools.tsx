@@ -6,6 +6,11 @@ import {
   VoltageDropTool,
 } from "./electrician/cable-tools";
 import {
+  IpSelvSafetyTool,
+  LightingIlluminanceTool,
+  WiringColorGroundingTool,
+} from "./electrician/lighting-safety-tools";
+import {
   AcPowerCurrentTool,
   LoadDemandSummaryTool,
   PowerFactorCompensationTool,
@@ -26,5 +31,8 @@ export function ElectricianTools({ toolId }: { toolId: string }) {
   if (toolId === "breaker-rcd-selector") return <BreakerRcdSelectorTool />;
   if (toolId === "motor-star-delta") return <MotorStarDeltaTool />;
   if (toolId === "two-way-switch-wiring") return <TwoWaySwitchWiringTool />;
+  if (toolId === "lighting-illuminance") return <LightingIlluminanceTool />;
+  if (toolId === "wiring-color-grounding") return <WiringColorGroundingTool />;
+  if (toolId === "ip-selv-safety") return <IpSelvSafetyTool />;
   return null;
 }

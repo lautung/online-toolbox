@@ -70,6 +70,9 @@ export const EXECUTOR_MANIFEST = [
       "breaker-rcd-selector",
       "motor-star-delta",
       "two-way-switch-wiring",
+      "lighting-illuminance",
+      "wiring-color-grounding",
+      "ip-selv-safety",
     ],
   },
   {

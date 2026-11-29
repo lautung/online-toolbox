@@ -590,3 +590,117 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 照明与强电安全速查板块：页签、色标条与自适应 SVG 容器 */
+.tabStrip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  max-width: 100%;
+}
+
+.tabButton {
+  min-height: 34px;
+  padding: 6px 12px;
+  color: var(--text-soft);
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tabButton:hover {
+  color: var(--text);
+}
+
+.tabButtonActive {
+  color: #fff;
+  background: #16a34a;
+}
+
+.colorSwatch {
+  display: inline-block;
+  width: 28px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  vertical-align: middle;
+  margin-right: 8px;
+}
+
+.svgWrap {
+  width: 100%;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.svgResponsive {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.svgDangerRect {
+  fill: color-mix(in srgb, #dc2626 11%, var(--surface));
+  stroke: #dc2626;
+  stroke-width: 1.25;
+}
+
+.svgDangerText {
+  fill: #b91c1c;
+}
+
+:global(:root[data-theme="dark"]) .svgDangerText {
+  fill: #fca5a5;
+}
+
+.sectionSpacer {
+  margin-top: 16px;
+}
+
+.digitGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(105px, 1fr));
+  gap: 6px;
+}
+
+.digitButton {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+}
+
+.digitButton:hover {
+  border-color: #16a34a;
+}
+
+.digitButtonActive {
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 14%, var(--surface));
+}
+
+.digitButton strong {
+  font-size: 12px;
+}
+
+.digitButton span {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.3;
+}

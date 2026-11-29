@@ -2020,4 +2020,28 @@ export const expandedToolSeeds = [
     iconEmoji: "💡",
     keywords: ["two way switch","wiring","intermediate switch","双控开关","多控开关","中途开关","双开双控","零线误入开关","接线图","穿管根数","强电"],
   },
+  {
+    slug: "lighting-illuminance",
+    title: "室内照明照度与 LPD 估算",
+    description: "GB/T 50034-2024 与 GB 55015-2021 19 类场所预设·利用系数法照度与灯具盏数施工估算·LPD 限值与 RI ≤ 1 放宽校核·住宅整户与频闪 SVM 提示",
+    categoryId: "electrician",
+    iconEmoji: "💡",
+    keywords: ["lighting","illuminance","LPD","电工","强电","照度计算","照明功率密度","室形指数","灯具盏数","GB 50034","GB 55015","频闪"],
+  },
+  {
+    slug: "wiring-color-grounding",
+    title: "相序线色与接地规范",
+    description: "GB/T 6995.2 / GB 50303 / GB/T 7947 交直流相序与保护导体（PE）与中性线（N）线色速查·TN-S / TN-C-S / TT 接地拓扑示意·TT 接触电压校验与 500V 兆欧表绝缘规范",
+    categoryId: "electrician",
+    iconEmoji: "🔌",
+    keywords: ["wiring color","grounding","PE","PEN","TN-S","TN-C-S","TT","电工","强电","380V","220V","相序线色","接地规范","兆欧表","绝缘电阻"],
+  },
+  {
+    slug: "ip-selv-safety",
+    title: "IP 防护等级与 SELV 安全电压",
+    description: "GB/T 4208-2017 IP00–IP69 特征数字交互解码·IPX7/8/9 不向下兼容喷水提示·干燥/潮湿/浸水环境 SELV 安全特低电压限值与人体摆脱/RCD 阈值速查",
+    categoryId: "electrician",
+    iconEmoji: "🛡️",
+    keywords: ["IP防护","IP65","IP67","IP69","SELV","RCD","电工","强电","防护等级","安全电压","特低电压","防尘防水","电击阈值"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];
