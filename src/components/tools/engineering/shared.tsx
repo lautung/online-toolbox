@@ -112,7 +112,7 @@ export function TierADisclaimer({
   return (
     <div className={styles.safetyDisclaimerA}>
       <strong>工程估算提示：</strong>
-      本结果仅为<strong>工程估算</strong>与复核参考，不替代设计院文件或验收结论；参数输入与计算均在浏览器
+      本结果仅为<strong>工程估算</strong>与复核参考，不替代正式设计计算书及审图结论；参数输入与计算均在浏览器
       <strong>本地处理</strong>，不上传服务端；最终方案与选型须由
       {domain === "electrical"
         ? "注册电气工程师依据现行国标及厂家试验报告核定。"

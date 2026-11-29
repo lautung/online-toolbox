@@ -862,7 +862,7 @@ export function solveGroundingResistance(
     const alpha1 = (3 * Math.log(perimL0 / sqrtS) - 0.2) * (sqrtS / perimL0);
     const re =
       0.213 * (rho / sqrtS) * (1 + bFactor) +
-      (rho / (2 * Math.PI * totalL)) * (Math.log(areaS / (depth * dM)) - 5 * bFactor);
+      (rho / (2 * Math.PI * totalL)) * (Math.log(areaS / (9 * depth * dM)) - 5 * bFactor);
     if (!Number.isFinite(re) || re <= 0 || !Number.isFinite(alpha1) || alpha1 <= 0) {
       return invalidResult("复合接地网几何比例异常，请核查网格面积、埋深与导体尺寸。");
     }

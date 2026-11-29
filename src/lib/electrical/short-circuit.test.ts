@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  DYN11_CATALOG_CAPACITIES_KVA,
   LV_EARTH_FAULT_PRESETS,
   SHORT_CIRCUIT_PRESETS,
   THERMAL_STABILITY_PRESETS,
@@ -271,6 +272,17 @@ describe("solveLvEarthFaultLoop (0.4 kV R+jX complex loop impedance)", () => {
     expect(LV_EARTH_FAULT_PRESETS.length).toBeGreaterThanOrEqual(3);
     for (const preset of LV_EARTH_FAULT_PRESETS) {
       expect(solveLvEarthFaultLoop(preset.data).valid).toBe(true);
+    }
+    expect(DYN11_CATALOG_CAPACITIES_KVA.length).toBeGreaterThanOrEqual(10);
+    for (const cap of DYN11_CATALOG_CAPACITIES_KVA) {
+      const res = solveLvEarthFaultLoop({
+        ...LV_EARTH_FAULT_PRESETS[0].data,
+        transformerSourceMode: "dyn11-catalog",
+        transformerKva: cap,
+      });
+      expect(res.valid).toBe(true);
+      expect(res.rTransMohm).toBeGreaterThan(0);
+      expect(res.xTransMohm).toBeGreaterThan(0);
     }
   });
 });

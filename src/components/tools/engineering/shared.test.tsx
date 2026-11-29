@@ -56,6 +56,7 @@ describe("engineering/shared components", () => {
     expect(electricalHtml).toContain('role="alert"');
     expect(electricalHtml).toContain("工程估算");
     expect(electricalHtml).toContain("本地处理");
+    expect(electricalHtml).toContain("不替代正式设计计算书及审图结论");
     expect(electricalHtml).toContain("<strong>GB 55024-2022</strong>（3.2.1）");
     expect(structuralHtml).toContain('data-engineering-domain="structural"');
     expect(structuralHtml).toContain("极限状态");

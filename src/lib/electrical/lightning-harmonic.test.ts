@@ -289,12 +289,12 @@ describe("solveGroundingResistance (GB/T 50065-2011 / GB 55024-2022)", () => {
     expect(gridExceeds.equivalentDiameterM).toBeCloseTo(0.02, 4);
     expect(gridExceeds.gridAreaM2).toBe(1200);
     expect(gridExceeds.gridPerimeterM).toBe(140);
-    // Formula A.0.3 gives ~1.51 Ω (> 1 Ω shared limit)
-    expect(gridExceeds.estimatedResistanceOhm).toBeCloseTo(1.51, 1);
+    // Formula A.0.3 (with Eq. A.0.3-3 ln(S/(9hd))) gives ~1.39 Ω (> 1 Ω shared limit)
+    expect(gridExceeds.estimatedResistanceOhm).toBeCloseTo(1.39, 1);
     expect(gridExceeds.compliant).toBe(false);
     expect(gridExceeds.overallSeverity).toBe("danger");
 
-    // With ρ = 50 Ω·m -> Rn ~ 0.75 Ω <= 1 Ω
+    // With ρ = 50 Ω·m -> Rn ~ 0.70 Ω <= 1 Ω
     const gridPasses = solveGroundingResistance({
       scenario: "shared",
       soilResistivityOhmM: 50,
@@ -313,7 +313,7 @@ describe("solveGroundingResistance (GB/T 50065-2011 / GB 55024-2022)", () => {
       horizontalLengthM: 40,
       horizontalShapeFactorA: -0.56,
     });
-    expect(gridPasses.estimatedResistanceOhm).toBeCloseTo(0.75, 1);
+    expect(gridPasses.estimatedResistanceOhm).toBeCloseTo(0.7, 1);
     expect(gridPasses.compliant).toBe(true);
   });
 
@@ -347,6 +347,8 @@ describe("solveGroundingResistance (GB/T 50065-2011 / GB 55024-2022)", () => {
     for (const preset of GROUNDING_PRESETS) {
       const res = solveGroundingResistance(preset.data);
       expect(res.valid).toBe(true);
+      expect(res.estimatedResistanceOhm).not.toBeNull();
+      expect(res.estimatedResistanceOhm!).toBeGreaterThan(0);
     }
   });
 });
