@@ -85,6 +85,9 @@ export const EXECUTOR_MANIFEST = [
       "short-circuit-current",
       "lv-earth-fault-loop",
       "thermal-stability-sizing",
+      "ups-eps-sizing",
+      "battery-backup-sizing",
+      "diesel-generator-sizing",
     ],
   },
   {
