@@ -761,7 +761,7 @@ export interface VoltageDropResult {
   readonly resistivity: number | null;
   readonly reactancePerKm: number | null;
   readonly reactanceEnabled: boolean;
-  readonly selectedSizeMm2: StandardCableSize | null;
+  readonly selectedSizeMm2: number | null;
   readonly dropVolts: number | null;
   readonly dropPct: number | null;
   readonly terminalVoltageV: number | null;
@@ -1002,10 +1002,9 @@ export function solveVoltageDrop(input: VoltageDropInput): VoltageDropResult {
 
   const resistivity = RESISTIVITY_BY_TEMP[input.tempMode][input.material];
 
-  let selectedSize: StandardCableSize | null = null;
+  let selectedSize: number | null = null;
   if (input.mode === "forward") {
-    const matched = STANDARD_CABLE_SIZES.find((s) => s === input.sizeMm2);
-    selectedSize = matched ?? (input.sizeMm2 as StandardCableSize);
+    selectedSize = forwardSize;
   } else {
     for (const size of STANDARD_CABLE_SIZES) {
       if (input.material === "aluminum" && size < 10) continue;

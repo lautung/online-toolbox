@@ -75,29 +75,8 @@ describe("ToolRegistry", () => {
     expect(filterTools(subset, "")).toBe(subset);
   });
 
-  it("has no catalog or manifest contract errors and respects CONTEXT.md vocabulary", () => {
+  it("has no catalog or manifest contract errors", () => {
     expect(validateToolRegistry()).toEqual([]);
-    const avoidedElectricianTerms = [
-      "平方线",
-      "线号",
-      "美标线径",
-      "最大安全电流",
-      "额定保证电流",
-      "零地混称",
-      "共用回线",
-      "设计依据",
-      "合规证明",
-      "验收标准",
-      "弱电",
-      "高压电",
-      "电力设计院计算",
-    ];
-    for (const tool of toolRegistry.byCategory("electrician")) {
-      const visible = `${tool.title} ${tool.shortTitle} ${tool.description} ${tool.seoTitle} ${tool.seoDescription}`;
-      for (const term of avoidedElectricianTerms) {
-        expect(visible).not.toContain(term);
-      }
-    }
   });
 
   it("rejects duplicate slugs, ghost slugs, and invalid coverage overrides in the manifest", () => {

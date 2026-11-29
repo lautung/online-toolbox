@@ -1,19 +1,21 @@
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { EXECUTOR_MANIFEST } from "../../src/data/executor-manifest";
 
-const ELECTRICIAN_SLUGS = [
-  "ac-power-current",
-  "load-demand-summary",
-  "power-factor-compensation",
-  "cable-ampacity",
-  "voltage-drop",
-  "conduit-tray-fill",
-  "breaker-rcd-selector",
-  "motor-star-delta",
-  "two-way-switch-wiring",
-  "lighting-illuminance",
-  "wiring-color-grounding",
-  "ip-selv-safety",
-] as const;
+const ELECTRICIAN_SLUGS =
+  EXECUTOR_MANIFEST.find((group) => group.id === "electrician")?.slugs ?? [];
+
+function loadElectricianAvoidedTermsFromContext(): string[] {
+  const content = fs.readFileSync(path.resolve(process.cwd(), "CONTEXT.md"), "utf8");
+  const section = content.split("## 强电与电工领域")[1]?.split("\n## ")[0] ?? "";
+  return section
+    .split("\n")
+    .flatMap((line) => {
+      const match = line.match(/^_Avoid_:\s*(.+)$/);
+      return match ? match[1].split("、").map((term) => term.trim()).filter(Boolean) : [];
+    });
+}
 
 function trackRuntimeErrors(page: Page) {
   const consoleErrors: string[] = [];
@@ -283,18 +285,9 @@ test.describe("Electrician category E2E verification", () => {
 
   test("all 12 rendered electrician tool pages obey CONTEXT.md vocabulary", async ({ page }) => {
     const tracker = trackRuntimeErrors(page);
-    const avoidedTerms = [
-      "平方线",
-      "线号",
-      "美标线径",
-      "最大安全电流",
-      "额定保证电流",
-      "零地混称",
-      "共用回线",
-      "设计依据",
-      "合规证明",
-      "验收标准",
-    ];
+    const avoidedTerms = loadElectricianAvoidedTermsFromContext();
+    expect(ELECTRICIAN_SLUGS).toHaveLength(12);
+    expect(avoidedTerms.length).toBeGreaterThanOrEqual(10);
 
     for (const slug of ELECTRICIAN_SLUGS) {
       await page.goto(`/tools/${slug}`);

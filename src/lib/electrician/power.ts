@@ -16,6 +16,19 @@ function phaseMultiplier(phase: PhaseMode): number {
   return phase === "three" ? SQRT3 : 1;
 }
 
+function tanPhiFromCos(cosPhi: number): number {
+  return Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi)) / cosPhi;
+}
+
+function calcCurrentFromActivePower(
+  phase: PhaseMode,
+  voltageV: number,
+  activePowerKw: number,
+  cosPhi: number,
+): number {
+  return (activePowerKw * 1000) / (phaseMultiplier(phase) * voltageV * cosPhi);
+}
+
 // ============================================================================
 // 1. 交流功率与电流计算（ac-power-current）
 // ============================================================================
@@ -172,7 +185,7 @@ export function solveAcPowerCurrent(input: AcPowerInput): AcPowerResult {
 
   if (input.direction === "power-to-current") {
     activePowerKw = primary;
-    currentA = (activePowerKw * 1000) / (kPhase * voltage * pf);
+    currentA = calcCurrentFromActivePower(input.phase, voltage, activePowerKw, pf);
   } else {
     currentA = primary;
     activePowerKw = (kPhase * voltage * currentA * pf) / 1000;
@@ -401,8 +414,7 @@ export function solveLoadDemandSummary(input: LoadDemandInput): LoadDemandResult
     }
 
     const pc = p * kx;
-    const tanPhi = Math.sqrt(Math.max(0, 1 - pf * pf)) / pf;
-    const qc = pc * tanPhi;
+    const qc = pc * tanPhiFromCos(pf);
     const sc = pc / pf;
 
     sumInstalledKw += p;
@@ -585,10 +597,6 @@ export const POWER_FACTOR_PRESETS: readonly PresetItem<PowerFactorInput>[] = [
   },
 ];
 
-function tanPhiFromCos(cosPhi: number): number {
-  return Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi)) / cosPhi;
-}
-
 /**
  * 计算无功补偿所需电容器容量 Qc (kvar)、补偿前后电流与线损降幅百分比。
  */
@@ -643,16 +651,20 @@ export function solvePowerFactorCompensation(input: PowerFactorInput): PowerFact
     };
   }
 
-  const kPhase = phaseMultiplier(input.phase);
   const beforeApparentKva = activePowerKw / pf1;
-  const beforeCurrentA = (activePowerKw * 1000) / (kPhase * voltage * pf1);
+  const beforeCurrentA = calcCurrentFromActivePower(input.phase, voltage, activePowerKw, pf1);
 
   const effectiveTargetPf = pf2 > pf1 ? pf2 : pf1;
   const requiredQcKvar =
     pf2 > pf1 ? activePowerKw * (tanPhiFromCos(pf1) - tanPhiFromCos(pf2)) : 0;
   const suggestedStepKvar = requiredQcKvar > 0 ? Math.ceil(requiredQcKvar / 5) * 5 : 0;
   const afterApparentKva = activePowerKw / effectiveTargetPf;
-  const afterCurrentA = (activePowerKw * 1000) / (kPhase * voltage * effectiveTargetPf);
+  const afterCurrentA = calcCurrentFromActivePower(
+    input.phase,
+    voltage,
+    activePowerKw,
+    effectiveTargetPf,
+  );
 
   const ratio = pf1 / effectiveTargetPf;
   const currentReductionPct = pf2 > pf1 ? (1 - ratio) * 100 : 0;

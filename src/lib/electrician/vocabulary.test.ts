@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { toolRegistry } from "@/lib/tool-registry";
 import {
   CABLE_AMPACITY_PRESETS,
   CABLE_OD_CATALOG,
@@ -71,8 +72,17 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 }
 
 describe("Electrician public domain vocabulary guard", () => {
-  it("keeps all exported presets, reference tables, and solver outputs free of CONTEXT.md avoided terms", () => {
+  it("keeps catalog public metadata and exported presets, tables, and solver outputs free of CONTEXT.md avoided terms", () => {
+    const catalogVisible = toolRegistry.byCategory("electrician").map((tool) => ({
+      slug: tool.slug,
+      title: tool.title,
+      shortTitle: tool.shortTitle,
+      description: tool.description,
+      seoTitle: tool.seoTitle,
+      seoDescription: tool.seoDescription,
+    }));
     const samples: unknown[] = [
+      catalogVisible,
       AC_POWER_PRESETS,
       LOAD_DEMAND_PRESETS,
       POWER_FACTOR_PRESETS,
