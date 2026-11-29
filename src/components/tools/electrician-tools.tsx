@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentType } from "react";
 import {
   CableAmpacityTool,
   ConduitTrayFillTool,
@@ -21,18 +22,22 @@ import {
   TwoWaySwitchWiringTool,
 } from "./electrician/protection-motor-tools";
 
+const ELECTRICIAN_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {
+  "ac-power-current": AcPowerCurrentTool,
+  "load-demand-summary": LoadDemandSummaryTool,
+  "power-factor-compensation": PowerFactorCompensationTool,
+  "cable-ampacity": CableAmpacityTool,
+  "voltage-drop": VoltageDropTool,
+  "conduit-tray-fill": ConduitTrayFillTool,
+  "breaker-rcd-selector": BreakerRcdSelectorTool,
+  "motor-star-delta": MotorStarDeltaTool,
+  "two-way-switch-wiring": TwoWaySwitchWiringTool,
+  "lighting-illuminance": LightingIlluminanceTool,
+  "wiring-color-grounding": WiringColorGroundingTool,
+  "ip-selv-safety": IpSelvSafetyTool,
+};
+
 export function ElectricianTools({ toolId }: { toolId: string }) {
-  if (toolId === "ac-power-current") return <AcPowerCurrentTool />;
-  if (toolId === "load-demand-summary") return <LoadDemandSummaryTool />;
-  if (toolId === "power-factor-compensation") return <PowerFactorCompensationTool />;
-  if (toolId === "cable-ampacity") return <CableAmpacityTool />;
-  if (toolId === "voltage-drop") return <VoltageDropTool />;
-  if (toolId === "conduit-tray-fill") return <ConduitTrayFillTool />;
-  if (toolId === "breaker-rcd-selector") return <BreakerRcdSelectorTool />;
-  if (toolId === "motor-star-delta") return <MotorStarDeltaTool />;
-  if (toolId === "two-way-switch-wiring") return <TwoWaySwitchWiringTool />;
-  if (toolId === "lighting-illuminance") return <LightingIlluminanceTool />;
-  if (toolId === "wiring-color-grounding") return <WiringColorGroundingTool />;
-  if (toolId === "ip-selv-safety") return <IpSelvSafetyTool />;
-  return null;
+  const ToolComponent = ELECTRICIAN_TOOL_COMPONENTS[toolId];
+  return ToolComponent ? <ToolComponent /> : null;
 }

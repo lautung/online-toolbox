@@ -36,6 +36,36 @@ describe("solveCableAmpacity", () => {
     expect(cuPvcSingleB1.activeRow?.awgApprox).toContain("14");
     expect(cuPvcSingleB1.overallSeverity).toBe("ok");
 
+    // 铜芯 PVC 3 载流 B1 25°C 旧表对照值与 Table 1.4 严格对齐
+    const cuPvcThreeB1 = solveCableAmpacity({
+      mode: "by-size",
+      phase: "three",
+      currentA: 25,
+      sizeMm2: 4,
+      material: "copper",
+      insulation: "pvc",
+      method: "B1",
+      ambientC: 30,
+      circuits: 1,
+      showLegacy25C: true,
+    });
+    expect(cuPvcThreeB1.valid).toBe(true);
+    const expectedThreeLegacy25C = new Map<number, number | null>([
+      [1.5, 17],
+      [2.5, 24],
+      [4, 31],
+      [6, 41],
+      [10, 57],
+      [16, 73],
+      [25, 95],
+      [35, 125],
+      [50, null],
+    ]);
+    for (const [size, expectedLegacy] of expectedThreeLegacy25C) {
+      const row = cuPvcThreeB1.allRows.find((r) => r.sizeMm2 === size);
+      expect(row?.legacy25C).toBe(expectedLegacy);
+    }
+
     // 铜芯 XLPE 25 mm² 三相(3载流) E 桥架 35°C 2回路 -> Itab = 127, k1 = 0.96, k2 = 0.88
     const cuXlpeThreeE = solveCableAmpacity({
       mode: "by-size",

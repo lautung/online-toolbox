@@ -93,10 +93,16 @@ test.describe("Electrician category E2E verification", () => {
     await acDetails.locator("summary").click();
     await expect(acDetails).toContainText("GB 50052-2009");
 
-    // 2. 线缆参考载流量与截面选择（cable-ampacity）：铝芯 < 10 mm² 红线 + 规范未列示拒插值
+    // 2. 线缆参考载流量与截面选择（cable-ampacity）：25°C 旧表对照 + 铝芯 < 10 mm² 红线 + 规范未列示拒插值
     await page.goto("/tools/cable-ampacity");
     await expect(page.locator(".tool-workspace-header h2")).toHaveText("线缆参考载流量与截面选择");
     await expect(page.getByRole("status").filter({ hasText: "施工估算满足载流要求" })).toBeVisible();
+    await expect(page.getByText("传统 25°C vs 现行 30°C 基准温差说明：")).toBeVisible();
+
+    await page.getByRole("button", { name: "15 kW 三相水泵" }).click();
+    await page.getByLabel("显示传统 25°C 手册对照（1.5–35 mm² 铜芯 PVC B1）").check();
+    await expect(page.locator("th", { hasText: "25°C 旧表" })).toBeVisible();
+    await expect(page.locator("tr", { hasText: "4 mm²" })).toContainText("31 A");
 
     await page.getByRole("button", { name: "商铺总配干线 45 kW" }).click();
     await expect(page.getByRole("status").filter({ hasText: "XLPE 90°C 须核对开关端子耐温等级" })).toBeVisible();
@@ -130,11 +136,16 @@ test.describe("Electrician category E2E verification", () => {
     await page.getByRole("button", { name: "In > Iz 失配红线演示" }).click();
     await expect(page.locator(".tool-error").filter({ hasText: "保护失配红线" })).toBeVisible();
 
-    // 5. 室内照明照度与 LPD 估算（lighting-illuminance）：LPD 超出国标底线红线
+    // 5. 室内照明照度与 LPD 估算（lighting-illuminance）：强制 LPD 超限红线 vs 参考 LPD 超限琥珀提醒
     await page.goto("/tools/lighting-illuminance");
     await expect(page.getByRole("status").filter({ hasText: "维持照度偏差达标" })).toBeVisible();
     await page.locator("#lt-efficacy").fill("50");
     await expect(page.locator(".tool-error").filter({ hasText: "LPD 超出国标底线" })).toBeVisible();
+
+    await page.getByRole("button", { name: /档案室 \/ 资料室/ }).click();
+    await page.locator("#lt-efficacy").fill("50");
+    await expect(page.getByRole("status").filter({ hasText: "LPD 超出参考目标值" })).toBeVisible();
+    await expect(page.locator(".tool-error").filter({ hasText: "LPD 超出" })).toHaveCount(0);
 
     tracker.assertZeroErrors();
   });

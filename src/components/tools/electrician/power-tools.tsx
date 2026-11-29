@@ -4,6 +4,7 @@ import { Plus, Trash } from "@phosphor-icons/react";
 import { useMemo, useState } from "react";
 import {
   formatElectricianNumber,
+  parseField,
   type PhaseMode,
   type PresetItem,
 } from "@/lib/electrician/common";
@@ -30,12 +31,6 @@ import {
   TierADisclaimer,
   TierCStandardDetails,
 } from "./shared";
-
-function parseField(raw: string): number {
-  const trimmed = raw.trim();
-  if (!trimmed) return Number.NaN;
-  return Number(trimmed);
-}
 
 // ============================================================================
 // 1. 交流功率与电流计算（ac-power-current）

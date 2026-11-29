@@ -27,6 +27,7 @@ import {
 } from "@/lib/electrician/cable";
 import {
   formatElectricianNumber,
+  parseField,
   type CalcMode,
   type ConductorMaterial,
   type InstallMethod,
@@ -44,12 +45,6 @@ import {
   TierADisclaimer,
   TierCStandardDetails,
 } from "./shared";
-
-function parseField(raw: string): number {
-  const trimmed = raw.trim();
-  if (!trimmed) return Number.NaN;
-  return Number(trimmed);
-}
 
 // ============================================================================
 // 1. 线缆参考载流量与截面选择（cable-ampacity）

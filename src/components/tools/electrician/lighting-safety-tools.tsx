@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatElectricianNumber, type PresetItem } from "@/lib/electrician/common";
+import { formatElectricianNumber, parseField, type PresetItem } from "@/lib/electrician/common";
 import {
   AC_WIRE_COLORS,
   DC_WIRE_COLORS,
@@ -39,12 +39,6 @@ import {
   TierBHighVoltageBanner,
   TierCStandardDetails,
 } from "./shared";
-
-function parseField(raw: string): number {
-  const trimmed = raw.trim();
-  if (!trimmed) return Number.NaN;
-  return Number(trimmed);
-}
 
 // ============================================================================
 // 1. 室内照明照度与 LPD 估算（lighting-illuminance）

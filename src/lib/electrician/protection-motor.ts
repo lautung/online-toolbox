@@ -1,20 +1,19 @@
 import {
+  COPPER_PVC_B1_30C_OPTIONS,
+  type ConductorB1Entry,
+} from "./cable";
+import {
   overallAlertSeverity,
   parsePositiveNumber,
   parsePowerFactor,
+  roundTo,
+  SQRT3,
   type AlertLevel,
   type ElectricianAlert,
   type LoadCurve,
   type PhaseMode,
   type PresetItem,
 } from "./common";
-
-const SQRT3 = Math.sqrt(3);
-
-function round2(value: number): number {
-  const rounded = Number(value.toFixed(2));
-  return Object.is(rounded, -0) ? 0 : rounded;
-}
 
 // ============================================================================
 // 1. 断路器与漏保选型（breaker-rcd-selector）
@@ -32,30 +31,7 @@ export type BreakerDeviceType = "MCB" | "MCCB" | "ACB";
 export type RcdRecommendation = "30mA-instant" | "selective-delayed" | "optional";
 export type IzSourceMode = "quick" | "manual";
 
-export interface ConductorB1Entry {
-  readonly sizeMm2: number;
-  readonly singleIzA: number;
-  readonly threeIzA: number;
-}
-
-/** GB/T 16895.6-2014 铜芯 PVC (70°C) B1 穿管敷设 30°C 基准参考载流量（A）。 */
-export const CONDUCTOR_IZ_B1_30C: readonly ConductorB1Entry[] = [
-  { sizeMm2: 1.5, singleIzA: 17.5, threeIzA: 15.5 },
-  { sizeMm2: 2.5, singleIzA: 24, threeIzA: 21 },
-  { sizeMm2: 4, singleIzA: 32, threeIzA: 28 },
-  { sizeMm2: 6, singleIzA: 41, threeIzA: 36 },
-  { sizeMm2: 10, singleIzA: 57, threeIzA: 50 },
-  { sizeMm2: 16, singleIzA: 76, threeIzA: 68 },
-  { sizeMm2: 25, singleIzA: 101, threeIzA: 89 },
-  { sizeMm2: 35, singleIzA: 125, threeIzA: 110 },
-  { sizeMm2: 50, singleIzA: 151, threeIzA: 134 },
-  { sizeMm2: 70, singleIzA: 192, threeIzA: 171 },
-  { sizeMm2: 95, singleIzA: 232, threeIzA: 207 },
-  { sizeMm2: 120, singleIzA: 269, threeIzA: 239 },
-  { sizeMm2: 150, singleIzA: 300, threeIzA: 269 },
-  { sizeMm2: 185, singleIzA: 341, threeIzA: 305 },
-  { sizeMm2: 240, singleIzA: 400, threeIzA: 359 },
-];
+export { COPPER_PVC_B1_30C_OPTIONS as CONDUCTOR_IZ_B1_30C, type ConductorB1Entry };
 
 export const MCB_PREFERRED_RATINGS = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125] as const;
 export const MCCB_PREFERRED_RATINGS = [160, 200, 250, 315, 400, 500, 630] as const;
@@ -245,7 +221,7 @@ function magneticRangeForCurve(curve: LoadCurve, breakerType: BreakerDeviceType)
 }
 
 function lookupQuickIz(sizeMm2: number, phase: PhaseMode): number | null {
-  const row = CONDUCTOR_IZ_B1_30C.find((item) => item.sizeMm2 === sizeMm2);
+  const row = COPPER_PVC_B1_30C_OPTIONS.find((item) => item.sizeMm2 === sizeMm2);
   if (!row) return null;
   return phase === "single" ? row.singleIzA : row.threeIzA;
 }
@@ -414,7 +390,7 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
       title: `配合校验通过：Ib (${ib} A) ≤ In (${inA} A) ≤ Iz (${iz} A)`,
       detail:
         type === "MCB"
-          ? `满足 GB 50054-2011 第 6.3.3 条：约定动作电流 I2 = 1.45×In = ${Number((1.45 * inA).toFixed(1))} A ≤ 1.45×Iz (${Number((1.45 * iz).toFixed(1))} A)。`
+          ? `满足 GB 50054-2011 第 6.3.3 条：约定动作电流 I2 = 1.45×In = ${roundTo(1.45 * inA, 1)} A ≤ 1.45×Iz (${roundTo(1.45 * iz, 1)} A)。`
           : `满足 GB 50054-2011 第 6.3.3 条 Ib ≤ In ≤ Iz；塑壳长延时及 I2 动作倍数请按厂家脱扣曲线核定。`,
     });
   }
@@ -427,7 +403,7 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
     breakerType: type,
     resolvedIzA: iz,
     coexistsIbInIz,
-    i2LimitA: inA !== null && type === "MCB" ? Number((1.45 * inA).toFixed(1)) : null,
+    i2LimitA: inA !== null && type === "MCB" ? roundTo(1.45 * inA, 1) : null,
     rcdRecommendation,
     rcdLabel,
     suggestMotorStarDelta,
@@ -664,15 +640,15 @@ export function solveMotorStarDelta(input: MotorStarDeltaInput): MotorStarDeltaR
     alerts.push({
       id: "relay-phase-winding-note",
       level: "ok",
-      title: `热继电器装于绕组相内（KM1 支路）：整定为 0.58 IN ≈ ${round2(winding)} A`,
-      detail: `相内仅流过相电流（IN / √3 ≈ 0.58 IN）。若改装在进线主干线上，则必须按主线电流 1.0–1.05 IN（${round2(lineMin)}–${round2(lineMax)} A）整定；两者严禁混淆！`,
+      title: `热继电器装于绕组相内（KM1 支路）：整定为 0.58 IN ≈ ${roundTo(winding, 2)} A`,
+      detail: `相内仅流过相电流（IN / √3 ≈ 0.58 IN）。若改装在进线主干线上，则必须按主线电流 1.0–1.05 IN（${roundTo(lineMin, 2)}–${roundTo(lineMax, 2)} A）整定；两者严禁混淆！`,
     });
   } else {
     alerts.push({
       id: "relay-line-side-note",
       level: "ok",
-      title: `热继电器装于主线进线侧：整定为 1.0–1.05 IN ≈ ${round2(lineMin)}–${round2(lineMax)} A`,
-      detail: `主线流过全额线电流。若热继电器串联在 KM1 支路（绕组相内），则须按 0.58 IN（${round2(winding)} A）整定，否则热继电器无法在堵转时及时动作。`,
+      title: `热继电器装于主线进线侧：整定为 1.0–1.05 IN ≈ ${roundTo(lineMin, 2)}–${roundTo(lineMax, 2)} A`,
+      detail: `主线流过全额线电流。若热继电器串联在 KM1 支路（绕组相内），则须按 0.58 IN（${roundTo(winding, 2)} A）整定，否则热继电器无法在堵转时及时动作。`,
     });
   }
 
@@ -687,25 +663,25 @@ export function solveMotorStarDelta(input: MotorStarDeltaInput): MotorStarDeltaR
 
   return {
     valid: true,
-    exactRatedCurrentA: round2(exactIn),
-    ruleOfThumbCurrentA: round2(ruleIn),
-    estimateDiffPct: round2(estimateDiffPct),
-    dolStartingCurrentA: round2(dolCurrent),
-    dolStartingMinA: round2(exactIn * 5),
-    dolStartingMaxA: round2(exactIn * 7),
-    starDeltaStartingCurrentA: round2(ydCurrent),
-    starDeltaStartingMinA: round2((exactIn * 5) / 3),
-    starDeltaStartingMaxA: round2((exactIn * 7) / 3),
-    starDeltaTorqueRatio: Number((1 / 3).toFixed(3)),
-    contactorKm1CurrentA: round2(km1Current),
-    contactorKm2CurrentA: round2(km2Current),
-    contactorKm3CurrentA: round2(km3Current),
+    exactRatedCurrentA: roundTo(exactIn, 2),
+    ruleOfThumbCurrentA: roundTo(ruleIn, 2),
+    estimateDiffPct: roundTo(estimateDiffPct, 2),
+    dolStartingCurrentA: roundTo(dolCurrent, 2),
+    dolStartingMinA: roundTo(exactIn * 5, 2),
+    dolStartingMaxA: roundTo(exactIn * 7, 2),
+    starDeltaStartingCurrentA: roundTo(ydCurrent, 2),
+    starDeltaStartingMinA: roundTo((exactIn * 5) / 3, 2),
+    starDeltaStartingMaxA: roundTo((exactIn * 7) / 3, 2),
+    starDeltaTorqueRatio: roundTo(1 / 3, 3),
+    contactorKm1CurrentA: roundTo(km1Current, 2),
+    contactorKm2CurrentA: roundTo(km2Current, 2),
+    contactorKm3CurrentA: roundTo(km3Current, 2),
     contactorKm1FrameA: pickContactorFrame(km1Current),
     contactorKm2FrameA: pickContactorFrame(km2Current),
     contactorKm3FrameA: pickContactorFrame(km3Current),
-    thermalRelayLineMinA: round2(lineMin),
-    thermalRelayLineMaxA: round2(lineMax),
-    thermalRelayWindingA: round2(winding),
+    thermalRelayLineMinA: roundTo(lineMin, 2),
+    thermalRelayLineMaxA: roundTo(lineMax, 2),
+    thermalRelayWindingA: roundTo(winding, 2),
     alerts,
     overallSeverity: overallAlertSeverity(alerts),
   };

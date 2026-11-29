@@ -108,7 +108,28 @@ describe("solveLightingIlluminance", () => {
     });
     expect(exceeded.valid).toBe(true);
     expect(exceeded.overallSeverity).toBe("danger");
-    expect(exceeded.alerts.some((a) => a.id === "lpd-exceeded" && a.level === "danger")).toBe(true);
+    expect(exceeded.alerts.some((a) => a.id === "lpd-exceeded" && a.level === "danger" && a.title.includes("LPD 超出国标底线"))).toBe(true);
+
+    // Reference preset (office-archive, no GB 55015 mandatory floor) exceeding 6.0 W/m² -> warn (not danger)
+    const refExceeded = solveLightingIlluminance({
+      presetId: "office-archive",
+      lengthM: 8,
+      widthM: 5,
+      mountingHeightM: 2.8,
+      workPlaneHeightM: 0.75,
+      targetIlluminanceLx: 200,
+      utilizationFactor: 0.55,
+      maintenanceFactor: 0.8,
+      fixturePowerW: 28,
+      efficacyLmPerW: 50,
+      fixtureCountOverride: null,
+    });
+    expect(refExceeded.valid).toBe(true);
+    expect(refExceeded.overallSeverity).toBe("warn");
+    const refAlert = refExceeded.alerts.find((a) => a.id === "lpd-exceeded");
+    expect(refAlert?.level).toBe("warn");
+    expect(refAlert?.title).toContain("LPD 超出参考目标值");
+    expect(refAlert?.detail).toContain("无 GB 55015-2021 强制性数值底线");
   });
 
   it("flags negative illuminance deviation as danger and > +20% over-lighting as warn", () => {
@@ -220,7 +241,7 @@ describe("wiringColorAndGrounding", () => {
     expect(pe?.colorLabel).toContain("黄绿双色");
     expect(pen?.rule).toContain("10 mm");
 
-    expect(DC_WIRE_COLORS.some((c) => c.code === "L+" && c.colorLabel.includes("棕"))).toBe(true);
+    expect(DC_WIRE_COLORS.some((c) => c.code === "L+" && c.colorLabel.includes("棕") && c.rule.includes("标识套管（L+）"))).toBe(true);
     expect(DC_WIRE_COLORS.some((c) => c.code === "L-" && c.colorLabel.includes("蓝"))).toBe(true);
 
     const insulation = GROUNDING_INSULATION_STANDARDS.find((item) => item.id === "insulation-500v");

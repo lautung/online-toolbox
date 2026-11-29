@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 import {
   formatElectricianNumber,
   overallAlertSeverity,
+  parseField,
   parseNonNegativeNumber,
   parsePositiveNumber,
   parsePowerFactor,
+  roundTo,
+  SQRT3,
   type ElectricianAlert,
 } from "./common";
 
@@ -31,7 +34,14 @@ describe("electrician/common", () => {
     expect(parsePowerFactor(Number.NaN)).toBeNull();
   });
 
-  it("formats numbers cleanly without trailing decimal zeros", () => {
+  it("formats numbers cleanly without trailing decimal zeros and rounds with -0 guard", () => {
+    expect(SQRT3).toBeCloseTo(Math.sqrt(3), 12);
+    expect(roundTo(12.3456, 2)).toBe(12.35);
+    expect(Object.is(roundTo(-0.0001, 2), 0)).toBe(true);
+    expect(parseField("  42.5 ")).toBe(42.5);
+    expect(Number.isNaN(parseField("   "))).toBe(true);
+    expect(Number.isNaN(parseField("abc"))).toBe(true);
+
     expect(formatElectricianNumber(12.3456, 2)).toBe("12.35");
     expect(formatElectricianNumber(10.0, 2)).toBe("10");
     expect(formatElectricianNumber(0.5, 2)).toBe("0.5");

@@ -4,21 +4,16 @@ import {
   parseNonNegativeNumber,
   parsePositiveNumber,
   parsePowerFactor,
+  roundTo,
+  SQRT3,
   type AlertLevel,
   type ElectricianAlert,
   type PhaseMode,
   type PresetItem,
 } from "./common";
 
-const SQRT3 = Math.sqrt(3);
-
 function phaseMultiplier(phase: PhaseMode): number {
   return phase === "three" ? SQRT3 : 1;
-}
-
-function round3(value: number): number {
-  const rounded = Number(value.toFixed(3));
-  return Object.is(rounded, -0) ? 0 : rounded;
 }
 
 // ============================================================================
@@ -216,10 +211,10 @@ export function solveAcPowerCurrent(input: AcPowerInput): AcPowerResult {
 
   return {
     valid: true,
-    activePowerKw: round3(activePowerKw),
-    currentA: round3(currentA),
-    apparentPowerKva: round3(apparentPowerKva),
-    reactivePowerKvar: round3(reactivePowerKvar),
+    activePowerKw: roundTo(activePowerKw, 3),
+    currentA: roundTo(currentA, 3),
+    apparentPowerKva: roundTo(apparentPowerKva, 3),
+    reactivePowerKvar: roundTo(reactivePowerKvar, 3),
     alerts,
     overallSeverity: overallAlertSeverity(alerts),
   };
@@ -417,12 +412,12 @@ export function solveLoadDemandSummary(input: LoadDemandInput): LoadDemandResult
     rows.push({
       id: circuit.id,
       name: label,
-      installedKw: round3(p),
+      installedKw: roundTo(p, 3),
       demandFactor: kx,
       powerFactor: pf,
-      calculatedKw: round3(pc),
-      calculatedKvar: round3(qc),
-      calculatedKva: round3(sc),
+      calculatedKw: roundTo(pc, 3),
+      calculatedKvar: roundTo(qc, 3),
+      calculatedKva: roundTo(sc, 3),
     });
   });
 
@@ -488,13 +483,13 @@ export function solveLoadDemandSummary(input: LoadDemandInput): LoadDemandResult
 
   return {
     valid: true,
-    installedPowerKw: round3(sumInstalledKw),
-    calculatedActiveKw: round3(calculatedActiveKw),
-    calculatedReactiveKvar: round3(calculatedReactiveKvar),
-    calculatedApparentKva: round3(calculatedApparentKva),
-    equivalentPowerFactor: round3(equivalentPowerFactor),
-    overallDemandFactor: round3(overallDemandFactor),
-    totalCurrentA: round3(totalCurrentA),
+    installedPowerKw: roundTo(sumInstalledKw, 3),
+    calculatedActiveKw: roundTo(calculatedActiveKw, 3),
+    calculatedReactiveKvar: roundTo(calculatedReactiveKvar, 3),
+    calculatedApparentKva: roundTo(calculatedApparentKva, 3),
+    equivalentPowerFactor: roundTo(equivalentPowerFactor, 3),
+    overallDemandFactor: roundTo(overallDemandFactor, 3),
+    totalCurrentA: roundTo(totalCurrentA, 3),
     circuits: rows,
     unbalanceScopeNote: UNBALANCE_SCOPE_NOTE,
     alerts,
@@ -710,14 +705,14 @@ export function solvePowerFactorCompensation(input: PowerFactorInput): PowerFact
 
   return {
     valid: true,
-    requiredQcKvar: round3(requiredQcKvar),
+    requiredQcKvar: roundTo(requiredQcKvar, 3),
     suggestedStepKvar,
-    beforeCurrentA: round3(beforeCurrentA),
-    afterCurrentA: round3(afterCurrentA),
-    beforeApparentKva: round3(beforeApparentKva),
-    afterApparentKva: round3(afterApparentKva),
-    currentReductionPct: round3(currentReductionPct),
-    lineLossReductionPct: round3(lineLossReductionPct),
+    beforeCurrentA: roundTo(beforeCurrentA, 3),
+    afterCurrentA: roundTo(afterCurrentA, 3),
+    beforeApparentKva: roundTo(beforeApparentKva, 3),
+    afterApparentKva: roundTo(afterApparentKva, 3),
+    currentReductionPct: roundTo(currentReductionPct, 3),
+    lineLossReductionPct: roundTo(lineLossReductionPct, 3),
     alerts,
     overallSeverity: overallAlertSeverity(alerts),
   };
