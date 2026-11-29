@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   formatElectricianNumber,
+  parseField,
   type LoadCurve,
   type PhaseMode,
   type PresetItem,
@@ -40,12 +41,6 @@ import {
   TierBHighVoltageBanner,
   TierCStandardDetails,
 } from "./shared";
-
-function parseField(raw: string): number {
-  const trimmed = raw.trim();
-  if (!trimmed) return Number.NaN;
-  return Number(trimmed);
-}
 
 // ============================================================================
 // 1. 断路器与漏保选型（breaker-rcd-selector）

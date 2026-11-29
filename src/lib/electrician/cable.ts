@@ -7,6 +7,8 @@ import {
   parseNonNegativeNumber,
   parsePositiveNumber,
   parsePowerFactor,
+  roundTo,
+  SQRT3,
   type AlertLevel,
   type CalcMode,
   type ConductorMaterial,
@@ -212,16 +214,33 @@ const BASE_AMPACITY_30C: Readonly<
   },
 };
 
+export interface ConductorB1Entry {
+  readonly sizeMm2: StandardCableSize;
+  readonly singleIzA: number;
+  readonly threeIzA: number;
+}
+
+/** GB/T 16895.6-2014 铜芯 PVC (70°C) B1 穿管敷设 30°C 基准参考载流量列表（A）。 */
+export const COPPER_PVC_B1_30C_OPTIONS: readonly ConductorB1Entry[] = STANDARD_CABLE_SIZES.flatMap(
+  (sizeMm2) => {
+    const singleIzA = BASE_AMPACITY_30C.copper.pvc.single[sizeMm2]?.[0];
+    const threeIzA = BASE_AMPACITY_30C.copper.pvc.three[sizeMm2]?.[0];
+    return typeof singleIzA === "number" && typeof threeIzA === "number"
+      ? [{ sizeMm2, singleIzA, threeIzA }]
+      : [];
+  },
+);
+
 // 传统 25°C 空气参考表（铜芯 PVC 穿管 B1，1.5–35 mm²）：[2 载流 B1, 3 载流 B1]
 const LEGACY_25C_COPPER_PVC_B1: Readonly<Record<number, readonly [number, number]>> = {
-  1.5: [20, 18],
+  1.5: [20, 17],
   2.5: [27, 24],
-  4: [36, 32],
+  4: [36, 31],
   6: [46, 41],
-  10: [64, 56],
-  16: [85, 75],
-  25: [112, 98],
-  35: [138, 122],
+  10: [64, 57],
+  16: [85, 73],
+  25: [112, 95],
+  35: [138, 125],
 };
 
 // GB/T 16895.6-2014 表 B.52.14 环境温度校正系数 k1（30°C 基准）
@@ -289,7 +308,7 @@ function lookupTempFactor(insulation: InsulationType, ambientC: number): number 
   const table = insulation === "pvc" ? TEMP_FACTORS_PVC : TEMP_FACTORS_XLPE;
   if (table[ambientC] !== undefined) return table[ambientC];
   const maxTheta = insulation === "pvc" ? 70 : 90;
-  return Number(Math.sqrt((maxTheta - ambientC) / (maxTheta - 30)).toFixed(2));
+  return roundTo(Math.sqrt((maxTheta - ambientC) / (maxTheta - 30)), 2);
 }
 
 function lookupGroupingFactor(method: InstallMethod, circuits: number): number {
@@ -529,14 +548,14 @@ export function solveCableAmpacity(input: CableAmpacityInput): CableAmpacityResu
 
   const k1 = lookupTempFactor(input.insulation, input.ambientC);
   const k2 = lookupGroupingFactor(input.method, input.circuits);
-  const combinedFactor = Number((k1 * k2).toFixed(3));
+  const combinedFactor = roundTo(k1 * k2, 3);
   const idx = methodIndex(input.method);
   const table = BASE_AMPACITY_30C[input.material][input.insulation][input.phase];
   const targetCurrent = currentPos ?? 0;
 
   const rawRows: CableAmpacityRow[] = STANDARD_CABLE_SIZES.map((size) => {
     const iTab = table[size]?.[idx] ?? null;
-    const iZ = iTab !== null ? Number((iTab * combinedFactor).toFixed(1)) : null;
+    const iZ = iTab !== null ? roundTo(iTab * combinedFactor, 1) : null;
     const legacy25C =
       input.material === "copper" && input.insulation === "pvc" && input.method === "B1"
         ? (LEGACY_25C_COPPER_PVC_B1[size]?.[input.phase === "single" ? 0 : 1] ?? null)
@@ -766,8 +785,6 @@ const LOAD_MOMENT_C: Readonly<
   three: { copper: 77, aluminum: 46 },
   single: { copper: 12.8, aluminum: 7.75 },
 };
-
-const SQRT3 = Math.sqrt(3);
 
 export const VOLTAGE_DROP_PRESETS: readonly PresetItem<VoltageDropInput>[] = [
   {

@@ -3,15 +3,11 @@ import {
   overallAlertSeverity,
   parsePositiveNumber,
   parsePowerFactor,
+  roundTo,
   type AlertLevel,
   type ElectricianAlert,
   type PresetItem,
 } from "./common";
-
-function round2(value: number): number {
-  const rounded = Number(value.toFixed(2));
-  return Object.is(rounded, -0) ? 0 : rounded;
-}
 
 // ============================================================================
 // 1. 室内照明照度与 LPD 估算（lighting-illuminance）
@@ -758,7 +754,7 @@ export function solveLightingIlluminance(input: LightingInput): LightingResult {
     presetMeta.lpdRuleType === "residential-whole-unit"
       ? baseLpdLimit
       : lpdRelaxedByRi
-        ? round2(baseLpdLimit * 1.2)
+        ? roundTo(baseLpdLimit * 1.2, 2)
         : baseLpdLimit;
 
   // 1. 维持照度偏差校核（GB/T 50034-2024 第 4.1.5 条：严禁负偏差，上限 +20%）
@@ -813,12 +809,23 @@ export function solveLightingIlluminance(input: LightingInput): LightingResult {
     }
 
     if (actualLpdWPerM2 > effectiveLpdLimitWPerM2) {
-      alerts.push({
-        id: "lpd-exceeded",
-        level: "danger",
-        title: `LPD 超出国标底线（${formatElectricianNumber(actualLpdWPerM2, 2)} > ${formatElectricianNumber(effectiveLpdLimitWPerM2, 2)} W/m²）`,
-        detail: `违反 ${presetMeta.lpdRuleType === "mandatory" ? "GB 55015-2021 强制性" : "国标参考"} LPD 限值；请提高 LED 整灯光效（≥ 110–130 lm/W）、优化灯具配光利用系数 U 或降低单灯冗余功率。`,
-      });
+      if (presetMeta.lpdRuleType === "mandatory") {
+        alerts.push({
+          id: "lpd-exceeded",
+          level: "danger",
+          title: `LPD 超出国标底线（${formatElectricianNumber(actualLpdWPerM2, 2)} > ${formatElectricianNumber(effectiveLpdLimitWPerM2, 2)} W/m²）`,
+          detail:
+            "违反 GB 55015-2021 强制性 LPD 限值；请提高 LED 整灯光效（≥ 110–130 lm/W）、优化灯具配光利用系数 U 或降低单灯冗余功率。",
+        });
+      } else {
+        alerts.push({
+          id: "lpd-exceeded",
+          level: "warn",
+          title: `LPD 超出参考目标值（${formatElectricianNumber(actualLpdWPerM2, 2)} > ${formatElectricianNumber(effectiveLpdLimitWPerM2, 2)} W/m²）`,
+          detail:
+            "该场所无 GB 55015-2021 强制性数值底线，但当前已超出参考目标限值；建议提高 LED 整灯光效（≥ 110–130 lm/W）、优化灯具配光利用系数 U 或调整布灯方案以改善能效。",
+        });
+      }
     } else if (
       presetMeta.tightLpdRefWPerM2 !== undefined &&
       actualLpdWPerM2 > presetMeta.tightLpdRefWPerM2
@@ -862,19 +869,19 @@ export function solveLightingIlluminance(input: LightingInput): LightingResult {
 
   return {
     valid: true,
-    areaM2: round2(areaM2),
-    effectiveHeightM: round2(hm),
-    roomIndexRi: round2(roomIndexRi),
+    areaM2: roundTo(areaM2, 2),
+    effectiveHeightM: roundTo(hm, 2),
+    roomIndexRi: roundTo(roomIndexRi, 2),
     totalFluxLm: Math.round(totalFluxLm),
     fixtureFluxLm: Math.round(fixtureFluxLm),
     recommendedCount,
     appliedCount,
-    actualIlluminanceLx: round2(actualIlluminanceLx),
-    deviationPct: round2(deviationPct),
-    totalPowerW: round2(totalPowerW),
-    actualLpdWPerM2: round2(actualLpdWPerM2),
+    actualIlluminanceLx: roundTo(actualIlluminanceLx, 2),
+    deviationPct: roundTo(deviationPct, 2),
+    totalPowerW: roundTo(totalPowerW, 2),
+    actualLpdWPerM2: roundTo(actualLpdWPerM2, 2),
     lpdRelaxedByRi,
-    effectiveLpdLimitWPerM2: round2(effectiveLpdLimitWPerM2),
+    effectiveLpdLimitWPerM2: roundTo(effectiveLpdLimitWPerM2, 2),
     alerts,
     overallSeverity: overallAlertSeverity(alerts),
   };
@@ -987,7 +994,7 @@ export const DC_WIRE_COLORS: readonly WireColorItem[] = [
     colorLabel: "棕色（部分工业控制可用红色）",
     swatchHex: "#92400e",
     standard: "GB/T 7947 / IEC 60445",
-    rule: "交直流混用控制柜内易与交流相线/零线混淆，须辅以线号管（L+）或热缩套管明确标识。",
+    rule: "交直流混用控制柜内易与交流相线/零线混淆，须辅以标识套管（L+）或热缩套管明确标识。",
   },
   {
     code: "L-",
@@ -1152,8 +1159,8 @@ export function validateTtGrounding(input: TtGroundingInput): TtGroundingResult 
   return {
     valid: true,
     compliant,
-    touchVoltageV: round2(touchVoltageV),
-    maxAllowedResistanceOhm: round2(maxAllowedResistanceOhm),
+    touchVoltageV: roundTo(touchVoltageV, 2),
+    maxAllowedResistanceOhm: roundTo(maxAllowedResistanceOhm, 2),
     alerts,
     overallSeverity: overallAlertSeverity(alerts),
   };

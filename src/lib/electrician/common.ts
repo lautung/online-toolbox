@@ -68,11 +68,25 @@ export function parsePowerFactor(raw: number | string): number | null {
   return value;
 }
 
-/** 格式化计算数值并去除多余尾零；非有限值返回 "—"。 */
+export const SQRT3 = Math.sqrt(3);
+
+/** 将有限数值四舍五入至指定小数位，并将 -0 归一化为 0。 */
+export function roundTo(value: number, digits: number): number {
+  const rounded = Number(value.toFixed(digits));
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** 解析表单文本输入为数字；空白字符串返回 NaN（由求解器统一校验报错）。 */
+export function parseField(raw: string): number {
+  const trimmed = raw.trim();
+  if (!trimmed) return Number.NaN;
+  return Number(trimmed);
+}
+
+/** 格式化计算数值并去除多余尾零；非有限值返回 "—" 。 */
 export function formatElectricianNumber(value: number, digits = 2): string {
   if (!Number.isFinite(value)) return "—";
-  const rounded = Number(value.toFixed(digits));
-  return Object.is(rounded, -0) ? "0" : String(rounded);
+  return String(roundTo(value, digits));
 }
 
 /** 根据分级告警集合归纳整体严重度（danger > warn > ok）。 */
