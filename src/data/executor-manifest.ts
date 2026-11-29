@@ -58,6 +58,15 @@ export const EXECUTOR_MANIFEST = [
     ],
   },
   {
+    id: "electrician",
+    coverage: "full",
+    slugs: [
+      "ac-power-current",
+      "load-demand-summary",
+      "power-factor-compensation",
+    ],
+  },
+  {
     id: "expanded-text",
     coverage: "partial",
     slugs: [
