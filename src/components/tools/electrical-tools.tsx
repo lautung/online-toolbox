@@ -30,6 +30,15 @@ const BatteryBackupSizingTool = dynamic(() =>
 const DieselGeneratorSizingTool = dynamic(() =>
   import("./electrical/emergency-power-tools").then((mod) => mod.DieselGeneratorSizingTool),
 );
+const LightningRollingSphereTool = dynamic(() =>
+  import("./electrical/lightning-harmonic-tools").then((mod) => mod.LightningRollingSphereTool),
+);
+const GroundingResistanceTool = dynamic(() =>
+  import("./electrical/lightning-harmonic-tools").then((mod) => mod.GroundingResistanceTool),
+);
+const HarmonicReactorFilterTool = dynamic(() =>
+  import("./electrical/lightning-harmonic-tools").then((mod) => mod.HarmonicReactorFilterTool),
+);
 
 const ELECTRICAL_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "power-load-classification": PowerLoadClassificationTool,
@@ -41,6 +50,9 @@ const ELECTRICAL_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "ups-eps-sizing": UpsEpsSizingTool,
   "battery-backup-sizing": BatteryBackupSizingTool,
   "diesel-generator-sizing": DieselGeneratorSizingTool,
+  "lightning-rolling-sphere": LightningRollingSphereTool,
+  "grounding-resistance": GroundingResistanceTool,
+  "harmonic-reactor-filter": HarmonicReactorFilterTool,
 };
 
 export function ElectricalTools({ toolId }: { toolId: string }) {

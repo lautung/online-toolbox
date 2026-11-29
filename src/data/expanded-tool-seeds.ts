@@ -2116,4 +2116,28 @@ export const expandedToolSeeds = [
     iconEmoji: "⚙️",
     keywords: ["柴油发电机","启动压降","GB 51348","SC3","暂态电抗","星三角","自耦降压","电梯负荷","降容","diesel generator sizing"],
   },
+  {
+    slug: "lightning-rolling-sphere",
+    title: "建筑物防雷分类与滚球法保护范围",
+    description: "GB 50057-2010 年预计雷击次数 N 分类与屋面网格·H ≥ 100 m 提示按 D = H 复核·一/二/三类单/双等高接闪杆滚球半径 r0/rx/b0 及 h > hr 截断警示 SVG",
+    categoryId: "electrical",
+    iconEmoji: "🌩️",
+    keywords: ["防雷分类","滚球法","GB 50057","接闪杆","年预计雷击次数","等效面积","保护半径","双等高杆","屋面网格","lightning rolling sphere"],
+  },
+  {
+    slug: "grounding-resistance",
+    title: "接地极与复合接地网阻值估算",
+    description: "GB 55024-2022 共用接地 ≤1 Ω 与 GB/T 50065 附录 A 阻值估算·单垂直/并联垂直/闭合复合网式 A.0.3/水平自定义 A·等效直径换算与几何轮廓 SVG",
+    categoryId: "electrical",
+    iconEmoji: "🌐",
+    keywords: ["接地电阻","复合接地网","共用接地","GB/T 50065","GB 55024","垂直接地极","利用系数","土壤电阻率","降阻","grounding resistance"],
+  },
+  {
+    slug: "harmonic-reactor-filter",
+    title: "谐波限值校核与串联电抗率选型",
+    description: "GB/T 14549-93 0.38–110 kV THDu 与 PCC 短路容量换算注入电流 Ihp 校核·GB 50227-2017 串联电抗率 6%/7%/12%/14% 调谐频率与电容端电压抬升选型",
+    categoryId: "electrical",
+    iconEmoji: "📊",
+    keywords: ["谐波限值","串联电抗率","GB/T 14549","GB 50227","THDu","Ihp","调谐频率","电容器耐压","PCC","harmonic reactor filter"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];
