@@ -21,6 +21,15 @@ const LvEarthFaultLoopTool = dynamic(() =>
 const ThermalStabilitySizingTool = dynamic(() =>
   import("./electrical/short-circuit-tools").then((mod) => mod.ThermalStabilitySizingTool),
 );
+const UpsEpsSizingTool = dynamic(() =>
+  import("./electrical/emergency-power-tools").then((mod) => mod.UpsEpsSizingTool),
+);
+const BatteryBackupSizingTool = dynamic(() =>
+  import("./electrical/emergency-power-tools").then((mod) => mod.BatteryBackupSizingTool),
+);
+const DieselGeneratorSizingTool = dynamic(() =>
+  import("./electrical/emergency-power-tools").then((mod) => mod.DieselGeneratorSizingTool),
+);
 
 const ELECTRICAL_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "power-load-classification": PowerLoadClassificationTool,
@@ -29,6 +38,9 @@ const ELECTRICAL_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "short-circuit-current": ShortCircuitCurrentTool,
   "lv-earth-fault-loop": LvEarthFaultLoopTool,
   "thermal-stability-sizing": ThermalStabilitySizingTool,
+  "ups-eps-sizing": UpsEpsSizingTool,
+  "battery-backup-sizing": BatteryBackupSizingTool,
+  "diesel-generator-sizing": DieselGeneratorSizingTool,
 };
 
 export function ElectricalTools({ toolId }: { toolId: string }) {

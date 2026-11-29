@@ -2092,4 +2092,28 @@ export const expandedToolSeeds = [
     iconEmoji: "🔥",
     keywords: ["热稳定","最小截面","GB 50217","GB 50054","热稳定系数","电缆截面","母线","限流熔断器","非绝热","thermal stability sizing"],
   },
+  {
+    slug: "ups-eps-sizing",
+    title: "UPS/EPS 容量选型与冗余校核",
+    description: "UPS 与 EPS 标称容量选型·单机/N+1 并联/2N 双总线冗余负载率对比·蓄电池直流侧功率基准·EPS 消防电机启动冲击过载校验",
+    categoryId: "electrical",
+    iconEmoji: "🔋",
+    keywords: ["UPS","EPS","不间断电源","应急电源","N+1","双总线","冗余","直流侧功率","电机冲击","DL/T 5044","ups eps sizing"],
+  },
+  {
+    slug: "battery-backup-sizing",
+    title: "蓄电池组容量与后备时间估算",
+    description: "经验安时法与 25°C 温度修正（C10=0.006/C3=0.008/C1=0.01）及 1.10–1.25 老化双修正·2V/12V 串并联组数与单节功率估算·严禁品牌曲线插值",
+    categoryId: "electrical",
+    iconEmoji: "⏱️",
+    keywords: ["蓄电池","后备时间","安时法","温度修正","老化系数","C10","C3","C1","恒功率","DL/T 5044","battery backup sizing"],
+  },
+  {
+    slug: "diesel-generator-sizing",
+    title: "柴油发电机容量与启动压降校核",
+    description: "GB 51348-2019 §6.1.3 稳态负荷与海拔温度降容·最大电机全压/Y-Δ/自耦 50%/65%/80% 启动压降 SC3 与 Δu%·有电梯 ≤20%/无电梯 ≤25% 红线校核",
+    categoryId: "electrical",
+    iconEmoji: "⚙️",
+    keywords: ["柴油发电机","启动压降","GB 51348","SC3","暂态电抗","星三角","自耦降压","电梯负荷","降容","diesel generator sizing"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];

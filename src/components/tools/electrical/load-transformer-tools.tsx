@@ -318,6 +318,7 @@ export function PowerLoadClassificationTool() {
               links={[
                 { href: "/tools/binomial-demand-load", label: "二项式与变电所总负荷" },
                 { href: "/tools/transformer-sizing-loss", label: "配电变压器选型与损耗" },
+                { href: "/tools/diesel-generator-sizing", label: "柴油发电机容量与压降" },
               ]}
             />
           </div>

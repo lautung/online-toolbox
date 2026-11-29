@@ -10,6 +10,17 @@ import {
   solveTransformerSizingLoss,
 } from "./load-transformer";
 import {
+  BATTERY_BACKUP_PRESETS,
+  BATTERY_CURVE_PROHIBITION_NOTICE,
+  BATTERY_DLT5044_BOUNDARY_NOTE,
+  DIESEL_GENERATOR_PRESETS,
+  MOTOR_STARTING_METHOD_TABLE,
+  UPS_EPS_PRESETS,
+  solveBatteryBackupSizing,
+  solveDieselGeneratorSizing,
+  solveUpsEpsSizing,
+} from "./emergency-power";
+import {
   LV_EARTH_FAULT_PRESETS,
   SHORT_CIRCUIT_PRESETS,
   THERMAL_C_TABLE,
@@ -133,6 +144,27 @@ describe("Electrical public domain vocabulary guard", () => {
         ...THERMAL_STABILITY_PRESETS[0].data,
         material: "aluminum",
         insulation: "mineral-pvc",
+      }),
+      UPS_EPS_PRESETS,
+      BATTERY_BACKUP_PRESETS,
+      DIESEL_GENERATOR_PRESETS,
+      MOTOR_STARTING_METHOD_TABLE,
+      BATTERY_CURVE_PROHIBITION_NOTICE,
+      BATTERY_DLT5044_BOUNDARY_NOTE,
+      ...UPS_EPS_PRESETS.map((preset) => solveUpsEpsSizing(preset.data)),
+      solveUpsEpsSizing({
+        ...UPS_EPS_PRESETS[3].data,
+        epsMotorStartingMultiplier: 6,
+      }),
+      ...BATTERY_BACKUP_PRESETS.map((preset) => solveBatteryBackupSizing(preset.data)),
+      solveBatteryBackupSizing({
+        ...BATTERY_BACKUP_PRESETS[0].data,
+        ambientTempC: 35,
+      }),
+      ...DIESEL_GENERATOR_PRESETS.map((preset) => solveDieselGeneratorSizing(preset.data)),
+      solveDieselGeneratorSizing({
+        ...DIESEL_GENERATOR_PRESETS[1].data,
+        hasElevator: false,
       }),
     ];
 
