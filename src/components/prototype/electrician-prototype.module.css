@@ -1,0 +1,456 @@
+/* PROTOTYPE ONLY — 电工工具工作区原型样式，仅用于 #43 多方案体验对比 */
+
+.benchHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.benchTabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 4px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.benchTab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  color: var(--text-soft);
+  background: transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.benchTabActive {
+  color: #fff;
+  background: #16a34a;
+}
+
+.variantIdea {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.presetStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.presetChip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.presetChip:hover {
+  border-color: #16a34a;
+}
+
+.presetChipActive {
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 10%, var(--surface));
+}
+
+.presetChip strong {
+  font-size: 12px;
+}
+
+.presetChip span {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.segmentedRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.segButton {
+  min-height: 36px;
+  padding: 6px 10px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.segButtonActive {
+  color: #15803d;
+  background: #dcfce7;
+  border-color: #16a34a;
+}
+
+:global(:root[data-theme="dark"]) .segButtonActive {
+  color: #86efac;
+  background: rgba(22, 163, 74, 0.2);
+}
+
+.heroResultCard {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.heroMetricRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heroValue {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #16a34a;
+}
+
+.heroSubMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.miniMetric {
+  padding: 9px 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.miniMetric span {
+  display: block;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.miniMetric strong {
+  display: block;
+  margin-top: 3px;
+  font-size: 14px;
+}
+
+.alertStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.alertBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.alertOk {
+  color: #087f5b;
+  background: #e8faf3;
+  border: 1px solid rgba(8, 127, 91, 0.22);
+}
+
+.alertWarn {
+  color: #92400e;
+  background: #fffbeb;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+}
+
+.alertDanger {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+}
+
+:global(:root[data-theme="dark"]) .alertOk {
+  color: #6ee7b7;
+  background: rgba(6, 95, 70, 0.28);
+}
+
+:global(:root[data-theme="dark"]) .alertWarn {
+  color: #fcd34d;
+  background: rgba(146, 64, 14, 0.28);
+}
+
+:global(:root[data-theme="dark"]) .alertDanger {
+  color: #fca5a5;
+  background: rgba(153, 27, 27, 0.3);
+}
+
+.safetyTemplateA {
+  margin-top: 14px;
+  padding: 10px 12px;
+  color: var(--text-soft);
+  background: var(--surface-soft);
+  border-left: 3px solid #16a34a;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.safetyTemplateB {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:global(:root[data-theme="dark"]) .safetyTemplateB {
+  color: #fecaca;
+  background: rgba(127, 29, 29, 0.35);
+}
+
+.detailsBlock {
+  margin-top: 14px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.detailsBlock summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+/* Variant B: 单列置顶吸顶结果 + 分段图文块 */
+.variantBFlow {
+  max-width: 740px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stickyResultBar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 2px solid var(--line-strong);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.1);
+}
+
+.stickyOk {
+  border-color: #16a34a;
+}
+
+.stickyWarn {
+  border-color: #d97706;
+}
+
+.stickyDanger {
+  border-color: #dc2626;
+}
+
+.stepperRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepperBtn {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tileGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.descTile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.descTileActive {
+  border-color: #16a34a;
+  background: color-mix(in srgb, #16a34a 9%, var(--surface));
+}
+
+.descTile strong {
+  font-size: 13px;
+}
+
+.descTile span {
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* Variant C: 左控右比选矩阵 */
+.variantCShell {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.matrixTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.matrixTable th,
+.matrixTable td {
+  padding: 8px 7px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.matrixTable th {
+  color: var(--text-muted);
+  background: var(--surface-soft);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.matrixRowRecommended {
+  background: color-mix(in srgb, #16a34a 10%, var(--surface));
+}
+
+.matrixCardsMobile {
+  display: none;
+}
+
+.utilBarTrack {
+  width: 68px;
+  height: 7px;
+  background: var(--surface-soft);
+  border-radius: 99px;
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.utilBarFill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+.roiCompareSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.roiVerdictCard {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.wireBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .variantCShell {
+    grid-template-columns: 1fr;
+  }
+
+  .roiCompareSplit {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .heroSubMetrics,
+  .tileGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .matrixTableWrap {
+    display: none;
+  }
+
+  .matrixCardsMobile {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
