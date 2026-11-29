@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  CableAmpacityTool,
+  ConduitTrayFillTool,
+  VoltageDropTool,
+} from "./electrician/cable-tools";
+import {
   AcPowerCurrentTool,
   LoadDemandSummaryTool,
   PowerFactorCompensationTool,
@@ -15,6 +20,9 @@ export function ElectricianTools({ toolId }: { toolId: string }) {
   if (toolId === "ac-power-current") return <AcPowerCurrentTool />;
   if (toolId === "load-demand-summary") return <LoadDemandSummaryTool />;
   if (toolId === "power-factor-compensation") return <PowerFactorCompensationTool />;
+  if (toolId === "cable-ampacity") return <CableAmpacityTool />;
+  if (toolId === "voltage-drop") return <VoltageDropTool />;
+  if (toolId === "conduit-tray-fill") return <ConduitTrayFillTool />;
   if (toolId === "breaker-rcd-selector") return <BreakerRcdSelectorTool />;
   if (toolId === "motor-star-delta") return <MotorStarDeltaTool />;
   if (toolId === "two-way-switch-wiring") return <TwoWaySwitchWiringTool />;

@@ -421,6 +421,118 @@
   color: #86efac;
 }
 
+/* 载流量邻档比选表格与填充率进度条 */
+.compareTableWrap {
+  width: 100%;
+  margin-top: 12px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.compareTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.compareTable th,
+.compareTable td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.compareTable th {
+  color: var(--text-muted);
+  font-weight: 600;
+  background: var(--surface-subtle);
+}
+
+.compareTable tr:last-child td {
+  border-bottom: none;
+}
+
+.compareRowActive {
+  background: color-mix(in srgb, #16a34a 9%, var(--surface));
+  font-weight: 600;
+}
+
+.fillMeterWrap {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.fillMeterHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 12px;
+  color: var(--text-soft);
+}
+
+.fillTrack {
+  position: relative;
+  height: 12px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text-muted) 18%, var(--surface));
+}
+
+.fillBar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 160ms ease, background-color 160ms ease;
+}
+
+.fillBarOk {
+  background: #16a34a;
+}
+
+.fillBarWarn {
+  background: #d97706;
+}
+
+.fillBarDanger {
+  background: #dc2626;
+}
+
+.fillLimitMarker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--text);
+  opacity: 0.7;
+}
+
+.fillLegend {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.noteBanner {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-soft);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+}
+
 .dangerSegButtonActive {
   color: #b91c1c;
   background: color-mix(in srgb, #dc2626 14%, var(--surface));
