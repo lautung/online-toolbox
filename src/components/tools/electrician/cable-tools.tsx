@@ -432,6 +432,7 @@ export function CableAmpacityTool() {
             <CopyButton text={copySummary} />
             <RelatedToolLinks
               links={[
+                { href: "/tools/breaker-rcd-selector", label: "断路器与漏保选型" },
                 { href: "/tools/awg-wire-gauge", label: "AWG 线规对照" },
                 { href: "/tools/voltage-drop", label: "线路电压降计算" },
               ]}
