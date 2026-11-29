@@ -349,9 +349,9 @@ export const LV_CONDUCTOR_SIZES_MM2 = [
   1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300,
 ] as const;
 
-export const DYN11_CATALOG_CAPACITIES_KVA = [
-  100, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000,
-] as const;
+export const DYN11_CATALOG_CAPACITIES_KVA: readonly number[] = TRANSFORMER_CATALOG.filter(
+  (entry) => entry.s20 !== null && !entry.s20.starred && entry.capacityKva >= 100,
+).map((entry) => entry.capacityKva);
 
 export interface LvEarthFaultLoopInput {
   readonly earthingSystem: EarthingSystem;

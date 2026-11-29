@@ -707,13 +707,13 @@ export const MOTOR_STARTING_METHOD_TABLE: readonly StartingMethodSpec[] = [
   { method: "autotransformer-80", label: "自耦变压器 80% 抽头", factorC: 0.64, note: "重载启动保留较高起动转矩" },
 ] as const;
 
-const STARTING_FACTOR_MAP: Readonly<Record<MotorStartingMethod, number>> = {
-  dol: 1.0,
-  "y-delta": 0.33,
-  "autotransformer-50": 0.25,
-  "autotransformer-65": 0.42,
-  "autotransformer-80": 0.64,
-};
+function getStartingFactorC(method: MotorStartingMethod): number {
+  const spec = MOTOR_STARTING_METHOD_TABLE.find((entry) => entry.method === method);
+  if (!spec) {
+    throw new Error(`Unknown motor starting method: ${method}`);
+  }
+  return spec.factorC;
+}
 
 export const STANDARD_DIESEL_GENERATOR_CAPACITIES_KVA = [
   100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1500, 1600, 2000, 2500,
@@ -863,7 +863,7 @@ export function solveDieselGeneratorSizing(input: DieselGeneratorInput): DieselG
   const startingMultiplierK = parseNumberInRange(input.startingMultiplierK, 1, 12);
   const xdPrime = parseNumberInRange(input.transientReactanceXdPrime, 0.05, 0.6);
 
-  const startingMethodFactorC = STARTING_FACTOR_MAP[input.startingMethod];
+  const startingMethodFactorC = getStartingFactorC(input.startingMethod);
   const allowedDropLimitPct: 20 | 25 = input.hasElevator ? 20 : 25;
   const allowedDropLimitRatio = allowedDropLimitPct / 100;
 

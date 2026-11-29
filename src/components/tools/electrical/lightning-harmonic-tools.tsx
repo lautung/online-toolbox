@@ -1513,7 +1513,7 @@ export function GroundingResistanceTool() {
         formulas={[
           "单根垂直接地极（A.0.1）：Rv = (ρ / 2πl) · [ln(8l / d) − 1]；多根并联 Rvn = Rv / (n · η)",
           "水平接地极（A.0.2）：Rh = (ρ / 2πL) · [ln(L² / (h · d)) + A]（形状系数 A 查表 A.0.2）",
-          "闭合复合接地网（A.0.3）：Rn = α1 · Re；α1 = (3·ln(L0/√S) − 0.2)·√S/L0；B = 1 / [1 + 4.6·(h/√S)]",
+          "闭合复合接地网（A.0.3）：Rn = α1 · Re；Re = 0.213·(ρ/√S)·(1+B) + (ρ/2πL)·[ln(S / (9hd)) − 5B]；α1 = (3·ln(L0/√S) − 0.2)·√S/L0；B = 1 / [1 + 4.6·(h/√S)]",
         ]}
         references={[
           {

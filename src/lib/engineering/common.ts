@@ -1,8 +1,31 @@
 // 电气工程（供配电系统）与结构工程共享域契约及纯函数校验、截断、格式化原语。
 // 遵循 CONTEXT.md 受控领域词汇，保持纯 TypeScript、零 React/DOM 依赖。
 
+import {
+  SQRT3,
+  overallAlertSeverity,
+  parseField as parseElectricianField,
+  parseNonNegativeNumber,
+  parsePositiveNumber,
+  roundTo as electricianRoundTo,
+  type AlertLevel,
+  type PresetItem,
+  type RelatedToolLinkItem,
+  type StandardRef,
+} from "@/lib/electrician/common";
+
+export {
+  SQRT3,
+  overallAlertSeverity,
+  parseNonNegativeNumber,
+  parsePositiveNumber,
+  type AlertLevel,
+  type PresetItem,
+  type RelatedToolLinkItem,
+  type StandardRef,
+};
+
 export type EngineeringDomain = "electrical" | "structural";
-export type AlertLevel = "ok" | "warn" | "danger";
 
 export interface EngineeringAlert {
   readonly id: string;
@@ -11,27 +34,7 @@ export interface EngineeringAlert {
   readonly detail: string;
 }
 
-export interface StandardRef {
-  readonly code: string;
-  readonly clause?: string;
-  readonly note: string;
-}
-
-export interface PresetItem<T> {
-  readonly id: string;
-  readonly label: string;
-  readonly tag: string;
-  readonly note?: string;
-  readonly data: T;
-}
-
-export interface RelatedToolLinkItem {
-  readonly href: string;
-  readonly label: string;
-}
-
 export const SQRT2 = Math.SQRT2;
-export const SQRT3 = Math.sqrt(3);
 
 function toFiniteNumber(raw: number | string): number | null {
   if (typeof raw === "number") {
@@ -45,22 +48,11 @@ function toFiniteNumber(raw: number | string): number | null {
 
 /** 解析表单文本或数字输入；空白或非有限值返回 NaN（由各工具求解器统一报错）。 */
 export function parseField(raw: string | number): number {
-  const value = toFiniteNumber(raw);
-  return value === null ? Number.NaN : value;
-}
-
-/** 校验并解析严格大于 0 的有限数值（如功率、电压、跨度、截面尺寸）。 */
-export function parsePositiveNumber(raw: number | string): number | null {
-  const value = toFiniteNumber(raw);
-  if (value === null || value <= 0) return null;
-  return value;
-}
-
-/** 校验并解析大于等于 0 的有限数值（如电缆长度、附加荷载）。 */
-export function parseNonNegativeNumber(raw: number | string): number | null {
-  const value = toFiniteNumber(raw);
-  if (value === null || value < 0) return null;
-  return value;
+  if (typeof raw === "number") {
+    return Number.isFinite(raw) ? raw : Number.NaN;
+  }
+  const parsed = parseElectricianField(raw);
+  return Number.isFinite(parsed) ? parsed : Number.NaN;
 }
 
 /** 校验并解析位于 (0, 1] 区间的系数（如功率因数 cosφ、效率 η、折减系数）。 */
@@ -98,8 +90,7 @@ export function clampNumber(value: number, min: number, max: number): number {
 export function roundTo(value: number, digits = 2): number {
   if (!Number.isFinite(value)) return Number.NaN;
   const safeDigits = Math.min(15, Math.max(0, Math.trunc(digits)));
-  const rounded = Number(value.toFixed(safeDigits));
-  return Object.is(rounded, -0) ? 0 : rounded;
+  return electricianRoundTo(value, safeDigits);
 }
 
 /** 格式化计算数值并去除多余尾零；非有限值返回兜底占位符（默认 "—"）。 */
@@ -123,13 +114,6 @@ export function formatEngineeringWithUnit(
 export function formatPercent(ratio: number, digits = 1, fallback = "—"): string {
   if (!Number.isFinite(ratio)) return fallback;
   return `${formatEngineeringNumber(ratio * 100, digits, fallback)}%`;
-}
-
-/** 根据分级告警集合归纳整体严重度（danger > warn > ok）。 */
-export function overallAlertSeverity(alerts: readonly EngineeringAlert[]): AlertLevel {
-  if (alerts.some((alert) => alert.level === "danger")) return "danger";
-  if (alerts.some((alert) => alert.level === "warn")) return "warn";
-  return "ok";
 }
 
 /** 剥离互链路径中的查询参数与片段，确保跨工具跳转严格无参、不泄露输入。 */

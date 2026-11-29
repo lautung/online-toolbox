@@ -350,10 +350,6 @@ export interface BinomialDemandLoadResult {
   readonly overallSeverity: AlertLevel;
 }
 
-export const STANDARD_TRANSFORMER_CAPACITIES = [
-  30, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500,
-] as const;
-
 export const BINOMIAL_DEMAND_PRESETS: readonly PresetItem<BinomialDemandLoadInput>[] = [
   {
     id: "machining-workshop",
@@ -819,6 +815,10 @@ export const TRANSFORMER_CATALOG: readonly TransformerCatalogEntry[] = [
   { capacityKva: 2000, ukPct: 6.0, s13: { p0W: 1225, pkW: 14640 }, s20: { p0W: 1090, pkW: 12900 }, scb14: { p0W: 2075, pkW: 13005, ukPct: 6.0 } },
   { capacityKva: 2500, ukPct: 6.0, s13: { p0W: 1440, pkW: 14840, starred: true }, s20: { p0W: 1280, pkW: 13400, starred: true }, scb14: { p0W: 2450, pkW: 15445, ukPct: 6.0 } },
 ];
+
+export const STANDARD_TRANSFORMER_CAPACITIES: readonly number[] = Array.from(
+  new Set(TRANSFORMER_CATALOG.map((entry) => entry.capacityKva)),
+);
 
 export interface TransformerSeriesComparisonRow {
   readonly series: "S13" | "S20" | "SCB14";
