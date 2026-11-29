@@ -64,6 +64,9 @@ export const EXECUTOR_MANIFEST = [
       "ac-power-current",
       "load-demand-summary",
       "power-factor-compensation",
+      "breaker-rcd-selector",
+      "motor-star-delta",
+      "two-way-switch-wiring",
     ],
   },
   {
