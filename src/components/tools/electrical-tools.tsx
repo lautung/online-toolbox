@@ -12,11 +12,23 @@ const BinomialDemandLoadTool = dynamic(() =>
 const TransformerSizingLossTool = dynamic(() =>
   import("./electrical/load-transformer-tools").then((mod) => mod.TransformerSizingLossTool),
 );
+const ShortCircuitCurrentTool = dynamic(() =>
+  import("./electrical/short-circuit-tools").then((mod) => mod.ShortCircuitCurrentTool),
+);
+const LvEarthFaultLoopTool = dynamic(() =>
+  import("./electrical/short-circuit-tools").then((mod) => mod.LvEarthFaultLoopTool),
+);
+const ThermalStabilitySizingTool = dynamic(() =>
+  import("./electrical/short-circuit-tools").then((mod) => mod.ThermalStabilitySizingTool),
+);
 
 const ELECTRICAL_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {
   "power-load-classification": PowerLoadClassificationTool,
   "binomial-demand-load": BinomialDemandLoadTool,
   "transformer-sizing-loss": TransformerSizingLossTool,
+  "short-circuit-current": ShortCircuitCurrentTool,
+  "lv-earth-fault-loop": LvEarthFaultLoopTool,
+  "thermal-stability-sizing": ThermalStabilitySizingTool,
 };
 
 export function ElectricalTools({ toolId }: { toolId: string }) {

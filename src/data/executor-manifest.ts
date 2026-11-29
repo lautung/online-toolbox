@@ -82,6 +82,9 @@ export const EXECUTOR_MANIFEST = [
       "power-load-classification",
       "binomial-demand-load",
       "transformer-sizing-loss",
+      "short-circuit-current",
+      "lv-earth-fault-loop",
+      "thermal-stability-sizing",
     ],
   },
   {

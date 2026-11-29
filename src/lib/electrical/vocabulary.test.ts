@@ -9,6 +9,15 @@ import {
   solvePowerLoadClassification,
   solveTransformerSizingLoss,
 } from "./load-transformer";
+import {
+  LV_EARTH_FAULT_PRESETS,
+  SHORT_CIRCUIT_PRESETS,
+  THERMAL_C_TABLE,
+  THERMAL_STABILITY_PRESETS,
+  solveLvEarthFaultLoop,
+  solveShortCircuitCurrent,
+  solveThermalStabilitySizing,
+} from "./short-circuit";
 
 const AVOIDED_ELECTRICAL_TERMS = [
   // CONTEXT.md 供配电系统 / 工程估算规避词
@@ -94,6 +103,36 @@ describe("Electrical public domain vocabulary guard", () => {
         ...TRANSFORMER_SIZING_PRESETS[0].data,
         series: "SCB14",
         selectedCapacityKva: 63,
+      }),
+      SHORT_CIRCUIT_PRESETS,
+      LV_EARTH_FAULT_PRESETS,
+      THERMAL_STABILITY_PRESETS,
+      THERMAL_C_TABLE,
+      ...SHORT_CIRCUIT_PRESETS.map((preset) => solveShortCircuitCurrent(preset.data)),
+      solveShortCircuitCurrent({
+        ...SHORT_CIRCUIT_PRESETS[0].data,
+        upstreamMva: 0,
+      }),
+      ...LV_EARTH_FAULT_PRESETS.map((preset) => solveLvEarthFaultLoop(preset.data)),
+      solveLvEarthFaultLoop({
+        ...LV_EARTH_FAULT_PRESETS[1].data,
+        earthingSystem: "TN-C-S",
+        peSizeMm2: 6,
+      }),
+      solveLvEarthFaultLoop({
+        ...LV_EARTH_FAULT_PRESETS[3].data,
+        raOhm: 120,
+        rcdIdnMa: 500,
+      }),
+      ...THERMAL_STABILITY_PRESETS.map((preset) => solveThermalStabilitySizing(preset.data)),
+      solveThermalStabilitySizing({
+        ...THERMAL_STABILITY_PRESETS[0].data,
+        durationS: 6,
+      }),
+      solveThermalStabilitySizing({
+        ...THERMAL_STABILITY_PRESETS[0].data,
+        material: "aluminum",
+        insulation: "mineral-pvc",
       }),
     ];
 

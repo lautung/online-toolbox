@@ -1236,6 +1236,7 @@ export function TransformerSizingLossTool() {
             <RelatedToolLinks
               links={[
                 { href: "/tools/binomial-demand-load", label: "二项式与变电所总负荷" },
+                { href: "/tools/short-circuit-current", label: "10kV/0.4kV 短路电流估算" },
                 { href: "/tools/power-load-classification", label: "负荷分级与电源配置" },
                 { href: "/tools/power-factor-compensation", label: "功率因数与无功补偿" },
               ]}
