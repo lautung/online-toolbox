@@ -2068,4 +2068,28 @@ export const expandedToolSeeds = [
     iconEmoji: "🔌",
     keywords: ["配电变压器","变压器选型","S13","S20","SCB14","GB 20052","GB 50053","负载率","空载损耗","负载损耗","N-1","10kV","0.4kV","transformer sizing"],
   },
+  {
+    slug: "short-circuit-current",
+    title: "10kV/0.4kV 短路电流标幺值估算",
+    description: "GB/T 15544.1 Sj=100MVA 实用标幺值法估算三相/两相/峰值短路电流与短路容量·支持 6/10/20/35kV 与 F1/F2 节点切换·单线等效阻抗 SVG·高压限流熔断器转移电流提示",
+    categoryId: "electrical",
+    iconEmoji: "⚡",
+    keywords: ["短路电流","标幺值","GB/T 15544","10kV","0.4kV","35kV","Ik3","Ik2","峰值电流","转移电流","单线图","short circuit current"],
+  },
+  {
+    slug: "lv-earth-fault-loop",
+    title: "0.4kV 单相接地故障与灵敏度校验",
+    description: "TN/TT 制式单相接地故障回路复阻抗 R+jX 估算（严禁忽略电阻）·Dyn11 配变与相保导体阻抗·最小接地短路电流 Ik(1) 与瞬时脱扣灵敏度校验·故障回路 SVG",
+    categoryId: "electrical",
+    iconEmoji: "🛡️",
+    keywords: ["单相接地","接地故障","相保阻抗","TN-S","TN-C-S","TT","Dyn11","灵敏度校验","GB 50054","GB 55024","0.4kV","earth fault loop"],
+  },
+  {
+    slug: "thermal-stability-sizing",
+    title: "电缆与母线热稳定最小截面校验",
+    description: "GB 50217-2018 与 GB 50054-2011 导体热稳定最小截面计算与国标标称截面归整·PVC >300mm² 自动切换 C=103/68·t>5s 非绝热阻断·限流及 ≤60A 熔断器免校验判定",
+    categoryId: "electrical",
+    iconEmoji: "🔥",
+    keywords: ["热稳定","最小截面","GB 50217","GB 50054","热稳定系数","电缆截面","母线","限流熔断器","非绝热","thermal stability sizing"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];
