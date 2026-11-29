@@ -280,4 +280,31 @@ test.describe("Electrician category E2E verification", () => {
 
     tracker.assertZeroErrors();
   });
+
+  test("all 12 rendered electrician tool pages obey CONTEXT.md vocabulary", async ({ page }) => {
+    const tracker = trackRuntimeErrors(page);
+    const avoidedTerms = [
+      "平方线",
+      "线号",
+      "美标线径",
+      "最大安全电流",
+      "额定保证电流",
+      "零地混称",
+      "共用回线",
+      "设计依据",
+      "合规证明",
+      "验收标准",
+    ];
+
+    for (const slug of ELECTRICIAN_SLUGS) {
+      await page.goto(`/tools/${slug}`);
+      await expect(page.locator(".tool-workspace")).toBeVisible();
+      const bodyText = await page.locator("main").innerText();
+      for (const term of avoidedTerms) {
+        expect(bodyText, `${slug} leaked avoided term "${term}"`).not.toContain(term);
+      }
+    }
+
+    tracker.assertZeroErrors();
+  });
 });
