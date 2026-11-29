@@ -1972,4 +1972,28 @@ export const expandedToolSeeds = [
     iconEmoji: "🔋",
     keywords: ["power factor","reactive power","capacitor","功率因数","无功补偿","电容器","kvar","过补偿","调谐电抗","线损"],
   },
+  {
+    slug: "cable-ampacity",
+    title: "线缆参考载流量与截面选择",
+    description: "GB/T 16895.6-2014 30°C 基准参考载流量与标称截面选择·铜/铝芯 PVC 70°C 与 XLPE 90°C·B1/C/E 敷设与并列温差修正·传统 25°C 对照·铝芯 <10 mm² 红线与空表位拒插值",
+    categoryId: "electrician",
+    iconEmoji: "🔌",
+    keywords: ["cable ampacity","wire size","电工","强电","载流量","参考载流量","标称截面","平方线","BV","YJV","铜线","铝线","GB/T 16895.6","25度","30度"],
+  },
+  {
+    slug: "voltage-drop",
+    title: "线路电压降计算",
+    description: "单相 220V / 三相 380V 低压线路压降正算与最小标称截面反算·70°C 热态与 20°C 常温电阻率切换·S≥35 mm² 自动计入感抗与负荷矩 C 对照·3% / 5% 三级告警",
+    categoryId: "electrician",
+    iconEmoji: "📉",
+    keywords: ["voltage drop","压降","电压降","电压损失","负荷矩","最小截面","标称截面","平方线","感抗","GB 50052","3%","5%"],
+  },
+  {
+    slug: "conduit-tray-fill",
+    title: "穿管与桥架填充率",
+    description: "电线导管（40% 上限）与电缆桥架（电力 40% / 控制 50%）截面填充率计算·混装线缆与厂家实测外径覆写·推荐最小管槽规格·≥4 根成束折减与钢管单芯交流防涡流告警",
+    categoryId: "electrician",
+    iconEmoji: "🧵",
+    keywords: ["conduit fill","tray fill","穿管","桥架","填充率","线管","JDG","SC","PVC管","外径","平方线","涡流","成束折减"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];

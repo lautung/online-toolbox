@@ -64,6 +64,9 @@ export const EXECUTOR_MANIFEST = [
       "ac-power-current",
       "load-demand-summary",
       "power-factor-compensation",
+      "cable-ampacity",
+      "voltage-drop",
+      "conduit-tray-fill",
     ],
   },
   {

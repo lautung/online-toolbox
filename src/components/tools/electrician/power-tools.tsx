@@ -327,6 +327,7 @@ export function AcPowerCurrentTool() {
             <RelatedToolLinks
               links={[
                 { href: "/tools/ohms-law", label: "欧姆定律（直流/基础）" },
+                { href: "/tools/cable-ampacity", label: "线缆参考载流量与截面选择" },
                 { href: "/tools/power-factor-compensation", label: "无功补偿计算" },
               ]}
             />
