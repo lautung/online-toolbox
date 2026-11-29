@@ -1948,4 +1948,28 @@ export const expandedToolSeeds = [
     iconEmoji: "📐",
     keywords: ["formula","formulas","reference","cheatsheet","公式","公式速查","速查表","欧姆定律","常数","换算","参考","谐振","时间常数"],
   },
+  {
+    slug: "ac-power-current",
+    title: "交流功率与电流计算",
+    description: "单相 220V / 三相 380V / 自定义电压强电有功功率 P 与计算电流 Ib 双向换算·视在功率 S 与无功功率 Q·cosφ 偏低告警·5 组常用工程预设",
+    categoryId: "electrician",
+    iconEmoji: "⚡",
+    keywords: ["ac power","current","电工","强电","交流功率","电流计算","三相","单相","视在功率","无功功率","功率因数","220V","380V"],
+  },
+  {
+    slug: "load-demand-summary",
+    title: "配电箱负荷汇总",
+    description: "需要系数法多支路负荷汇总·逐路 Kx 与 cosφ·总箱同时系数 KΣ·住宅三室/商铺办公/加工车间模板·单相进线超 63 A 提醒",
+    categoryId: "electrician",
+    iconEmoji: "📊",
+    keywords: ["load summary","demand factor","配电箱","负荷汇总","负荷计算","需要系数","同时系数","总进线电流","配电估算"],
+  },
+  {
+    slug: "power-factor-compensation",
+    title: "功率因数与无功补偿",
+    description: "补偿前/后功率因数估算所需电容补偿容量 Qc (kvar)·0.90/0.92/0.95 目标预设·电流与线损降幅计算·过补偿与谐波调谐电抗提醒",
+    categoryId: "electrician",
+    iconEmoji: "🔋",
+    keywords: ["power factor","reactive power","capacitor","功率因数","无功补偿","电容器","kvar","过补偿","调谐电抗","线损"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];
