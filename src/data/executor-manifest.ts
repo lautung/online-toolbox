@@ -64,6 +64,9 @@ export const EXECUTOR_MANIFEST = [
       "ac-power-current",
       "load-demand-summary",
       "power-factor-compensation",
+      "lighting-illuminance",
+      "wiring-color-grounding",
+      "ip-selv-safety",
     ],
   },
   {
