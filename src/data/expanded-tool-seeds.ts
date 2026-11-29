@@ -2044,4 +2044,28 @@ export const expandedToolSeeds = [
     iconEmoji: "🛡️",
     keywords: ["IP防护","IP65","IP67","IP69","SELV","RCD","电工","强电","防护等级","安全电压","特低电压","防尘防水","电击阈值"],
   },
+  {
+    slug: "power-load-classification",
+    title: "供配电负荷分级与电源配置校核",
+    description: "GB 55024-2022 特/一/二/三级负荷分级与场景预设·电源路数与 ATS/柴发切换要求·应急电源与备用电源隔离红线校核·消防与非消防共用柴发专用回路约束",
+    categoryId: "electrical",
+    iconEmoji: "🏢",
+    keywords: ["供配电","负荷分级","GB 55024","特级负荷","一级负荷","二级负荷","三级负荷","应急电源","备用电源","ATS","柴油发电机","消防负荷","power load classification"],
+  },
+  {
+    slug: "binomial-demand-load",
+    title: "二项式法与变电所总负荷估算",
+    description: "多组设备二项式法与需要系数法同屏对比·逐组 n/Pe/b/c/Px/cosφ 与 Kx 核算·无功补偿至目标 cosφ·同时系数 KΣ 汇总及 10kV/0.4kV 变压器容量建议",
+    categoryId: "electrical",
+    iconEmoji: "📐",
+    keywords: ["二项式法","需要系数法","变电所负荷","供配电","负荷计算","同时系数","无功补偿","视在功率","主变容量","binomial demand load"],
+  },
+  {
+    slug: "transformer-sizing-loss",
+    title: "配电变压器选型与损耗对比",
+    description: "GB 20052-2024 10kV/0.4kV S13/S20/SCB14 离散标准容量与自定义损耗覆写·常态与 N-1 负载率校验·年损耗电费对比·0.4kV >1250kVA 提醒与非标容量拒插值",
+    categoryId: "electrical",
+    iconEmoji: "🔌",
+    keywords: ["配电变压器","变压器选型","S13","S20","SCB14","GB 20052","GB 50053","负载率","空载损耗","负载损耗","N-1","10kV","0.4kV","transformer sizing"],
+  },
 ] as const satisfies readonly ExpandedToolSeed[];

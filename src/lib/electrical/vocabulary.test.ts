@@ -1,0 +1,111 @@
+import { describe, expect, it } from "vitest";
+import { toolRegistry } from "@/lib/tool-registry";
+import {
+  BINOMIAL_DEMAND_PRESETS,
+  POWER_LOAD_PRESETS,
+  TRANSFORMER_CATALOG,
+  TRANSFORMER_SIZING_PRESETS,
+  solveBinomialDemandLoad,
+  solvePowerLoadClassification,
+  solveTransformerSizingLoss,
+} from "./load-transformer";
+
+const AVOIDED_ELECTRICAL_TERMS = [
+  // CONTEXT.md 供配电系统 / 工程估算规避词
+  "35kV 以上高压输变电",
+  "电网潮流仿真",
+  "继保定值整定",
+  "正式计算书",
+  "审图依据",
+  "施工图签章",
+  "合规证明",
+  // electrician 专属/规避词（防止跨分类污染）
+  "施工估算",
+  "平方线",
+  "线号",
+  "美标线径",
+  "最大安全电流",
+  "额定保证电流",
+  "零地混称",
+  "共用回线",
+  "设计依据",
+  "验收标准",
+  "弱电",
+  "高压电",
+  "电力设计院计算",
+] as const;
+
+function collectStrings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === "string") {
+    out.push(value);
+  } else if (Array.isArray(value)) {
+    for (const item of value) collectStrings(item, out);
+  } else if (value && typeof value === "object") {
+    for (const entry of Object.values(value)) collectStrings(entry, out);
+  }
+  return out;
+}
+
+describe("Electrical public domain vocabulary guard", () => {
+  it("keeps catalog metadata, presets, tables, and solver outputs free of CONTEXT.md & electrician avoided terms", () => {
+    const catalogVisible = toolRegistry.byCategory("electrical").map((tool) => ({
+      slug: tool.slug,
+      title: tool.title,
+      shortTitle: tool.shortTitle,
+      description: tool.description,
+      keywords: tool.keywords,
+      seoTitle: tool.seoTitle,
+      seoDescription: tool.seoDescription,
+    }));
+
+    const samples: unknown[] = [
+      catalogVisible,
+      POWER_LOAD_PRESETS,
+      BINOMIAL_DEMAND_PRESETS,
+      TRANSFORMER_SIZING_PRESETS,
+      TRANSFORMER_CATALOG,
+      ...POWER_LOAD_PRESETS.map((preset) => solvePowerLoadClassification(preset.data)),
+      solvePowerLoadClassification({
+        loadGrade: "special",
+        circuitConfig: "single-circuit",
+        switchingMode: "manual",
+        emergencyStandbyIsolation: "shared-bus-non-emergency",
+        sharedFireDieselMode: "mixed-without-shedding",
+        overloadProtectionTripsDirectly: true,
+      }),
+      ...BINOMIAL_DEMAND_PRESETS.map((preset) => solveBinomialDemandLoad(preset.data)),
+      solveBinomialDemandLoad({
+        simultaneityFactor: 0.9,
+        targetPowerFactor: 0.92,
+        primaryMethod: "binomial",
+        groups: [],
+      }),
+      ...TRANSFORMER_SIZING_PRESETS.map((preset) => solveTransformerSizingLoss(preset.data)),
+      solveTransformerSizingLoss({
+        ...TRANSFORMER_SIZING_PRESETS[0].data,
+        selectedCapacityKva: 750,
+      }),
+      solveTransformerSizingLoss({
+        ...TRANSFORMER_SIZING_PRESETS[0].data,
+        series: "S20",
+        selectedCapacityKva: 2500,
+      }),
+      solveTransformerSizingLoss({
+        ...TRANSFORMER_SIZING_PRESETS[0].data,
+        series: "SCB14",
+        selectedCapacityKva: 63,
+      }),
+    ];
+
+    const violations: string[] = [];
+    for (const text of collectStrings(samples)) {
+      for (const term of AVOIDED_ELECTRICAL_TERMS) {
+        if (text.includes(term)) {
+          violations.push(`"${term}" in: ${text}`);
+        }
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+});
