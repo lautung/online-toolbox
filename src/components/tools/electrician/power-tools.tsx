@@ -326,6 +326,7 @@ export function AcPowerCurrentTool() {
             <CopyButton text={copyText} />
             <RelatedToolLinks
               links={[
+                { href: "/tools/breaker-rcd-selector", label: "断路器与漏保选型" },
                 { href: "/tools/ohms-law", label: "欧姆定律（直流/基础）" },
                 { href: "/tools/power-factor-compensation", label: "无功补偿计算" },
               ]}

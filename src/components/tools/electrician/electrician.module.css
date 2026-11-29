@@ -421,8 +421,50 @@
   color: #86efac;
 }
 
+.dangerSegButtonActive {
+  color: #b91c1c;
+  background: color-mix(in srgb, #dc2626 14%, var(--surface));
+  border-color: #dc2626;
+}
+
+:global(:root[data-theme="dark"]) .dangerSegButtonActive {
+  color: #fca5a5;
+  background: color-mix(in srgb, #dc2626 22%, var(--surface));
+}
+
+.diagramPanel {
+  margin-top: 16px;
+}
+
+.diagramHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.diagramHint {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.twoColStats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
 @media (max-width: 760px) {
   .heroSubMetrics {
+    grid-template-columns: 1fr;
+  }
+
+  .twoColStats {
     grid-template-columns: 1fr;
   }
 
