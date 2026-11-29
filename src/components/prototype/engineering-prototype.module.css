@@ -1,0 +1,503 @@
+/* PROTOTYPE ONLY — 电气工程 (#0284c7) 与结构工程 (#9a3412) 工作区原型样式 */
+
+.protoRoot {
+  --eng-accent: #0284c7;
+}
+
+.protoRootStructural {
+  --eng-accent: #9a3412;
+}
+
+.demoBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.tabStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tabButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 11px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tabButton:hover {
+  border-color: var(--eng-accent);
+  color: var(--text);
+}
+
+.tabButtonActive {
+  color: #fff;
+  background: var(--eng-accent);
+  border-color: var(--eng-accent);
+}
+
+.tabDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  display: inline-block;
+}
+
+.variantSummary {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Tier A / B / C & AlertStack */
+.safetyBannerB {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 11px 13px;
+  color: #991b1b;
+  background: color-mix(in srgb, #dc2626 9%, var(--surface));
+  border: 1px solid color-mix(in srgb, #dc2626 32%, transparent);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+:global(:root[data-theme="dark"]) .safetyBannerB {
+  color: #fecaca;
+  background: color-mix(in srgb, #dc2626 16%, var(--surface));
+}
+
+.safetyDisclaimerA {
+  margin-top: 12px;
+  padding: 10px 12px;
+  color: var(--text-soft);
+  background: var(--surface-soft);
+  border-left: 3px solid var(--eng-accent);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.alertStack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.alertStack :global(.tool-error) {
+  margin: 0;
+  border: 1px solid color-mix(in srgb, #dc2626 32%, transparent);
+}
+
+.alertBox {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.alertOk {
+  color: #065f46;
+  background: color-mix(in srgb, #16a34a 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, #16a34a 28%, transparent);
+}
+
+.alertWarn {
+  color: #92400e;
+  background: color-mix(in srgb, #f59e0b 12%, var(--surface));
+  border: 1px solid color-mix(in srgb, #d97706 34%, transparent);
+}
+
+:global(:root[data-theme="dark"]) .alertOk {
+  color: #6ee7b7;
+  background: color-mix(in srgb, #16a34a 16%, var(--surface));
+}
+
+:global(:root[data-theme="dark"]) .alertWarn {
+  color: #fcd34d;
+  background: color-mix(in srgb, #f59e0b 16%, var(--surface));
+}
+
+.detailsBlock {
+  margin-top: 14px;
+  padding: 11px 13px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.detailsBlock summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.detailsBody {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--text-soft);
+}
+
+/* Preset & controls */
+.presetStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.presetChip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 11px;
+  color: var(--text);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.presetChip:hover,
+.presetChipActive {
+  border-color: var(--eng-accent);
+  background: color-mix(in srgb, var(--eng-accent) 11%, var(--surface));
+}
+
+.presetChip strong {
+  font-size: 12px;
+}
+
+.presetChip span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.segmentedRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 6px;
+}
+
+.segButton {
+  min-height: 34px;
+  padding: 5px 9px;
+  color: var(--text-soft);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.segButtonActive {
+  color: #fff;
+  background: var(--eng-accent);
+  border-color: var(--eng-accent);
+}
+
+.heroCard {
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--eng-accent);
+  border-radius: 10px;
+}
+
+.heroLabel {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.heroValue {
+  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--eng-accent);
+  line-height: 1.15;
+}
+
+.subMetricGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.miniMetric {
+  padding: 8px 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.miniMetric span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.miniMetric strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* SVG & Table */
+.svgWrap {
+  width: 100%;
+  margin: 12px 0;
+  overflow: hidden;
+}
+
+.svgResponsive {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}
+
+.svgDangerRect {
+  fill: color-mix(in srgb, #dc2626 11%, var(--surface));
+  stroke: #dc2626;
+  stroke-width: 1.25;
+}
+
+.svgDangerText {
+  fill: #b91c1c;
+}
+
+:global(:root[data-theme="dark"]) .svgDangerText {
+  fill: #fca5a5;
+}
+
+.tableWrap {
+  width: 100%;
+  margin-top: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dataTable th {
+  color: var(--text-muted);
+  background: var(--surface-subtle);
+  font-weight: 600;
+}
+
+.dataTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.dataRowClickable {
+  cursor: pointer;
+}
+
+.dataRowClickable:hover {
+  background: color-mix(in srgb, var(--eng-accent) 6%, var(--surface));
+}
+
+.dataRowActive {
+  background: color-mix(in srgb, var(--eng-accent) 12%, var(--surface));
+  font-weight: 600;
+}
+
+.meterTrack {
+  height: 10px;
+  width: 100%;
+  background: color-mix(in srgb, var(--text-muted) 18%, var(--surface));
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.meterBar {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--eng-accent);
+}
+
+.meterBarDanger {
+  background: #dc2626;
+}
+
+/* Variant B: 顶置参数条 + 全宽图纸主舞台 */
+.variantBRibbon {
+  padding: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+
+.variantBStage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(260px, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.variantBCard {
+  min-width: 0;
+  padding: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.variantBBottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+/* Variant C: 左侧参数大纲轨 (320px) + 右侧计算书式工作台 (1fr) */
+.variantCGrid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.variantCRail {
+  min-width: 0;
+  padding: 14px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.variantCSheet {
+  min-width: 0;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--eng-accent);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sheetSectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--line-strong);
+}
+
+.sheetNum {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--eng-accent) 14%, var(--surface));
+  color: var(--eng-accent);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.badgePill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badgeSvg {
+  color: #0369a1;
+  background: color-mix(in srgb, #0284c7 14%, var(--surface));
+}
+
+.badgeTable {
+  color: var(--text-soft);
+  background: var(--surface-subtle);
+  border: 1px solid var(--line);
+}
+
+.relatedRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.relatedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--eng-accent);
+  background: color-mix(in srgb, var(--eng-accent) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--eng-accent) 26%, transparent);
+}
+
+@media (max-width: 900px) {
+  .variantBStage,
+  .variantBBottom,
+  .variantCGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .subMetricGrid {
+    grid-template-columns: 1fr;
+  }
+}
