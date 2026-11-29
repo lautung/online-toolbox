@@ -76,6 +76,15 @@ export const EXECUTOR_MANIFEST = [
     ],
   },
   {
+    id: "electrical",
+    coverage: "full",
+    slugs: [
+      "power-load-classification",
+      "binomial-demand-load",
+      "transformer-sizing-loss",
+    ],
+  },
+  {
     id: "expanded-text",
     coverage: "partial",
     slugs: [
