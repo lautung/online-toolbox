@@ -88,6 +88,9 @@ export const EXECUTOR_MANIFEST = [
       "ups-eps-sizing",
       "battery-backup-sizing",
       "diesel-generator-sizing",
+      "lightning-rolling-sphere",
+      "grounding-resistance",
+      "harmonic-reactor-filter",
     ],
   },
   {

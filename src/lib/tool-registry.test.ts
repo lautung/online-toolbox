@@ -6,13 +6,13 @@ import { filterTools } from "./tool-search";
 
 describe("ToolRegistry", () => {
   it("contains the target catalog count and preserves its category totals", () => {
-    expect(toolRegistry.all()).toHaveLength(263);
-    expect(categories.map((category) => toolRegistry.categoryCount(category.id))).toEqual([6, 14, 27, 12, 69, 8, 46, 34, 6, 17, 12, 9, 3]);
+    expect(toolRegistry.all()).toHaveLength(266);
+    expect(categories.map((category) => toolRegistry.categoryCount(category.id))).toEqual([6, 14, 27, 12, 69, 8, 46, 34, 6, 17, 12, 12, 3]);
     const coverage = toolRegistry.all().reduce<Record<string, number>>((counts, tool) => {
       counts[tool.coverage] = (counts[tool.coverage] ?? 0) + 1;
       return counts;
     }, {});
-    expect(coverage).toEqual({ full: 76, partial: 155, "catalog-only": 32 });
+    expect(coverage).toEqual({ full: 79, partial: 155, "catalog-only": 32 });
   });
 
   it("provides a stable lookup, resolves execution groups, and searches metadata and keywords", () => {
@@ -42,6 +42,9 @@ describe("ToolRegistry", () => {
     expect(toolRegistry.getBySlug("ups-eps-sizing")).toMatchObject({ executor: "electrical", coverage: "full", category: "electrical" });
     expect(toolRegistry.getBySlug("battery-backup-sizing")).toMatchObject({ executor: "electrical", coverage: "full", category: "electrical" });
     expect(toolRegistry.getBySlug("diesel-generator-sizing")).toMatchObject({ executor: "electrical", coverage: "full", category: "electrical" });
+    expect(toolRegistry.getBySlug("lightning-rolling-sphere")).toMatchObject({ executor: "electrical", coverage: "full", category: "electrical" });
+    expect(toolRegistry.getBySlug("grounding-resistance")).toMatchObject({ executor: "electrical", coverage: "full", category: "electrical" });
+    expect(toolRegistry.getBySlug("harmonic-reactor-filter")).toMatchObject({ executor: "electrical", coverage: "full", category: "electrical" });
     expect(toolRegistry.getBySlug("rubik-tutorial")).toMatchObject({ executor: "catalog", coverage: "catalog-only" });
     expect(toolRegistry.getBySlug("diff")?.coverage).toBe("partial");
     expect(toolRegistry.getBySlug("zh-convert")?.coverage).toBe("partial");
@@ -95,10 +98,19 @@ describe("ToolRegistry", () => {
     const hitsDiesel = toolRegistry.search("柴油发电机");
     expect(hitsDiesel.map((tool) => tool.slug)).toContain("diesel-generator-sizing");
     expect(hitsDiesel.every((tool) => tool.category === "electrical")).toBe(true);
+    const hitsLightning = toolRegistry.search("滚球法");
+    expect(hitsLightning.map((tool) => tool.slug)).toContain("lightning-rolling-sphere");
+    expect(hitsLightning.every((tool) => tool.category === "electrical")).toBe(true);
+    const hitsGroundingGrid = toolRegistry.search("复合接地网");
+    expect(hitsGroundingGrid.map((tool) => tool.slug)).toContain("grounding-resistance");
+    expect(hitsGroundingGrid.every((tool) => tool.category === "electrical")).toBe(true);
+    const hitsHarmonic = toolRegistry.search("串联电抗率");
+    expect(hitsHarmonic.map((tool) => tool.slug)).toContain("harmonic-reactor-filter");
+    expect(hitsHarmonic.every((tool) => tool.category === "electrical")).toBe(true);
 
     expect(toolRegistry.byCategory("ee")).toHaveLength(17);
     expect(toolRegistry.byCategory("electrician")).toHaveLength(12);
-    expect(toolRegistry.byCategory("electrical")).toHaveLength(9);
+    expect(toolRegistry.byCategory("electrical")).toHaveLength(12);
     expect(toolRegistry.byCategory("life")).toHaveLength(46);
     expect(toolRegistry.byCategory("life").map((tool) => tool.slug)).toEqual(
       expect.arrayContaining(["floor-material-calc", "tile-material-calc", "paint-material-calc", "wallpaper-calc"]),

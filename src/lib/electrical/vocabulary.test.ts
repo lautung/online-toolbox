@@ -29,6 +29,20 @@ import {
   solveShortCircuitCurrent,
   solveThermalStabilitySizing,
 } from "./short-circuit";
+import {
+  GROUNDING_PRESETS,
+  GROUNDING_SCENARIO_LIMITS,
+  HARMONIC_FILTER_PRESETS,
+  HARMONIC_TABLE1_VOLTAGE_LIMITS,
+  HARMONIC_TABLE2_038KV_LIMITS,
+  HARMONIC_TABLE2_10KV_ODD_LIMITS,
+  LIGHTNING_CLASS_PARAMETERS,
+  LIGHTNING_PRESETS,
+  PARALLEL_ETA_TABLE,
+  solveGroundingResistance,
+  solveHarmonicReactorFilter,
+  solveLightningRollingSphere,
+} from "./lightning-harmonic";
 
 const AVOIDED_ELECTRICAL_TERMS = [
   // CONTEXT.md 供配电系统 / 工程估算规避词
@@ -77,6 +91,7 @@ describe("Electrical public domain vocabulary guard", () => {
       seoTitle: tool.seoTitle,
       seoDescription: tool.seoDescription,
     }));
+    expect(catalogVisible).toHaveLength(12);
 
     const samples: unknown[] = [
       catalogVisible,
@@ -165,6 +180,38 @@ describe("Electrical public domain vocabulary guard", () => {
       solveDieselGeneratorSizing({
         ...DIESEL_GENERATOR_PRESETS[1].data,
         hasElevator: false,
+      }),
+      LIGHTNING_PRESETS,
+      LIGHTNING_CLASS_PARAMETERS,
+      GROUNDING_PRESETS,
+      GROUNDING_SCENARIO_LIMITS,
+      PARALLEL_ETA_TABLE,
+      HARMONIC_FILTER_PRESETS,
+      HARMONIC_TABLE1_VOLTAGE_LIMITS,
+      HARMONIC_TABLE2_038KV_LIMITS,
+      HARMONIC_TABLE2_10KV_ODD_LIMITS,
+      ...LIGHTNING_PRESETS.map((preset) => solveLightningRollingSphere(preset.data)),
+      solveLightningRollingSphere({
+        ...LIGHTNING_PRESETS[0].data,
+        protectedHeightM: 60,
+      }),
+      solveLightningRollingSphere({
+        ...LIGHTNING_PRESETS[1].data,
+        rodSpacingM: 120,
+      }),
+      ...GROUNDING_PRESETS.map((preset) => solveGroundingResistance(preset.data)),
+      solveGroundingResistance({
+        ...GROUNDING_PRESETS[0].data,
+        soilResistivityOhmM: 600,
+      }),
+      ...HARMONIC_FILTER_PRESETS.map((preset) => solveHarmonicReactorFilter(preset.data)),
+      solveHarmonicReactorFilter({
+        ...HARMONIC_FILTER_PRESETS[1].data,
+        reactanceRatePreset: "6",
+      }),
+      solveHarmonicReactorFilter({
+        ...HARMONIC_FILTER_PRESETS[2].data,
+        harmonicOrder: 4,
       }),
     ];
 
