@@ -207,7 +207,7 @@ export function HomeClient({
         <HomeViewParam onView={setViewMode} />
       </Suspense>
 
-      <h1 className="visually-hidden">工具箱：常用工具快速启动</h1>
+      <h1 className="visually-hidden">在线工具箱：搜索或打开本地处理工具</h1>
 
       <section
         aria-labelledby="favorites-heading"
