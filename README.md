@@ -43,12 +43,19 @@ npm install
 npm run dev
 ```
 
-打开 <http://localhost:3000>。常用检查：
+打开 <http://localhost:3000>。提交前跑一次完整校验（格式、类型、lint、边界与测试）：
 
 ```bash
+npm run check
+```
+
+也可以单独执行其中一步：
+
+```bash
+npm run format:check
 npm run typecheck
 npm run lint
-npm test -- --run
+npm test
 npm run build
 ```
 

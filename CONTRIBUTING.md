@@ -38,7 +38,7 @@ npm run dev
 npm run check
 ```
 
-`npm run check` 会依次执行 `format:check`、`typecheck`、`lint`、`lint:boundaries` 与 `test`。根据你的改动范围，可能还需要运行：
+`npm run check` 会依次执行 `format:check`、`typecheck`、`lint`、`lint:boundaries` 与 `test`（其中后四项也可单独用 `npm run check:code` 运行，提交钩子即使用它，以免本地草稿文件影响格式校验）。根据你的改动范围，可能还需要运行：
 
 - 修改 `wrangler.jsonc` 时：`npm run cf-typecheck`
 - 修改路由、Workers/Functions 入口或构建配置时：`npm run build:cf`
@@ -49,7 +49,7 @@ npm run check
 
 1. **先讨论再大改**：对于新工具接入或架构调整，建议先创建 Issue 说明背景与方案。
 2. **从 `master` 拉取分支**：基于最新的 `master` 创建功能或修复分支，保持单次 PR 聚焦一个明确的改动。
-3. **遵循代码格式化与提交规范**：格式化以 `.prettierrc` 为唯一标准（`printWidth` 100），`npm run format` 可一次格式化全仓库，CI 的 `verify` 会用 `npm run format:check` 强制校验；Husky + lint-staged 仍会在提交时格式化暂存文件。Commit 信息建议使用约定式提交风格（如 `feat: ...`、`fix: ...`、`docs: ...`、`chore: ...`）。
+3. **遵循代码格式化与提交规范**：格式化以 `.prettierrc` 为唯一标准（`printWidth` 100，Prettier 版本精确锁定），`npm run format` 可一次格式化全仓库。提交钩子会格式化暂存文件并跑代码检查，CI 的 `verify` 再用 `npm run format:check` 对全仓库强制校验。Commit 信息建议使用约定式提交风格（如 `feat: ...`、`fix: ...`、`docs: ...`、`chore: ...`）。
 4. **让 `git blame` 跳过纯格式化提交**：仓库根目录的 `.git-blame-ignore-revs` 记录了只做格式化的提交，本地执行一次 `git config blame.ignoreRevsFile .git-blame-ignore-revs` 即可让 `git blame` 与 VS Code 忽略它们。
 5. **提交 Pull Request**：按 [PR 模板](./.github/PULL_REQUEST_TEMPLATE.md)填写改动说明、隐私边界检查及验证结果；若使用 AI 辅助撰写 PR 描述，请调用仓库内置的 `pr` skill（[`.agents/skills/pr/SKILL.md`](./.agents/skills/pr/SKILL.md)）。
 

@@ -1,5 +1,10 @@
 npx lint-staged
-npm run check
+
+# lint-staged above only formats staged files, so the tree may still contain
+# unrelated in-progress files. Run the code checks here and leave the whole-tree
+# `format:check` to `npm run check` and CI, otherwise a stray unformatted draft
+# file blocks every commit.
+npm run check:code
 
 staged_files="$(git diff --cached --name-only --diff-filter=ACM || true)"
 
