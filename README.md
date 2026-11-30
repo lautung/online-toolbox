@@ -55,9 +55,11 @@ npm run check
 npm run format:check
 npm run typecheck
 npm run lint
+npm run lint:boundaries
 npm test
-npm run build
 ```
+
+需要静态产物时再跑 `npm run build`。
 
 ## 部署
 

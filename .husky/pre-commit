@@ -1,9 +1,11 @@
 npx lint-staged
 
-# lint-staged above only formats staged files, so the tree may still contain
-# unrelated in-progress files. Run the code checks here and leave the whole-tree
-# `format:check` to `npm run check` and CI, otherwise a stray unformatted draft
-# file blocks every commit.
+# lint-staged above only formats staged files. `format:check` scans the whole
+# tree and would fail on an unrelated unformatted draft, so the hook runs only
+# the code checks here and leaves `format:check` to `npm run check` and CI.
+# Note: typecheck, lint, lint:boundaries and test still scan the whole tree, so
+# a stray draft with a type/lint/circular/test error still blocks commits — use
+# `git stash -u` or a separate worktree for that case.
 npm run check:code
 
 staged_files="$(git diff --cached --name-only --diff-filter=ACM || true)"
