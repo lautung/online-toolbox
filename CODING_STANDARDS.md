@@ -2,6 +2,11 @@
 
 Judgement-call engineering standards for Online Toolbox. Apply every applicable rule below during code review and when authoring new modules or tests; skip checks that `tsc`, `eslint`, or `vitest` already enforce mechanically.
 
+## Formatting
+
+- `.prettierrc` is the single source of truth for formatting (2-space indent, double quotes, `printWidth` 100). Never hand-tune whitespace against it; run `npm run format` on files you changed.
+- `npm run check` starts with `npm run format:check` and CI's `verify` job runs it too, so an unformatted file fails the build. Do not add paths to `.prettierignore` to dodge the gate; extend it only for generated or vendored files.
+
 ## Privacy & Visible Degradation
 
 - Keep all catalog tools (totals asserted in `src/lib/tool-registry.test.ts`) browser-local: process user text and files strictly in client memory, Web APIs, or WASM, and keep user inputs out of server requests, logs, and URL query strings.
