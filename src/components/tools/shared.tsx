@@ -62,17 +62,27 @@ export async function copyText(text: string): Promise<void> {
   textarea.remove();
 }
 
-export function CopyButton({ text, onDone }: { text: string; onDone?: () => void }) {
+export const COPY_FAILED_MESSAGE = "复制失败：浏览器未授予剪贴板权限，请手动选中结果后复制。";
+
+export function CopyButton({ text, onDone, onError }: { text: string; onDone?: () => void; onError?: (message: string) => void }) {
+  const [failure, setFailure] = useState("");
   const handleCopy = async () => {
     if (!text) return;
     try {
       await copyText(text);
+      setFailure("");
       onDone?.();
     } catch {
-      // The parent tool displays its own actionable failure state where needed.
+      if (onError) onError(COPY_FAILED_MESSAGE);
+      else setFailure(COPY_FAILED_MESSAGE);
     }
   };
-  return <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText size={16} /> 复制结果</button>;
+  return (
+    <>
+      <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText size={16} /> 复制结果</button>
+      {failure && <ToolError>{failure}</ToolError>}
+    </>
+  );
 }
 
 export function downloadBlob(blob: Blob, filename: string) {

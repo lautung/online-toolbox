@@ -32,6 +32,7 @@ import {
   searchAsciiTable,
 } from "@/lib/expanded-media-chinese-utils";
 import { CopyButton, FilePicker, ToolError, ToolLabel, ToolSuccess, downloadBlob, useObjectUrl } from "./shared";
+import { errorMessage } from "./shared";
 
 const TOOL_TITLES: Readonly<Record<string, string>> = {
   "subtitle-convert": "字幕格式转换",
@@ -131,7 +132,7 @@ function SubtitleConvert() {
       setError("");
     } catch (cause) {
       setResult("");
-      setError(cause instanceof Error ? cause.message : "字幕转换失败，请检查输入。 ");
+      setError(errorMessage(cause, "字幕转换失败，请检查输入。 "));
     }
   };
 
@@ -246,7 +247,7 @@ function AudioTool({ toolId }: { toolId: AudioToolId }) {
       setError("");
     } catch (cause) {
       setResult(null);
-      setError(cause instanceof Error ? cause.message : "音频处理失败，请检查参数。 ");
+      setError(errorMessage(cause, "音频处理失败，请检查参数。 "));
     }
   };
 
@@ -346,7 +347,7 @@ function PasswordGenerator() {
       setError("");
     } catch (cause) {
       setPassword("");
-      setError(cause instanceof Error ? cause.message : "密码生成失败。 ");
+      setError(errorMessage(cause, "密码生成失败。 "));
     }
   };
   const toggle = (key: keyof typeof options) => setOptions((current) => ({ ...current, [key]: !current[key] }));
@@ -496,7 +497,7 @@ function RandomDraw() {
       setError("");
     } catch (cause) {
       setResult([]);
-      setError(cause instanceof Error ? cause.message : "抽签失败，请先输入选项。 ");
+      setError(errorMessage(cause, "抽签失败，请先输入选项。 "));
     }
   };
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolNoteIntro>每行一个选项，也支持逗号分隔。多签会在本次抽取中去重；“重新抽签”会产生新的本地随机结果。</ToolNoteIntro><ToolLabel htmlFor="draw-options">候选项</ToolLabel><textarea className="tool-textarea" id="draw-options" onChange={(event) => setInput(event.target.value)} value={input} /><div style={{ marginTop: 12 }}><ToolLabel htmlFor="draw-count">抽取数量</ToolLabel><input className="tool-input" id="draw-count" min={1} onChange={(event) => setCount(Math.max(1, Number(event.target.value) || 1))} type="number" value={count} /></div><div className="tool-actions"><button className="primary-button" onClick={draw} type="button"><Shuffle size={16} /> 抽签</button></div>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><ToolLabel>本次结果</ToolLabel>{result.length ? <div className="match-list">{result.map((value, index) => <div className="match-item" key={`${value}-${index}`} style={{ fontSize: 18 }}>{value}</div>)}</div> : <EmptyState>点击“抽签”开始。</EmptyState>}<ToolLabel>历史记录</ToolLabel>{history.length ? <div className="match-list">{history.map((items, index) => <div className="match-item" key={`${items.join("|")}-${index}`}>{items.join("、")}</div>)}</div> : <p>历史只存在当前页面。</p>}</div></div>;

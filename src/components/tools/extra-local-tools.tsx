@@ -73,14 +73,14 @@ function HexViewerTool() {
     if (!file) return;
     setFileName(file.name);
     try { setResult(binaryToHexDump(await file.arrayBuffer())); setError(""); }
-    catch (cause) { setResult(null); setError(cause instanceof Error ? cause.message : "无法读取文件。 "); }
+    catch (cause) { setResult(null); setError(errorMessage(cause, "无法读取文件。 ")); }
   };
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel>本地文件</ToolLabel><FilePicker onChange={handleFiles} label="选择任意文件查看十六进制" />{fileName && <ToolSuccess>已读取 {fileName}，原始字节没有离开浏览器。</ToolSuccess>}{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel tool-panel-wide"><ToolLabel>文件识别</ToolLabel>{result ? <><div className="metric-grid"><div><strong>{result.byteLength}</strong><span>字节</span></div><div><strong>{result.kind}</strong><span>魔数判断</span></div></div><pre className="result-box">{result.text || "文件为空。"}</pre><div className="tool-actions"><CopyButton text={result.text} /></div></> : <div className="result-box muted">选择文件后显示 offset、HEX、ASCII 三栏视图。</div>}</div></div>;
 }
 
 function HexFrameTool() {
   const [input, setInput] = useState("01 03 00 00 00 02 C4 0B");
-  const parsed = useMemo(() => { try { return { value: describeProtocolFrame(input) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "协议帧格式无效。" }; } }, [input]);
+  const parsed = useMemo(() => { try { return { value: describeProtocolFrame(input) }; } catch (cause) { return { error: errorMessage(cause, "协议帧格式无效。") }; } }, [input]);
   const output = parsed.value ? `HEX: ${parsed.value.hex}\nCRC16-Modbus: ${parsed.value.crc16Modbus}\nCRC16-CCITT: ${parsed.value.crc16Ccitt}\n累加和: ${parsed.value.checksum}\n异或: ${parsed.value.xor}\n\n${parsed.value.fields.join("\n")}` : "";
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="hex-frame-input">十六进制协议帧</ToolLabel><textarea className="tool-textarea" id="hex-frame-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>当前执行器提供逐字节拆分和常见校验值；自定义字段模板、位域和变长协议仍需手工解释。</p>{parsed.error && <ToolError>{parsed.error}</ToolError>}</div><div className="tool-panel"><ToolLabel>解析结果</ToolLabel>{parsed.value ? <><div className="metric-grid"><div><strong>{parsed.value.bytes}</strong><span>字节</span></div><div><strong>{parsed.value.crc16Modbus.toUpperCase()}</strong><span>CRC16-Modbus</span></div></div><pre className="result-box">{output}</pre><div className="tool-actions"><CopyButton text={output} /></div></> : <div className="result-box muted">输入合法帧后显示结果。</div>}</div></div>;
 }
@@ -94,27 +94,27 @@ function YamlCsvXmlTool() {
     try {
       const value = mode === "csv-json" ? csvToJson(input) : mode === "json-csv" ? jsonToCsv(input) : mode === "yaml-json" ? simpleYamlToJson(input) : jsonToSimpleYaml(input);
       return { value };
-    } catch (cause) { return { error: cause instanceof Error ? cause.message : "无法转换当前内容。" }; }
+    } catch (cause) { return { error: errorMessage(cause, "无法转换当前内容。") }; }
   }, [input, mode]);
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="local-data-mode">转换方向</ToolLabel><select className="tool-select" id="local-data-mode" onChange={(event) => setMode(event.target.value as ConversionMode)} value={mode}><option value="csv-json">CSV → JSON</option><option value="json-csv">JSON → CSV</option><option value="yaml-json">简单 YAML → JSON</option><option value="json-yaml">JSON → 简单 YAML</option></select><ToolLabel htmlFor="local-data-input">输入</ToolLabel><textarea className="tool-textarea" id="local-data-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>转换在浏览器完成；当前 YAML 为扁平 key/value 子集，XML 六向转换尚未接入。</p></div><div className="tool-panel"><ToolLabel>结果</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <><pre className="result-box">{result.value}</pre><div className="tool-actions"><CopyButton text={result.value ?? ""} /></div></>}</div></div>;
 }
 
 function HarViewerTool() {
   const [input, setInput] = useState('{"log":{"entries":[{"request":{"method":"GET","url":"https://example.com/api"},"response":{"status":200,"content":{"mimeType":"application/json","size":128}},"time":42}]}}');
-  const parsed = useMemo(() => { try { return { entries: parseHar(input) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "HAR JSON 无效。" }; } }, [input]);
+  const parsed = useMemo(() => { try { return { entries: parseHar(input) }; } catch (cause) { return { error: errorMessage(cause, "HAR JSON 无效。") }; } }, [input]);
   const output = parsed.entries?.map((entry) => `${entry.method} ${entry.status} ${entry.timeMs}ms ${entry.url}`).join("\n") ?? "";
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="har-input">HAR JSON</ToolLabel><textarea className="tool-textarea" id="har-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>仅解析你粘贴的 HAR，不会重放请求，也不会访问其中的 URL。</p></div><div className="tool-panel"><ToolLabel>请求列表</ToolLabel>{parsed.error ? <ToolError>{parsed.error}</ToolError> : parsed.entries?.length ? <><div className="resource-table-wrap"><table className="resource-table"><thead><tr><th>方法</th><th>状态</th><th>耗时</th><th>类型</th><th>URL</th></tr></thead><tbody>{parsed.entries.map((entry, index) => <tr key={`${entry.url}-${index}`}><td>{entry.method}</td><td>{entry.status}</td><td>{entry.timeMs} ms</td><td>{entry.mimeType || "-"}</td><td>{entry.url}</td></tr>)}</tbody></table></div><div className="tool-actions"><CopyButton text={output} /></div></> : <div className="result-box muted">没有 HAR 请求条目。</div>}</div></div>;
 }
 
 function BsonTool() {
   const [input, setInput] = useState('{"_id":{"$oid":"64b000000000000000000001"},"created":{"$date":"2024-01-01T00:00:00.000Z"},"count":{"$numberLong":"42"}}');
-  const result = useMemo(() => { try { return { value: formatBsonText(input) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "EJSON 无效。" }; } }, [input]);
+  const result = useMemo(() => { try { return { value: formatBsonText(input) }; } catch (cause) { return { error: errorMessage(cause, "EJSON 无效。") }; } }, [input]);
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="bson-input">EJSON / MongoDB 输出</ToolLabel><textarea className="tool-textarea" id="bson-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>当前支持常见 EJSON 的 ObjectId、Date、Long、Decimal128 展示；不读取数据库连接。</p></div><div className="tool-panel"><ToolLabel>Pretty 结果</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <><pre className="result-box">{result.value}</pre><div className="tool-actions"><CopyButton text={result.value ?? ""} /></div></>}</div></div>;
 }
 
 function ProtobufTool() {
   const [input, setInput] = useState("08 96 01 12 05 68 65 6c 6c 6f");
-  const result = useMemo(() => { try { return { fields: decodeProtobufHex(input) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "Protobuf 输入无效。" }; } }, [input]);
+  const result = useMemo(() => { try { return { fields: decodeProtobufHex(input) }; } catch (cause) { return { error: errorMessage(cause, "Protobuf 输入无效。") }; } }, [input]);
   const output = result.fields?.map((field) => `field ${field.field} · wire ${field.wireType} · ${field.value}`).join("\n") ?? "";
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="protobuf-input">Protobuf HEX</ToolLabel><textarea className="tool-textarea" id="protobuf-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>无 schema 时解析 tag、wire type、varint、fixed32/64 和 length-delimited；不会猜测字段名。</p></div><div className="tool-panel"><ToolLabel>字段</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <><pre className="result-box">{output || "没有字段。"}</pre><div className="tool-actions"><CopyButton text={output} /></div></>}</div></div>;
 }
@@ -128,7 +128,7 @@ function JwtSignTool() {
   const sign = async () => {
     setBusy(true); setError("");
     try { setResult(await signJwtHs256(payload, secret)); }
-    catch (cause) { setResult(""); setError(cause instanceof Error ? cause.message : "签发失败。 "); }
+    catch (cause) { setResult(""); setError(errorMessage(cause, "签发失败。 ")); }
     finally { setBusy(false); }
   };
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="jwt-sign-payload">Payload JSON</ToolLabel><textarea className="tool-textarea" id="jwt-sign-payload" onChange={(event) => setPayload(event.target.value)} value={payload} /><ToolLabel htmlFor="jwt-sign-secret">HS256 密钥</ToolLabel><input className="tool-input" id="jwt-sign-secret" onChange={(event) => setSecret(event.target.value)} type="password" value={secret} /><button className="primary-button" disabled={busy} onClick={sign} type="button">{busy ? "签发中…" : "签发 HS256 JWT"}</button>{error && <ToolError>{error}</ToolError>}<p>密钥只在当前浏览器的 Web Crypto 中使用，不会保存或上传。当前只支持 HS256。</p></div><div className="tool-panel"><ToolLabel>Token</ToolLabel><pre className="result-box">{result || "点击签发后显示 JWT。"}</pre><div className="tool-actions"><CopyButton text={result} /></div></div></div>;
@@ -142,7 +142,7 @@ function JwtVerifyTool() {
   const verify = async () => {
     setError("");
     try { setResult(await verifyJwtHs256(token, secret)); }
-    catch (cause) { setResult(null); setError(cause instanceof Error ? cause.message : "验签失败。 "); }
+    catch (cause) { setResult(null); setError(errorMessage(cause, "验签失败。 ")); }
   };
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="jwt-verify-token">JWT</ToolLabel><textarea className="tool-textarea" id="jwt-verify-token" onChange={(event) => setToken(event.target.value)} placeholder="粘贴三段式 JWT" value={token} /><ToolLabel htmlFor="jwt-verify-secret">HS256 密钥</ToolLabel><input className="tool-input" id="jwt-verify-secret" onChange={(event) => setSecret(event.target.value)} type="password" value={secret} /><button className="primary-button" disabled={!token} onClick={verify} type="button">验签</button>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><ToolLabel>验证结果</ToolLabel>{result ? <><ToolSuccess>{result.reason}</ToolSuccess><pre className="result-box">{JSON.stringify({ header: result.header, payload: result.payload }, null, 2)}</pre></> : <div className="result-box muted">验签结果和 Payload 会显示在这里。</div>}</div></div>;
 }
@@ -153,14 +153,14 @@ function TotpTool() {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   useEffect(() => { const update = () => setNow(Date.now()); update(); const timer = window.setInterval(update, 1000); return () => window.clearInterval(timer); }, []);
-  useEffect(() => { let active = true; generateTotp(secret, now).then((value) => { if (active) { setCode(value); setError(""); } }).catch((cause) => { if (active) { setCode(""); setError(cause instanceof Error ? cause.message : "TOTP 计算失败。 "); } }); return () => { active = false; }; }, [now, secret]);
+  useEffect(() => { let active = true; generateTotp(secret, now).then((value) => { if (active) { setCode(value); setError(""); } }).catch((cause) => { if (active) { setCode(""); setError(errorMessage(cause, "TOTP 计算失败。 ")); } }); return () => { active = false; }; }, [now, secret]);
   const remaining = 30 - Math.floor(now / 1000) % 30;
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="totp-secret">Base32 Secret</ToolLabel><input className="tool-input" id="totp-secret" onChange={(event) => setSecret(event.target.value)} value={secret} /><p>仅支持标准 TOTP SHA-1、30 秒周期、6 位验证码；不生成二维码、不读取账号信息。</p>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><ToolLabel>当前验证码</ToolLabel><div className="metric-grid"><div><strong style={{ letterSpacing: 4 }}>{code || "------"}</strong><span>本地计算 · {remaining}s 后刷新</span></div></div></div></div>;
 }
 
 function RelativeTool() {
   const [input, setInput] = useState("爸爸的妈妈");
-  const result = useMemo(() => { try { return { value: resolveRelative(input) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "称谓无法计算。" }; } }, [input]);
+  const result = useMemo(() => { try { return { value: resolveRelative(input) }; } catch (cause) { return { error: errorMessage(cause, "称谓无法计算。") }; } }, [input]);
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="relative-input">称谓链</ToolLabel><input className="tool-input" id="relative-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>使用“爸爸的妈妈”或“爸爸→妈妈”的形式。当前内置常见家庭关系，未知组合会明确提示。</p></div><div className="tool-panel"><ToolLabel>结果</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <div className="result-box">{result.value}</div>}</div></div>;
 }
 
@@ -267,21 +267,21 @@ function FileRenameTool() {
 
 function SvgEditTool() {
   const [source, setSource] = useState('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><rect width="320" height="180" rx="24" fill="#1768ee"/><circle cx="160" cy="90" r="48" fill="#fff"/></svg>');
-  const result = useMemo(() => { try { return { value: sanitizeSvgMarkup(source) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "SVG 无效。" }; } }, [source]);
+  const result = useMemo(() => { try { return { value: sanitizeSvgMarkup(source) }; } catch (cause) { return { error: errorMessage(cause, "SVG 无效。") }; } }, [source]);
   const blob = result.value ? new Blob([result.value], { type: "image/svg+xml;charset=utf-8" }) : null;
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="svg-source">SVG 源码</ToolLabel><textarea className="tool-textarea" id="svg-source" onChange={(event) => setSource(event.target.value)} value={source} /><p>预览前会移除 script、事件属性和 javascript: 链接；不会执行输入 SVG 中的脚本。</p>{result.error && <ToolError>{result.error}</ToolError>}<div className="tool-actions"><CopyButton text={result.value ?? ""} /><DownloadButton blob={blob} filename="edited.svg" /></div></div><div className="tool-panel"><ToolLabel>安全预览</ToolLabel>{result.value ? <div style={{ background: "#fff", borderRadius: 10, padding: 12 }} dangerouslySetInnerHTML={{ __html: result.value }} /> : <div className="result-box muted">修正 SVG 后显示预览。</div>}</div></div>;
 }
 
 function MermaidTool() {
   const [source, setSource] = useState("graph TD\nA[开始] --> B[处理]\nB --> C[结束]");
-  const result = useMemo(() => { try { return { value: renderSimpleMermaidSvg(source) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "Mermaid 语法无法预览。" }; } }, [source]);
+  const result = useMemo(() => { try { return { value: renderSimpleMermaidSvg(source) }; } catch (cause) { return { error: errorMessage(cause, "Mermaid 语法无法预览。") }; } }, [source]);
   const blob = result.value ? new Blob([result.value], { type: "image/svg+xml;charset=utf-8" }) : null;
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="mermaid-source">Mermaid DSL</ToolLabel><textarea className="tool-textarea" id="mermaid-source" onChange={(event) => setSource(event.target.value)} value={source} /><p>当前提供常见 flowchart A[节点] --&gt; B[节点] 的本地预览；时序图、类图等复杂语法会提示不支持。</p></div><div className="tool-panel"><ToolLabel>预览</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <div style={{ background: "#fff", borderRadius: 10, overflow: "auto", padding: 8 }} dangerouslySetInnerHTML={{ __html: result.value ?? "" }} />}<div className="tool-actions"><DownloadButton blob={blob} filename="mermaid.svg" /></div></div></div>;
 }
 
 function MarkmapTool() {
   const [source, setSource] = useState("# 在线工具箱\n## 开发工具\n- JSON\n- JWT\n## 生活工具\n- 计时器");
-  const result = useMemo(() => { try { return { value: renderMindMapSvg(source) }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "思维导图无法预览。" }; } }, [source]);
+  const result = useMemo(() => { try { return { value: renderMindMapSvg(source) }; } catch (cause) { return { error: errorMessage(cause, "思维导图无法预览。") }; } }, [source]);
   const blob = result.value ? new Blob([result.value], { type: "image/svg+xml;charset=utf-8" }) : null;
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="markmap-source">Markdown 大纲</ToolLabel><textarea className="tool-textarea" id="markmap-source" onChange={(event) => setSource(event.target.value)} value={source} /><p>输入标题或列表即可生成本地 SVG 大纲；当前是轻量树形预览，没有远程渲染和动态折叠。</p></div><div className="tool-panel"><ToolLabel>预览</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <div style={{ background: "#fff", borderRadius: 10, overflow: "auto", padding: 8 }} dangerouslySetInnerHTML={{ __html: result.value ?? "" }} />}<div className="tool-actions"><DownloadButton blob={blob} filename="mindmap.svg" /></div></div></div>;
 }
@@ -298,7 +298,7 @@ function LatexMathTool() {
 
 function ResumeTool() {
   const [source, setSource] = useState("name: Ada Lovelace\nrole: Frontend Engineer\nemail: ada@example.com\nsummary: 构建可靠的浏览器本地工具。");
-  const result = useMemo(() => { try { return { value: JSON.parse(simpleYamlToJson(source)) as Record<string, unknown> }; } catch (cause) { return { error: cause instanceof Error ? cause.message : "简历内容无法解析。" }; } }, [source]);
+  const result = useMemo(() => { try { return { value: JSON.parse(simpleYamlToJson(source)) as Record<string, unknown> }; } catch (cause) { return { error: errorMessage(cause, "简历内容无法解析。") }; } }, [source]);
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="resume-source">简历 YAML（扁平字段）</ToolLabel><textarea className="tool-textarea" id="resume-source" onChange={(event) => setSource(event.target.value)} value={source} /><button className="secondary-button" onClick={() => window.print()} type="button">打印 / 保存为 PDF</button>{result.error && <ToolError>{result.error}</ToolError>}</div><div className="tool-panel"><ToolLabel>A4 预览</ToolLabel>{result.value ? <article style={{ background: "#fff", color: "#1f2937", minHeight: 360, padding: 28 }}><h2>{String(result.value.name ?? "未命名")}</h2><p>{String(result.value.role ?? "")}</p><hr />{Object.entries(result.value).filter(([key]) => !["name", "role"].includes(key)).map(([key, value]) => <p key={key}><strong>{key}</strong>：{String(value)}</p>)}</article> : <div className="result-box muted">修正 YAML 后显示简历。</div>}</div></div>;
 }
 
