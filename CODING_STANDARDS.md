@@ -30,7 +30,7 @@ Judgement-call engineering standards for Online Toolbox. Apply every applicable 
 
 ## Bundle & Navigation Discipline
 
-- Persistent shell components (`app-shell.tsx`, `sidebar-nav.tsx`, `topbar-search.tsx`), `directory-client.tsx`, and light client helpers (`visitor-state.ts`, `tool-search.ts`, `shell-navigation.ts`) stay catalog-free so category, search, and tool pages never pull `src/data/expanded-tool-seeds.ts` into their client JS bundle. `eslint.config.mjs` enforces the import fence; keep server-assembled `ShellData` (`src/lib/shell-data.ts`) as the boundary.
+- Persistent shell components (`app-shell.tsx`, `sidebar-nav.tsx`, `topbar-search.tsx`), `directory-client.tsx`, `home-client.tsx`, and light client helpers (`visitor-state.ts`, `tool-search.ts`, `shell-navigation.ts`) stay catalog-free so category, search, and tool pages never pull `src/data/expanded-tool-seeds.ts` into their client JS bundle. `eslint.config.mjs` enforces the import fence; keep server-assembled `ShellData` (`src/lib/shell-data.ts`) and trimmed tool summaries (`toHomeSummaries` / `toDirectorySummaries` in `src/lib/tool-summary.ts`, assembled in the server pages) as the boundary.
 
 ## Testing & Browser Verification
 

@@ -20,7 +20,7 @@ import {
   Shuffle,
   Star,
 } from "@phosphor-icons/react";
-import type { ToolDefinition } from "@/data/types";
+import type { HomeToolSummary } from "@/lib/tool-summary";
 import {
   hasPopularityData,
   popularityStore,
@@ -29,7 +29,6 @@ import {
 } from "@/lib/popular-tools";
 import type { PopularityIndex } from "@/lib/popular-tools";
 import { parseHomeViewParam, type HomeView } from "@/lib/shell-navigation";
-import { toolRegistry } from "@/lib/tool-registry";
 import { resolveOrderedTools, visitorStore } from "@/lib/visitor-state";
 import { ToolIcon } from "./icon";
 
@@ -49,7 +48,7 @@ function IconBox({
   icon,
   color,
   size = 22,
-}: Pick<ToolDefinition, "icon" | "color"> & { size?: number }) {
+}: Pick<HomeToolSummary, "icon" | "color"> & { size?: number }) {
   return (
     <span
       className="icon-box"
@@ -67,10 +66,10 @@ function ToolCard({
   onOpen,
   compact = false,
 }: {
-  tool: ToolDefinition;
+  tool: HomeToolSummary;
   isFavorite: boolean;
   onToggleFavorite: (id: string) => void;
-  onOpen: (tool: ToolDefinition) => void;
+  onOpen: (tool: HomeToolSummary) => void;
   compact?: boolean;
 }) {
   return (
@@ -104,8 +103,10 @@ function ToolCard({
 // 改为跳转分类页（侧边栏承担分类导航），首页不再有筛选逻辑；收藏/最近
 // 使用视图由 /?view= 参数驱动（HomeViewParam 客户端读取）。
 export function HomeClient({
+  tools: toolItems,
   popularity,
 }: {
+  tools: readonly HomeToolSummary[];
   popularity?: PopularityIndex | null;
 }) {
   const [viewMode, setViewMode] = useState<HomeView>("all");
@@ -139,7 +140,6 @@ export function HomeClient({
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const toolItems = toolRegistry.all();
   const toolById = useMemo(
     () => new Map(toolItems.map((tool) => [tool.id, tool])),
     [toolItems]
@@ -168,7 +168,7 @@ export function HomeClient({
     "bmi",
   ]
     .map((id) => toolById.get(id))
-    .filter((tool): tool is ToolDefinition => Boolean(tool));
+    .filter((tool): tool is HomeToolSummary => Boolean(tool));
   const rotatedRecommendations = recommendationTools.map(
     (_, index) =>
       recommendationTools[
@@ -188,7 +188,7 @@ export function HomeClient({
     hasPopularityData(effectivePopularity) && viewMode === "all";
 
   const showToast = (message: string) => setToast(message);
-  const openTool = (tool: ToolDefinition) => {
+  const openTool = (tool: HomeToolSummary) => {
     visitorStore.recordRecent(tool.id);
   };
   const toggleFavorite = (id: string) => {
