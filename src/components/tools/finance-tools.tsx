@@ -6,6 +6,7 @@ import { SI_PREFIXES, SI_PREFIX_MULTIPLIERS, formatSI, formatSignificant, parseS
 // ticket #26：11 类单位换算注册表与 convert 纯函数（单一数据源，UI 只做消费）。
 import { UNIT_CATEGORIES, convert, getUnitCategory } from "@/lib/unit-convert";
 import { CopyButton, ToolError, ToolLabel } from "./shared";
+import { errorMessage } from "./shared";
 
 export function FinanceTools({ toolId }: { toolId: string }) {
   if (toolId === "calculator") return <ExpressionCalculator />;
@@ -113,7 +114,7 @@ function UnitConverter() {
     try {
       return { result: `${convert(value, from, to, active.id).toLocaleString("zh-CN", { maximumFractionDigits: 8 })} ${to}`, error: "" };
     } catch (error) {
-      return { result: "", error: error instanceof Error ? error.message : "换算失败" };
+      return { result: "", error: errorMessage(error, "换算失败") };
     }
   }, [categoryId, from, to, value]);
   const selectCategory = (nextId: string) => {

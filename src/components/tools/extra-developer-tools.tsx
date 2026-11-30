@@ -23,6 +23,7 @@ import {
   validateXml,
 } from "@/lib/extra-developer-utils";
 import { CopyButton, ToolError, ToolLabel, ToolSuccess } from "./shared";
+import { errorMessage } from "./shared";
 
 const panelClass = "tool-workspace-grid";
 
@@ -81,7 +82,7 @@ function SchemaValidatorTool() {
 function CronTool() {
   const [expression, setExpression] = useState("*/5 * * * *");
   const result = useMemo(() => {
-    try { return { description: describeCron(expression), occurrences: cronNextOccurrences(expression) }; } catch (error) { return { description: "", error: error instanceof Error ? error.message : "cron 表达式无效" }; }
+    try { return { description: describeCron(expression), occurrences: cronNextOccurrences(expression) }; } catch (error) { return { description: "", error: errorMessage(error, "cron 表达式无效") }; }
   }, [expression]);
   return <div className={panelClass}><div className="tool-panel"><ToolLabel htmlFor="extra-cron">五段 cron 表达式</ToolLabel><input className="tool-input" id="extra-cron" onChange={(event) => setExpression(event.target.value)} value={expression} /><p>格式：分 时 日 月 周；按本机时区计算下一次执行时间。</p>{result.error ? <ToolError>{result.error}</ToolError> : <ToolSuccess>{result.description}</ToolSuccess>}</div><div className="tool-panel"><ToolLabel>未来执行时间</ToolLabel>{result.occurrences?.map((occurrence) => <div className="match-item" key={occurrence.date.toISOString()}>{occurrence.text}</div>) ?? <div className="result-box muted">修正表达式后显示。</div>}</div></div>;
 }
@@ -101,7 +102,7 @@ function MarkdownTool() {
 function CodeFormatTool() {
   const [language, setLanguage] = useState("json");
   const [source, setSource] = useState('{"name":"toolbox","items":[1,2,3]}');
-  const result = useMemo(() => { try { return { value: formatCode(source, language) }; } catch (error) { return { error: error instanceof Error ? error.message : "格式化失败" }; } }, [language, source]);
+  const result = useMemo(() => { try { return { value: formatCode(source, language) }; } catch (error) { return { error: errorMessage(error, "格式化失败") }; } }, [language, source]);
   return <div className={panelClass}><div className="tool-panel"><div className="field-grid"><div><ToolLabel htmlFor="extra-code-language">语言</ToolLabel><select className="tool-select" id="extra-code-language" onChange={(event) => setLanguage(event.target.value)} value={language}><option value="json">JSON</option><option value="javascript">JavaScript</option><option value="typescript">TypeScript</option><option value="css">CSS</option><option value="xml">XML / HTML</option></select></div></div><ToolLabel htmlFor="extra-code-source">源代码</ToolLabel><textarea className="tool-textarea" id="extra-code-source" onChange={(event) => setSource(event.target.value)} value={source} /></div><div className="tool-panel"><ToolLabel>格式化结果</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <pre className="result-box">{result.value}</pre>}<div className="tool-actions"><CopyButton text={result.value ?? ""} /></div></div></div>;
 }
 
@@ -167,7 +168,7 @@ function DockerTool() {
   const [service, setService] = useState("app");
   const [image, setImage] = useState("node:22-alpine");
   const [port, setPort] = useState("3000:3000");
-  const result = useMemo(() => { try { return { run: dockerRunCommand(image, service, port), compose: dockerComposeYaml(service, image, port) }; } catch (error) { return { error: error instanceof Error ? error.message : "Docker 参数无效" }; } }, [image, port, service]);
+  const result = useMemo(() => { try { return { run: dockerRunCommand(image, service, port), compose: dockerComposeYaml(service, image, port) }; } catch (error) { return { error: errorMessage(error, "Docker 参数无效") }; } }, [image, port, service]);
   const copy = result.run && result.compose ? `${result.run}\n\n${result.compose}` : "";
   return <div className={panelClass}><div className="tool-panel"><ToolLabel htmlFor="extra-docker-service">服务名</ToolLabel><input className="tool-input" id="extra-docker-service" onChange={(event) => setService(event.target.value)} value={service} /><ToolLabel htmlFor="extra-docker-image">镜像</ToolLabel><input className="tool-input" id="extra-docker-image" onChange={(event) => setImage(event.target.value)} value={image} /><ToolLabel htmlFor="extra-docker-port">端口映射</ToolLabel><input className="tool-input" id="extra-docker-port" onChange={(event) => setPort(event.target.value)} value={port} /><p>仅生成命令与 YAML，不会在浏览器或服务器启动 Docker。</p>{result.error && <ToolError>{result.error}</ToolError>}</div><div className="tool-panel"><ToolLabel>docker run</ToolLabel><pre className="result-box">{result.run || "参数有效后生成命令。"}</pre><ToolLabel>compose.yaml</ToolLabel><pre className="result-box">{result.compose || "参数有效后生成 YAML。"}</pre><div className="tool-actions"><CopyButton text={copy} /></div></div></div>;
 }

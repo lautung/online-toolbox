@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play, Plus, SpeakerHigh, Trash } from "@phosphor-icons/react";
 import {
   POETRY_LIBRARY,
@@ -16,7 +16,9 @@ import {
   splitGroups,
 } from "@/lib/extra-chinese-life-utils";
 import { escapeXml } from "@/lib/format";
+import { createNotesStore } from "@/lib/notes-store";
 import { CopyButton, ToolError, ToolIntro, ToolLabel, ToolSuccess, downloadBlob } from "./shared";
+import { errorMessage } from "./shared";
 
 const TITLES: Readonly<Record<string, string>> = {
   "zh-convert": "简繁转换", "hanzi-stroke": "汉字笔顺", copybook: "字帖生成", poetry: "古诗词", wubi: "五笔查询",
@@ -79,26 +81,13 @@ function Wubi() {
   return <div className="tool-panel"><ToolIntro>常用字五笔编码快照；未收录的字显示未知，不把不确定的编码当成答案。</ToolIntro><ToolLabel htmlFor="wubi-input">汉字</ToolLabel><input className="tool-input" id="wubi-input" onChange={(event) => setInput(event.target.value)} value={input} /><div className="resource-table-wrap" style={{ marginTop: 16 }}><table className="resource-table"><thead><tr><th>字</th><th>编码</th></tr></thead><tbody>{results.map((item, index) => <tr key={`${item.character}-${index}`}><td>{item.character}</td><td><code>{item.code ?? "未收录"}</code></td></tr>)}</tbody></table></div></div>;
 }
 
-interface Note { id: number; text: string; createdAt: string; }
+const notesStore = createNotesStore();
 
 function Notes() {
-  const [notes, setNotes] = useState<Note[]>(() => {
-    if (typeof window === "undefined") return [];
-    try { return JSON.parse(window.localStorage.getItem("toolbox:notes:v1") ?? "[]") as Note[]; } catch { return []; }
-  });
+  const { notes, error: storageError } = useSyncExternalStore(notesStore.subscribe, notesStore.getSnapshot, notesStore.getServerSnapshot);
   const [text, setText] = useState("");
-  const [storageError, setStorageError] = useState("");
-  const persistNotes = (next: Note[]) => {
-    setNotes(next);
-    try {
-      window.localStorage.setItem("toolbox:notes:v1", JSON.stringify(next));
-      setStorageError("");
-    } catch {
-      setStorageError("当前浏览器限制了本地存储，新增或修改的便签仅在本次页面打开期间保留。");
-    }
-  };
-  const add = () => { const value = text.trim(); if (!value) return; persistNotes([{ id: Date.now(), text: value, createdAt: new Date().toLocaleString("zh-CN") }, ...notes].slice(0, 50)); setText(""); };
-  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolIntro>便签只保存在当前浏览器的 localStorage 中；没有账号，也不会发送到服务器。</ToolIntro><ToolLabel htmlFor="note-input">新便签</ToolLabel><textarea className="tool-textarea" id="note-input" onChange={(event) => setText(event.target.value)} placeholder="记录一件小事…" value={text} /><div className="tool-actions"><button className="primary-button" onClick={add} type="button"><Plus size={16} /> 添加便签</button></div>{storageError && <ToolError>{storageError}</ToolError>}</div><div className="tool-panel"><ToolLabel>已保存便签</ToolLabel>{notes.length ? <div className="match-list">{notes.map((note) => <div className="match-item" key={note.id}><div style={{ whiteSpace: "pre-wrap" }}>{note.text}</div><small>{note.createdAt}</small><button aria-label={`删除便签 ${note.id}`} className="icon-button" onClick={() => persistNotes(notes.filter((item) => item.id !== note.id))} type="button"><Trash size={15} /></button></div>)}</div> : <p>还没有便签。</p>}</div></div>;
+  const add = () => { notesStore.add(text); setText(""); };
+  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolIntro>便签只保存在当前浏览器的 localStorage 中；没有账号，也不会发送到服务器。</ToolIntro><ToolLabel htmlFor="note-input">新便签</ToolLabel><textarea className="tool-textarea" id="note-input" onChange={(event) => setText(event.target.value)} placeholder="记录一件小事…" value={text} /><div className="tool-actions"><button className="primary-button" onClick={add} type="button"><Plus size={16} /> 添加便签</button></div>{storageError && <ToolError>{storageError}</ToolError>}</div><div className="tool-panel"><ToolLabel>已保存便签</ToolLabel>{notes.length ? <div className="match-list">{notes.map((note) => <div className="match-item" key={note.id}><div style={{ whiteSpace: "pre-wrap" }}>{note.text}</div><small>{note.createdAt}</small><button aria-label={`删除便签 ${note.id}`} className="icon-button" onClick={() => notesStore.remove(note.id)} type="button"><Trash size={15} /></button></div>)}</div> : <p>还没有便签。</p>}</div></div>;
 }
 
 function Teleprompter() {
@@ -144,7 +133,7 @@ function RadixCalculator() {
   const [expression, setExpression] = useState("FF + 1");
   const [inputRadix, setInputRadix] = useState(16);
   const [outputRadix, setOutputRadix] = useState(10);
-  const result = useMemo(() => { try { return { value: calculateRadix(expression, inputRadix, outputRadix).output, error: "" }; } catch (cause) { return { value: "", error: cause instanceof Error ? cause.message : "无法计算" }; } }, [expression, inputRadix, outputRadix]);
+  const result = useMemo(() => { try { return { value: calculateRadix(expression, inputRadix, outputRadix).output, error: "" }; } catch (cause) { return { value: "", error: errorMessage(cause, "无法计算") }; } }, [expression, inputRadix, outputRadix]);
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolIntro>使用 BigInt 计算，支持 2–36 进制和大整数；结果完全留在浏览器。</ToolIntro><ToolLabel htmlFor="radix-expression">表达式</ToolLabel><input className="tool-input" id="radix-expression" onChange={(event) => setExpression(event.target.value)} value={expression} /><div className="field-grid"><div><ToolLabel htmlFor="radix-input">输入进制</ToolLabel><input className="tool-input" id="radix-input" max={36} min={2} onChange={(event) => setInputRadix(Number(event.target.value))} type="number" value={inputRadix} /></div><div><ToolLabel htmlFor="radix-output">输出进制</ToolLabel><input className="tool-input" id="radix-output" max={36} min={2} onChange={(event) => setOutputRadix(Number(event.target.value))} type="number" value={outputRadix} /></div></div></div><div className="tool-panel"><ToolLabel>结果</ToolLabel>{result.error ? <ToolError>{result.error}</ToolError> : <><pre className="tool-output">{result.value}</pre><CopyButton text={result.value} /></>}</div></div>;
 }
 

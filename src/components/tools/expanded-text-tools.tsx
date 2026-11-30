@@ -277,16 +277,18 @@ function CaseConvertTool() {
 
 function HashDigestRow({ algorithm, value }: { algorithm: string; value: string }) {
   const [copied, setCopied] = useState(false);
+  const [failed, setFailed] = useState(false);
   const copy = async () => {
     try {
       await copyText(value);
+      setFailed(false);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1200);
     } catch {
-      // 单行复制失败保持静默，主结果区仍可手动选中复制。
+      setFailed(true);
     }
   };
-  return <div className="match-item" style={{ alignItems: "center", display: "flex", gap: 10, justifyContent: "space-between" }}><strong style={{ flex: "0 0 auto" }}>{algorithm}</strong><code style={{ wordBreak: "break-all" }}>{value}</code><button className="secondary-button" onClick={() => void copy()} type="button">{copied ? "已复制" : "复制"}</button></div>;
+  return <div className="match-item" style={{ alignItems: "center", display: "flex", gap: 10, justifyContent: "space-between" }}><strong style={{ flex: "0 0 auto" }}>{algorithm}</strong><code style={{ wordBreak: "break-all" }}>{value}</code><button className="secondary-button" onClick={() => void copy()} type="button">{copied ? "已复制" : "复制"}</button>{failed && <span className="tool-error" role="alert">复制失败，请手动选中复制。</span>}</div>;
 }
 
 function HashTool() {
