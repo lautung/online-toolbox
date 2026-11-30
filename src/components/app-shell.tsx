@@ -28,10 +28,10 @@ export function AppShell({ children, shell }: AppShellProps) {
   const { darkMode, toggleTheme } = useTheme();
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const sidebarRef = useRef<HTMLElement>(null);
-  const closeDrawer = useCallback(() => setOpenForPath(null), []);
 
-  // 关闭抽屉后把焦点还给触发按钮，避免焦点遗留在已隐藏的侧栏里。
-  const dismissDrawer = useCallback(() => {
+  // 唯一的关闭路径：收起抽屉并把焦点还给触发按钮，避免焦点遗留在已隐藏的
+  // 侧栏（或 backdrop 背后）里。Esc、backdrop 点击与侧栏自身的关闭按钮都走这里。
+  const closeDrawer = useCallback(() => {
     setOpenForPath(null);
     menuButtonRef.current?.focus();
   }, []);
@@ -66,7 +66,7 @@ export function AppShell({ children, shell }: AppShellProps) {
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        dismissDrawer();
+        closeDrawer();
         return;
       }
       if (event.key !== "Tab") return;
@@ -88,7 +88,7 @@ export function AppShell({ children, shell }: AppShellProps) {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [drawerOpen, dismissDrawer]);
+  }, [drawerOpen, closeDrawer]);
 
   return (
     <div className="app-shell">
@@ -110,7 +110,7 @@ export function AppShell({ children, shell }: AppShellProps) {
       </header>
       <div className="workspace">
         {drawerOpen && <div aria-hidden="true" className="sidebar-backdrop" onClick={closeDrawer} />}
-        <SidebarNav navRef={sidebarRef} onClose={dismissDrawer} open={drawerOpen} shell={shell} />
+        <SidebarNav navRef={sidebarRef} onClose={closeDrawer} open={drawerOpen} shell={shell} />
         <main
           aria-hidden={drawerOpen || undefined}
           className="main-content"

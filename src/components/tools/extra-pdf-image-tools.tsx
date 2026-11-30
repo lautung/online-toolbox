@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { FilePicker, formatBytes, ToolError, ToolIntro, ToolLabel, DownloadButton, downloadBlob, loadImage, canvasToBlob, CopyButton } from "./shared";
+import { CopyButton, DownloadButton, FilePicker, ToolError, ToolIntro, ToolLabel, canvasToBlob, downloadBlob, errorMessage, formatBytes, loadImage } from "./shared";
 import { createAsciiArt, createPdfPageOrder, comparePdfText, faviconHtmlLinks, faviconSizes, mosaicBlockSize, parseJpegExif, pdfCompressionNotice, summarizePdfText } from "@/lib/extra-pdf-image-utils";
 import type { PdfTextSummary } from "@/lib/extra-pdf-image-utils";
-import { errorMessage } from "./shared";
 
 export function ExtraPdfImageTools({ toolId }: { toolId: string }) {
   if (toolId === "pdf-to-text") return <PdfText />;
@@ -34,7 +33,7 @@ async function readPdfText(file: File): Promise<PdfTextSummary> {
 
 function PdfText() {
   const [file, setFile] = useState<File | null>(null); const [summary, setSummary] = useState<PdfTextSummary | null>(null); const [error, setError] = useState("");
-  const run = async () => { if (!file) { setError("请先选择 PDF 文件。"); return; } try { setSummary(await readPdfText(file)); setError(""); } catch (cause) { setSummary(null); setError(cause instanceof Error ? `PDF 提取失败：${cause.message}` : "PDF 提取失败。 "); } };
+  const run = async () => { if (!file) { setError("请先选择 PDF 文件。"); return; } try { setSummary(await readPdfText(file)); setError(""); } catch (cause) { setSummary(null); const detail = errorMessage(cause, ""); setError(detail ? `PDF 提取失败：${detail}` : "PDF 提取失败。 "); } };
   return <div className="tool-workspace-grid"><div className="tool-panel"><ToolIntro>使用 pdf.js 在当前浏览器提取文本；扫描版 PDF 没有 OCR，可能没有文字结果。</ToolIntro><FilePicker accept="application/pdf,.pdf" label={file ? "重新选择 PDF" : "选择 PDF 文件"} onChange={(files) => { setFile(files[0] ?? null); setSummary(null); }} /><div className="tool-actions"><button className="primary-button" onClick={run} type="button">提取文字</button></div>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><ToolLabel>提取结果</ToolLabel><pre className="result-box">{summary?.text || "选择文件并提取后显示文本。"}</pre><div className="tool-actions"><CopyButton text={summary?.text ?? ""} /></div></div></div>;
 }
 

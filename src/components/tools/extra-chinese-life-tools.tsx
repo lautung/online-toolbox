@@ -17,8 +17,7 @@ import {
 } from "@/lib/extra-chinese-life-utils";
 import { escapeXml } from "@/lib/format";
 import { createNotesStore } from "@/lib/notes-store";
-import { CopyButton, ToolError, ToolIntro, ToolLabel, ToolSuccess, downloadBlob } from "./shared";
-import { errorMessage } from "./shared";
+import { CopyButton, ToolError, ToolIntro, ToolLabel, ToolSuccess, downloadBlob, errorMessage } from "./shared";
 
 const TITLES: Readonly<Record<string, string>> = {
   "zh-convert": "简繁转换", "hanzi-stroke": "汉字笔顺", copybook: "字帖生成", poetry: "古诗词", wubi: "五笔查询",
@@ -72,7 +71,7 @@ function Poetry() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(POETRY_LIBRARY[0]);
   const results = searchPoetry(query);
-  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolIntro>内置常用古诗词快照，支持按题目、作者和标签搜索；不联网。</ToolIntro><ToolLabel htmlFor="poetry-query">搜索</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="poetry-query" onChange={(event) => setQuery(event.target.value)} placeholder="题目、作者、主题" value={query} /><div className="match-list">{results.map((item) => <button className="match-item" key={item.title} onClick={() => setSelected(item)} type="button"><strong>{item.title}</strong><span>{item.author} · {item.tags.join(" / ")}</span></button>)}</div></div><div className="tool-panel"><ToolLabel>{selected.title} · {selected.author}</ToolLabel><pre className="tool-output" style={{ whiteSpace: "pre-wrap", lineHeight: 2 }}>{selected.text}</pre><div className="tool-actions"><CopyButton text={selected.text} /></div></div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolIntro>内置常用古诗词快照，支持按题目、作者和标签搜索；不联网。</ToolIntro><ToolLabel htmlFor="poetry-query">搜索</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="poetry-query" type="search" onChange={(event) => setQuery(event.target.value)} placeholder="题目、作者、主题" value={query} /><div className="match-list">{results.map((item) => <button className="match-item" key={item.title} onClick={() => setSelected(item)} type="button"><strong>{item.title}</strong><span>{item.author} · {item.tags.join(" / ")}</span></button>)}</div></div><div className="tool-panel"><ToolLabel>{selected.title} · {selected.author}</ToolLabel><pre className="tool-output" style={{ whiteSpace: "pre-wrap", lineHeight: 2 }}>{selected.text}</pre><div className="tool-actions"><CopyButton text={selected.text} /></div></div></div>;
 }
 
 function Wubi() {
@@ -170,7 +169,7 @@ function PetAge() {
 function GarbageSort() {
   const [query, setQuery] = useState("");
   const results = searchGarbage(query);
-  return <div className="tool-panel"><ToolIntro>内置小型常见物品分类快照，按上海常见口径展示；未命中时不会猜测。</ToolIntro><ToolLabel htmlFor="garbage-query">物品名称</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="garbage-query" onChange={(event) => setQuery(event.target.value)} placeholder="例如 电池、纸箱" value={query} /><div className="match-list" style={{ marginTop: 14 }}>{results.map((item) => <div className="match-item" key={item.name}><strong>{item.name} · {item.category}</strong><span>{item.note}</span></div>)}</div></div>;
+  return <div className="tool-panel"><ToolIntro>内置小型常见物品分类快照，按上海常见口径展示；未命中时不会猜测。</ToolIntro><ToolLabel htmlFor="garbage-query">物品名称</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="garbage-query" type="search" onChange={(event) => setQuery(event.target.value)} placeholder="例如 电池、纸箱" value={query} /><div className="match-list" style={{ marginTop: 14 }}>{results.map((item) => <div className="match-item" key={item.name}><strong>{item.name} · {item.category}</strong><span>{item.note}</span></div>)}</div></div>;
 }
 
 function HandheldBanner() {

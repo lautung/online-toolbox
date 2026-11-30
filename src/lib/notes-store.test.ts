@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createNotesStore } from "./notes-store";
 import type { StorageEventLike, StorageEventTargetLike, StorageLike } from "./visitor-state";
 
@@ -58,6 +58,61 @@ describe("notes store", () => {
       eventTarget: null,
     });
     expect(mixed.getSnapshot().notes).toEqual([{ id: 1, text: "ok", createdAt: "t" }]);
+  });
+
+  it("surfaces a visible error when only some stored entries are malformed", () => {
+    const store = createNotesStore({
+      storage: memoryStorage({
+        "toolbox:notes:v1": JSON.stringify([
+          { id: 1, text: "保留", createdAt: "t" },
+          { id: 2, text: 42 },
+        ]),
+      }).storage,
+      eventTarget: null,
+    });
+    const snapshot = store.getSnapshot();
+    expect(snapshot.notes.map((note) => note.text)).toEqual(["保留"]);
+    expect(snapshot.error).toContain("部分");
+    expect(snapshot.error).not.toContain("损坏");
+  });
+
+  it("reports truncation instead of silently dropping over-cap stored notes", () => {
+    const stored = Array.from({ length: 55 }, (_, index) => ({ id: index + 1, text: `n${index}`, createdAt: "t" }));
+    const store = createNotesStore({ storage: memoryStorage({ "toolbox:notes:v1": JSON.stringify(stored) }).storage, eventTarget: null });
+    expect(store.getSnapshot().notes).toHaveLength(50);
+    expect(store.getSnapshot().error).toContain("50");
+    store.add("新便签");
+    expect(store.getSnapshot().notes).toHaveLength(50);
+    expect(store.getSnapshot().error).toBe("");
+  });
+
+  it("never issues duplicate ids for notes added in the same millisecond", () => {
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    try {
+      const store = createNotesStore({ storage: memoryStorage().storage, eventTarget: null });
+      store.add("a");
+      store.add("b");
+      store.add("c");
+      const ids = store.getSnapshot().notes.map((note) => note.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      // 同一毫秒内新增的三条便签仍能分别删除。
+      store.remove(ids[0]);
+      expect(store.getSnapshot().notes.map((note) => note.text)).toEqual(["b", "a"]);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("issues ids above any id already present in storage", () => {
+    const futureId = Date.now() + 10_000;
+    const store = createNotesStore({
+      storage: memoryStorage({ "toolbox:notes:v1": JSON.stringify([{ id: futureId, text: "旧", createdAt: "t" }]) }).storage,
+      eventTarget: null,
+    });
+    store.add("新");
+    const [added, existing] = store.getSnapshot().notes;
+    expect(added.id).toBeGreaterThan(existing.id);
   });
 
   it("keeps notes in memory and shows an error when writes fail", () => {

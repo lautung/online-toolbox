@@ -22,8 +22,7 @@ import {
   validateJsonSchema,
   validateXml,
 } from "@/lib/extra-developer-utils";
-import { CopyButton, ToolError, ToolLabel, ToolSuccess } from "./shared";
-import { errorMessage } from "./shared";
+import { CopyButton, ToolError, ToolLabel, ToolSuccess, errorMessage } from "./shared";
 
 const panelClass = "tool-workspace-grid";
 
@@ -154,7 +153,7 @@ function EmojiTool() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState("");
   const emojis = useMemo(() => searchEmoji(query), [query]);
-  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="extra-emoji-search">搜索名称或关键词</ToolLabel><div className="input-with-icon"><MagnifyingGlass aria-hidden="true" size={17} /><input autoComplete="off" spellCheck={false} className="tool-input" id="extra-emoji-search" onChange={(event) => setQuery(event.target.value)} placeholder="例如：开心、heart、火" value={query} /></div><p>内置常用 emoji 索引，无需请求外部服务。</p></div><div className="tool-panel"><ToolLabel>结果（{emojis.length}）</ToolLabel><div className="emoji-grid">{emojis.map((item) => <button className="emoji-button" key={item.name} onClick={() => setSelected((value) => `${value}${item.emoji}`)} title={`${item.name}：${item.keywords}`} type="button"><span>{item.emoji}</span><small>{item.name}</small></button>)}</div><ToolLabel htmlFor="extra-emoji-selected">已选择</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="extra-emoji-selected" onChange={(event) => setSelected(event.target.value)} value={selected} /><div className="tool-actions"><CopyButton text={selected} /></div></div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="extra-emoji-search">搜索名称或关键词</ToolLabel><div className="input-with-icon"><MagnifyingGlass aria-hidden="true" size={17} /><input autoComplete="off" spellCheck={false} className="tool-input" id="extra-emoji-search" type="search" onChange={(event) => setQuery(event.target.value)} placeholder="例如：开心、heart、火" value={query} /></div><p>内置常用 emoji 索引，无需请求外部服务。</p></div><div className="tool-panel"><ToolLabel>结果（{emojis.length}）</ToolLabel><div className="emoji-grid">{emojis.map((item) => <button className="emoji-button" key={item.name} onClick={() => setSelected((value) => `${value}${item.emoji}`)} title={`${item.name}：${item.keywords}`} type="button"><span>{item.emoji}</span><small>{item.name}</small></button>)}</div><ToolLabel htmlFor="extra-emoji-selected">已选择</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="extra-emoji-selected" onChange={(event) => setSelected(event.target.value)} value={selected} /><div className="tool-actions"><CopyButton text={selected} /></div></div></div>;
 }
 
 function GitignoreTool() {

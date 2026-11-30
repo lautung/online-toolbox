@@ -31,8 +31,7 @@ import {
   parseChoiceOptions,
   searchAsciiTable,
 } from "@/lib/expanded-media-chinese-utils";
-import { CopyButton, FilePicker, ToolError, ToolLabel, ToolSuccess, downloadBlob, useObjectUrl } from "./shared";
-import { errorMessage } from "./shared";
+import { CopyButton, FilePicker, ToolError, ToolLabel, ToolSuccess, downloadBlob, errorMessage, useObjectUrl } from "./shared";
 
 const TOOL_TITLES: Readonly<Record<string, string>> = {
   "subtitle-convert": "字幕格式转换",
@@ -222,7 +221,8 @@ function AudioTool({ toolId }: { toolId: AudioToolId }) {
     } catch (cause) {
       setAudio(null);
       setFileName("");
-      setError(cause instanceof Error ? `${cause.message} 浏览器支持的音频格式取决于系统解码器。` : "音频无法解码，请换一个本地文件。 ");
+      const detail = errorMessage(cause, "");
+      setError(detail ? `${detail} 浏览器支持的音频格式取决于系统解码器。` : "音频无法解码，请换一个本地文件。 ");
     } finally {
       setLoading(false);
     }
@@ -651,7 +651,7 @@ function AsciiTable() {
   const [extended, setExtended] = useState(false);
   const entries = useMemo(() => searchAsciiTable(query, extended), [extended, query]);
   const total = createAsciiTable(extended).length;
-  return <div className="tool-panel"><ToolNoteIntro>提供 0–127 ASCII；勾选扩展后显示浏览器按 Latin-1 解释的 128–255 字节。可按十进制、十六进制、字符、控制名或转义序列查询。</ToolNoteIntro><div className="field-grid"><div><ToolLabel htmlFor="ascii-query">查询</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="ascii-query" onChange={(event) => setQuery(event.target.value)} placeholder="例如 65、41、LF、A" value={query} /></div><label style={{ display: "flex", alignItems: "center", gap: 7, alignSelf: "end", minHeight: 40, color: "var(--text-soft)", fontSize: 12 }}><input checked={extended} onChange={(event) => setExtended(event.target.checked)} type="checkbox" />显示扩展 128–255</label></div><p>当前显示 {entries.length} / {total} 项。</p><div style={{ maxHeight: 430, overflow: "auto", marginTop: 12, background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8 }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}><thead><tr><th style={{ padding: 9, textAlign: "left" }}>DEC</th><th style={{ padding: 9, textAlign: "left" }}>HEX</th><th style={{ padding: 9, textAlign: "left" }}>OCT</th><th style={{ padding: 9, textAlign: "left" }}>BIN</th><th style={{ padding: 9, textAlign: "left" }}>字符/控制名</th><th style={{ padding: 9, textAlign: "left" }}>转义</th></tr></thead><tbody>{entries.map((entry) => <tr key={entry.code}><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.code}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.hex}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.octal}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)", fontFamily: "ui-monospace, monospace" }}>{entry.binary}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.display}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)", fontFamily: "ui-monospace, monospace" }}>{entry.escape}</td></tr>)}</tbody></table>{!entries.length && <EmptyState>没有匹配的 ASCII 项。</EmptyState>}</div></div>;
+  return <div className="tool-panel"><ToolNoteIntro>提供 0–127 ASCII；勾选扩展后显示浏览器按 Latin-1 解释的 128–255 字节。可按十进制、十六进制、字符、控制名或转义序列查询。</ToolNoteIntro><div className="field-grid"><div><ToolLabel htmlFor="ascii-query">查询</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="ascii-query" type="search" onChange={(event) => setQuery(event.target.value)} placeholder="例如 65、41、LF、A" value={query} /></div><label style={{ display: "flex", alignItems: "center", gap: 7, alignSelf: "end", minHeight: 40, color: "var(--text-soft)", fontSize: 12 }}><input checked={extended} onChange={(event) => setExtended(event.target.checked)} type="checkbox" />显示扩展 128–255</label></div><p>当前显示 {entries.length} / {total} 项。</p><div style={{ maxHeight: 430, overflow: "auto", marginTop: 12, background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 8 }}><table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}><thead><tr><th style={{ padding: 9, textAlign: "left" }}>DEC</th><th style={{ padding: 9, textAlign: "left" }}>HEX</th><th style={{ padding: 9, textAlign: "left" }}>OCT</th><th style={{ padding: 9, textAlign: "left" }}>BIN</th><th style={{ padding: 9, textAlign: "left" }}>字符/控制名</th><th style={{ padding: 9, textAlign: "left" }}>转义</th></tr></thead><tbody>{entries.map((entry) => <tr key={entry.code}><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.code}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.hex}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.octal}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)", fontFamily: "ui-monospace, monospace" }}>{entry.binary}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)" }}>{entry.display}</td><td style={{ padding: 8, borderTop: "1px solid var(--line)", fontFamily: "ui-monospace, monospace" }}>{entry.escape}</td></tr>)}</tbody></table>{!entries.length && <EmptyState>没有匹配的 ASCII 项。</EmptyState>}</div></div>;
 }
 
 function HanziPinyin() {

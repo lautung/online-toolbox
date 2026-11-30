@@ -260,7 +260,7 @@ export function HomeClient({
             <div className="panel-header-meta">
               {showPopularityHint && (
                 <span className="popularity-hint">
-                  <Fire size={12} weight="fill" /> 热门 · 按最近 30 天使用量排序
+                  <Fire aria-hidden="true" size={12} weight="fill" /> 热门 · 按最近 30 天使用量排序
                 </span>
               )}
               <span className="result-count">
@@ -333,7 +333,7 @@ export function HomeClient({
               type="button"
             >
               {showAll ? "收起工具" : `查看全部 ${toolItems.length} 个工具`}{" "}
-              <CaretDown className={showAll ? "rotate-180" : ""} size={16} />
+              <CaretDown aria-hidden="true" className={showAll ? "rotate-180" : ""} size={16} />
             </button>
           )}
         </section>

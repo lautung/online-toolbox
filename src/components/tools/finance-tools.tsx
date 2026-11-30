@@ -5,8 +5,7 @@ import { useMemo, useState } from "react";
 import { SI_PREFIXES, SI_PREFIX_MULTIPLIERS, formatSI, formatSignificant, parseSI } from "@/lib/ee-utils";
 // ticket #26：11 类单位换算注册表与 convert 纯函数（单一数据源，UI 只做消费）。
 import { UNIT_CATEGORIES, convert, getUnitCategory } from "@/lib/unit-convert";
-import { CopyButton, ToolError, ToolLabel } from "./shared";
-import { errorMessage } from "./shared";
+import { CopyButton, ToolError, ToolLabel, errorMessage } from "./shared";
 
 export function FinanceTools({ toolId }: { toolId: string }) {
   if (toolId === "calculator") return <ExpressionCalculator />;

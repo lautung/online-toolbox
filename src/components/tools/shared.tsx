@@ -64,18 +64,31 @@ export async function copyText(text: string): Promise<void> {
 
 export const COPY_FAILED_MESSAGE = "复制失败：浏览器未授予剪贴板权限，请手动选中结果后复制。";
 
+// 复制失败降级：成功时回调 onDone 并清空提示；失败时若有 onError 交给调用方
+// 显示，否则返回可见的错误文案由 CopyButton 就地渲染。抽成独立函数是为了让
+// node 测试环境（无 DOM，无法派发 click）也能验证降级行为。
+export async function attemptCopy(
+  text: string,
+  hooks: { onDone?: () => void; onError?: (message: string) => void } = {},
+): Promise<string> {
+  try {
+    await copyText(text);
+    hooks.onDone?.();
+    return "";
+  } catch {
+    if (hooks.onError) {
+      hooks.onError(COPY_FAILED_MESSAGE);
+      return "";
+    }
+    return COPY_FAILED_MESSAGE;
+  }
+}
+
 export function CopyButton({ text, onDone, onError }: { text: string; onDone?: () => void; onError?: (message: string) => void }) {
   const [failure, setFailure] = useState("");
   const handleCopy = async () => {
     if (!text) return;
-    try {
-      await copyText(text);
-      setFailure("");
-      onDone?.();
-    } catch {
-      if (onError) onError(COPY_FAILED_MESSAGE);
-      else setFailure(COPY_FAILED_MESSAGE);
-    }
+    setFailure(await attemptCopy(text, { onDone, onError }));
   };
   return (
     <>

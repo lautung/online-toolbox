@@ -1,5 +1,4 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import type { ComponentType } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({
@@ -9,49 +8,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import { EXECUTOR_MANIFEST } from "@/data/executor-manifest";
-import { CssTools } from "./css-tools";
-import { EETools } from "./ee-tools";
-import { ElectricianTools } from "./electrician-tools";
-import { ElectricalTools } from "./electrical-tools";
-import { ExpandedImagePdfTools } from "./expanded-image-pdf-tools";
-import { ExpandedMediaChineseTools } from "./expanded-media-chinese-tools";
-import { ExpandedTextTools } from "./expanded-text-tools";
-import { ExtraAudioTools } from "./extra-audio-tools";
-import { ExtraChineseLifeTools } from "./extra-chinese-life-tools";
-import { ExtraDeveloperTools } from "./extra-developer-tools";
-import { ExtraFinanceTools } from "./extra-finance-tools";
-import { ExtraLifeLightTools } from "./extra-life-light-tools";
-import { ExtraLocalTools } from "./extra-local-tools";
-import { ExtraPdfImageTools } from "./extra-pdf-image-tools";
-import { FinanceTools } from "./finance-tools";
-import { ImageTools } from "./image-tools";
-import { LifeTools } from "./life-tools";
-import { PdfTools } from "./pdf-tools";
-import { ResourceTools } from "./resource-tools";
-import { TextTools } from "./text-tools";
-
-const GROUPS: Record<string, ComponentType<{ toolId: string }>> = {
-  text: TextTools,
-  image: ImageTools,
-  pdf: PdfTools,
-  life: LifeTools,
-  css: CssTools,
-  finance: FinanceTools,
-  ee: EETools,
-  electrician: ElectricianTools,
-  electrical: ElectricalTools,
-  "expanded-text": ExpandedTextTools,
-  "expanded-image-pdf": ExpandedImagePdfTools,
-  "expanded-media-chinese": ExpandedMediaChineseTools,
-  resource: ResourceTools,
-  "extra-developer": ExtraDeveloperTools,
-  "extra-chinese-life": ExtraChineseLifeTools,
-  "extra-pdf-image": ExtraPdfImageTools,
-  "extra-finance": ExtraFinanceTools,
-  "extra-audio": ExtraAudioTools,
-  "extra-life-light": ExtraLifeLightTools,
-  "extra-local": ExtraLocalTools,
-};
+import { TOOL_GROUP_LOADERS } from "../tool-group-loaders";
 
 const CONTROL = /<(input|select|textarea)\b([^>]*)>/g;
 const LABEL_OPEN = /<label\b([^>]*)>/g;
@@ -112,27 +69,35 @@ function accessibleName(control: Control, labels: Map<string, string>): string {
   return "";
 }
 
+// 逐组解析真实按需加载清单（TOOL_GROUP_LOADERS）渲染的服务端标记，避免测试里
+// 再维护一份与实现平行的分组表而悄悄漂移。
+async function renderGroups(): Promise<{ id: string; slug: string; html: string }[]> {
+  const rendered: { id: string; slug: string; html: string }[] = [];
+  for (const group of EXECUTOR_MANIFEST) {
+    const Group = await TOOL_GROUP_LOADERS[group.id]();
+    for (const slug of group.slugs) {
+      rendered.push({ id: group.id, slug, html: renderToStaticMarkup(<Group toolId={slug} />) });
+    }
+  }
+  return rendered;
+}
+
 describe("tool workspace form controls", () => {
-  it("audits every executor group in the manifest", () => {
-    const missing = EXECUTOR_MANIFEST.map((group) => group.id).filter(
-      (id) => !GROUPS[id],
+  it("renders every slug registered by the executor manifest loaders", async () => {
+    const rendered = await renderGroups();
+    expect(new Set(rendered.map((entry) => entry.slug))).toEqual(
+      new Set(EXECUTOR_MANIFEST.flatMap((group) => group.slugs)),
     );
-    expect(missing).toEqual([]);
   });
 
-  it("gives every select, textarea and text-like input an accessible name", () => {
+  it("gives every select, textarea and text-like input an accessible name", async () => {
     const unlabeled: string[] = [];
 
-    for (const group of EXECUTOR_MANIFEST) {
-      const Group = GROUPS[group.id];
-      if (!Group) continue;
-      for (const slug of group.slugs) {
-        const html = renderToStaticMarkup(<Group toolId={slug} />);
-        const labels = labelTextsById(html);
-        for (const control of collectControls(html)) {
-          if (!accessibleName(control, labels)) {
-            unlabeled.push(`${group.id}/${slug}: ${control.tag.slice(0, 120)}`);
-          }
+    for (const { id, slug, html } of await renderGroups()) {
+      const labels = labelTextsById(html);
+      for (const control of collectControls(html)) {
+        if (!accessibleName(control, labels)) {
+          unlabeled.push(`${id}/${slug}: ${control.tag.slice(0, 120)}`);
         }
       }
     }
@@ -140,29 +105,51 @@ describe("tool workspace form controls", () => {
     expect(unlabeled).toEqual([]);
   });
 
-  it("marks every text-entry tool input and textarea as non-autocomplete and non-spellcheck", () => {
+  it("marks every text-entry tool input and textarea as non-autocomplete and non-spellcheck", async () => {
     const missing: string[] = [];
     const TEXT_TYPES = new Set(["text", "search", "password", "email", "url"]);
 
-    for (const group of EXECUTOR_MANIFEST) {
-      const Group = GROUPS[group.id];
-      if (!Group) continue;
-      for (const slug of group.slugs) {
-        const html = renderToStaticMarkup(<Group toolId={slug} />);
-        for (const match of html.matchAll(CONTROL)) {
-          const [tag, name] = match;
-          if (!/className="tool-(input|textarea)"/.test(tag)) continue;
-          const type = attr(tag, "type");
-          const textEntry =
-            name === "textarea" || !type || TEXT_TYPES.has(type);
-          if (!textEntry) continue;
-          if (!/\sautoComplete="off"/.test(tag) || !/\sspellCheck="false"/.test(tag)) {
-            missing.push(`${group.id}/${slug}: ${name} ${tag.slice(0, 120)}`);
-          }
+    for (const { id, slug, html } of await renderGroups()) {
+      for (const match of html.matchAll(CONTROL)) {
+        const [tag, name] = match;
+        if (!/className="tool-(input|textarea)"/.test(tag)) continue;
+        const type = attr(tag, "type");
+        const textEntry =
+          name === "textarea" || !type || TEXT_TYPES.has(type);
+        if (!textEntry) continue;
+        if (!/\sautoComplete="off"/.test(tag) || !/\sspellCheck="false"/.test(tag)) {
+          missing.push(`${id}/${slug}: ${name} ${tag.slice(0, 120)}`);
         }
       }
     }
 
     expect(missing).toEqual([]);
+  });
+
+  it("marks tool-level query filters as search fields", async () => {
+    // 这些输入只用于过滤本地列表（镜像/端口/棋谱/诗词/HTTP 参考），按搜索框
+    // 语义声明 type="search"；纯代码或数值输入不在此列。
+    const SEARCH_INPUT_IDS = [
+      "resource-search",
+      "port-search",
+      "chess-query",
+      "poetry-query",
+      "expanded-http-query",
+      "extra-emoji-search",
+      "ascii-query",
+      "purine-search",
+      "garbage-query",
+    ];
+    const found = new Map<string, string>();
+
+    for (const { html } of await renderGroups()) {
+      for (const match of html.matchAll(CONTROL)) {
+        const id = attr(match[0], "id");
+        if (id && SEARCH_INPUT_IDS.includes(id)) found.set(id, match[0]);
+      }
+    }
+
+    expect([...found.keys()].sort()).toEqual([...SEARCH_INPUT_IDS].sort());
+    for (const [id, tag] of found) expect(attr(tag, "type"), id).toBe("search");
   });
 });
