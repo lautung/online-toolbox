@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DirectoryClient } from "@/components/directory-client";
 import { toolRegistry } from "@/lib/tool-registry";
+import { toDirectorySummaries } from "@/lib/tool-summary";
 
 export const metadata: Metadata = {
   title: "搜索工具",
@@ -20,7 +21,7 @@ export default function SearchPage() {
       description={`按名称、简介、分类和关键词搜索 ${toolRegistry.all().length} 个本地工具。`}
       heading="搜索工具"
       syncQueryFromUrl
-      tools={toolRegistry.all()}
+      tools={toDirectorySummaries(toolRegistry.all())}
     />
   );
 }

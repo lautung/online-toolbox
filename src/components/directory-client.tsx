@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, MagnifyingGlass } from "@phosphor-icons/react";
-import type { ToolDefinition } from "@/data/types";
 import { filterTools } from "@/lib/tool-search";
+import type { DirectoryToolSummary } from "@/lib/tool-summary";
 import { ToolIcon } from "./icon";
 
 function DirectoryQueryParam({ onQuery }: { onQuery: (query: string) => void }) {
@@ -28,7 +28,7 @@ export function DirectoryClient({
   initialQuery = "",
   syncQueryFromUrl = false,
 }: {
-  tools: readonly ToolDefinition[];
+  tools: readonly DirectoryToolSummary[];
   heading: string;
   description: string;
   initialQuery?: string;

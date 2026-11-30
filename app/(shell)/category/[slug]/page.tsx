@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { DirectoryClient } from "@/components/directory-client";
 import { categories, getCategory } from "@/data/categories";
 import { toolRegistry } from "@/lib/tool-registry";
+import { toDirectorySummaries } from "@/lib/tool-summary";
 
 export function generateStaticParams() {
   return categories.map((category) => ({ slug: category.id }));
@@ -31,5 +32,5 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
-  return <DirectoryClient description={category.description} heading={category.label} tools={toolRegistry.byCategory(category.id)} />;
+  return <DirectoryClient description={category.description} heading={category.label} tools={toDirectorySummaries(toolRegistry.byCategory(category.id))} />;
 }
