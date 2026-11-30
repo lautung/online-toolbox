@@ -820,6 +820,11 @@ export const STANDARD_TRANSFORMER_CAPACITIES: readonly number[] = Array.from(
   new Set(TRANSFORMER_CATALOG.map((entry) => entry.capacityKva)),
 );
 
+/** 35 kV 主变及自定义大容量参数模式允许的标准离散容量档位（kVA，严禁非标中间值插值）。 */
+const CUSTOM_HIGH_CAPACITY_RATINGS: ReadonlySet<number> = new Set([
+  3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000,
+]);
+
 export interface TransformerSeriesComparisonRow {
   readonly series: "S13" | "S20" | "SCB14";
   readonly seriesLabel: string;
@@ -1016,7 +1021,12 @@ export function solveTransformerSizingLoss(
   const price = parseNonNegativeNumber(input.electricityPriceYuanPerKwh);
 
   const catalogEntry = selectedCap !== null ? catalogByCapacity.get(selectedCap) : undefined;
-  const isStandardCapacity = catalogEntry !== undefined;
+  const isCustomHighCapacity =
+    input.series === "custom" &&
+    selectedCap !== null &&
+    CUSTOM_HIGH_CAPACITY_RATINGS.has(selectedCap);
+  const resolvedCapacityKva = catalogEntry?.capacityKva ?? (isCustomHighCapacity ? selectedCap : null);
+  const isStandardCapacity = resolvedCapacityKva !== null;
 
   if (selectedCap === null || !isStandardCapacity) {
     alerts.push({
@@ -1024,7 +1034,7 @@ export function solveTransformerSizingLoss(
       level: "danger",
       title: "禁止对非标中间变压器容量做线性插值",
       detail:
-        "配电变压器空载损耗、负载损耗与短路阻抗按国标离散容量档位（30–2500 kVA）制造与检定；严禁对非标中间容量（如 750/900 kVA）线性插值，请改选最邻近国标标准容量。",
+        "配电变压器空载损耗、负载损耗与短路阻抗按国标离散容量档位（10/0.4 kV 30–2500 kVA；自定义 35 kV 可选 3150–20000 kVA）制造与检定；严禁对非标中间容量（如 750/900 kVA）线性插值，请改选最邻近国标标准容量。",
     });
   }
 
@@ -1111,7 +1121,7 @@ export function solveTransformerSizingLoss(
 
   if (
     !isStandardCapacity ||
-    !catalogEntry ||
+    resolvedCapacityKva === null ||
     apparentLoad === null ||
     criticalLoad === null ||
     criticalLoad > apparentLoad ||
@@ -1143,10 +1153,10 @@ export function solveTransformerSizingLoss(
     };
   }
 
-  const normalLoadRatio = apparentLoad / (input.transformerCount * catalogEntry.capacityKva);
+  const normalLoadRatio = apparentLoad / (input.transformerCount * resolvedCapacityKva);
   const normalLoadRatePct = normalLoadRatio * 100;
   const nMinus1LoadRatePct =
-    input.transformerCount === 2 ? (criticalLoad / catalogEntry.capacityKva) * 100 : null;
+    input.transformerCount === 2 ? (criticalLoad / resolvedCapacityKva) * 100 : null;
 
   const lossCalc = computeAnnualLoss(
     input.transformerCount,
@@ -1168,7 +1178,7 @@ export function solveTransformerSizingLoss(
   ];
 
   const seriesComparison: TransformerSeriesComparisonRow[] = seriesMeta.map((meta) => {
-    const spec = seriesDataForEntry(catalogEntry, meta.key);
+    const spec = catalogEntry ? seriesDataForEntry(catalogEntry, meta.key) : null;
     if (!spec) {
       return {
         series: meta.key,
@@ -1218,15 +1228,15 @@ export function solveTransformerSizingLoss(
       id: "n-minus-1-overload-fail",
       level: "danger",
       title: `不满足 GB 50053-2013 第 3.3.2 条 N-1 校核（停运负载率 ${formatEngineeringNumber(nMinus1LoadRatePct, 1)}% > ${formatEngineeringNumber(nMinus1Limit, 0)}%）`,
-      detail: `任意一台停运时，余下 1 台须承担全部一/二级负荷 ${formatEngineeringNumber(criticalLoad, 1)} kVA；当前所选 ${catalogEntry.capacityKva} kVA 过载超限，请增大容量或调整重要负荷范围。`,
+      detail: `任意一台停运时，余下 1 台须承担全部一/二级负荷 ${formatEngineeringNumber(criticalLoad, 1)} kVA；当前所选 ${resolvedCapacityKva} kVA 过载超限，请增大容量或调整重要负荷范围。`,
     });
   }
 
-  if (catalogEntry.capacityKva > 1250) {
+  if (resolvedCapacityKva > 1250 && resolvedCapacityKva <= 2500) {
     alerts.push({
       id: "over-1250-kva",
       level: "warn",
-      title: `0.4 kV 单台配变容量 ${catalogEntry.capacityKva} kVA > 1250 kVA（GB 50053-2013 第 3.3.3 条）`,
+      title: `0.4 kV 单台配变容量 ${resolvedCapacityKva} kVA > 1250 kVA（GB 50053-2013 第 3.3.3 条）`,
       detail:
         "规范规定低压为 0.4 kV 时单台配电变压器容量不宜大于 1250 kVA；仅在负荷集中且技术经济合理时选用更大容量，须重点复核低压主母线额定电流与框架断路器分断能力。",
     });
@@ -1252,7 +1262,7 @@ export function solveTransformerSizingLoss(
     alerts.push({
       id: "starred-spec-verify",
       level: "warn",
-      title: `* 待核验规格提示：${input.series}-${catalogEntry.capacityKva} kVA`,
+      title: `* 待核验规格提示：${input.series}-${resolvedCapacityKva} kVA`,
       detail:
         "公开摘录中 S20-30 kVA 空载损耗及 GB 20052-2024 对 10 kV / 2500 kVA 油浸式 1、2 级负载损耗存在修订差异；正式招标与校核须以 GB 20052-2024 正文表 1 及厂家试验报告为准。",
     });
@@ -1271,7 +1281,7 @@ export function solveTransformerSizingLoss(
     alerts.push({
       id: "transformer-sizing-ok",
       level: "ok",
-      title: `${input.transformerCount} 台 ${catalogEntry.capacityKva} kVA 常态负载率 ${formatEngineeringNumber(normalLoadRatePct, 1)}% 处于经济运行区间`,
+      title: `${input.transformerCount} 台 ${resolvedCapacityKva} kVA 常态负载率 ${formatEngineeringNumber(normalLoadRatePct, 1)}% 处于经济运行区间`,
       detail: `年估算总损耗 ${formatEngineeringNumber(lossCalc.totalKwh, 0)} kWh（约 ${formatEngineeringNumber(lossCalc.costYuan, 0)} 元/年）。`,
     });
   }
@@ -1280,7 +1290,7 @@ export function solveTransformerSizingLoss(
     valid: true,
     isStandardCapacity: true,
     isVerificationStarred,
-    selectedCapacityKva: catalogEntry.capacityKva,
+    selectedCapacityKva: resolvedCapacityKva,
     recommendedCapacityKva,
     normalLoadRatePct: roundTo(normalLoadRatePct, 2),
     nMinus1LoadRatePct: nMinus1LoadRatePct !== null ? roundTo(nMinus1LoadRatePct, 2) : null,

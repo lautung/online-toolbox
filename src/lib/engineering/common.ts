@@ -7,6 +7,7 @@ import {
   parseField as parseElectricianField,
   parseNonNegativeNumber,
   parsePositiveNumber,
+  parsePowerFactor as parseUnitFactor,
   roundTo as electricianRoundTo,
   type AlertLevel,
   type PresetItem,
@@ -19,6 +20,7 @@ export {
   overallAlertSeverity,
   parseNonNegativeNumber,
   parsePositiveNumber,
+  parseUnitFactor,
   type AlertLevel,
   type PresetItem,
   type RelatedToolLinkItem,
@@ -36,16 +38,6 @@ export interface EngineeringAlert {
 
 export const SQRT2 = Math.SQRT2;
 
-function toFiniteNumber(raw: number | string): number | null {
-  if (typeof raw === "number") {
-    return Number.isFinite(raw) ? raw : null;
-  }
-  const trimmed = raw.trim();
-  if (!trimmed) return null;
-  const parsed = Number(trimmed);
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
 /** 解析表单文本或数字输入；空白或非有限值返回 NaN（由各工具求解器统一报错）。 */
 export function parseField(raw: string | number): number {
   if (typeof raw === "number") {
@@ -53,11 +45,6 @@ export function parseField(raw: string | number): number {
   }
   const parsed = parseElectricianField(raw);
   return Number.isFinite(parsed) ? parsed : Number.NaN;
-}
-
-/** 校验并解析位于 (0, 1] 区间的系数（如功率因数 cosφ、效率 η、折减系数）。 */
-export function parseUnitFactor(raw: number | string): number | null {
-  return parseNumberInRange(raw, 0, 1, { minInclusive: false, maxInclusive: true });
 }
 
 /** 校验并解析位于指定区间内的有限数值，默认两端闭区间。 */
@@ -68,8 +55,8 @@ export function parseNumberInRange(
   options?: { readonly minInclusive?: boolean; readonly maxInclusive?: boolean },
 ): number | null {
   if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) return null;
-  const value = toFiniteNumber(raw);
-  if (value === null) return null;
+  const value = parseField(raw);
+  if (Number.isNaN(value)) return null;
   const minInclusive = options?.minInclusive ?? true;
   const maxInclusive = options?.maxInclusive ?? true;
   if (minInclusive ? value < min : value <= min) return null;

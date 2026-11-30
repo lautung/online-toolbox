@@ -337,6 +337,38 @@ describe("solveTransformerSizingLoss", () => {
     expect(customMode.p0W).toBe(520);
     expect(customMode.pkW).toBe(6100);
     expect(customMode.ukPct).toBe(6);
+
+    const custom35Kv = solveTransformerSizingLoss({
+      apparentLoadKva: 2400,
+      criticalLoadKva: 0,
+      transformerCount: 1,
+      series: "custom",
+      selectedCapacityKva: 3150,
+      nMinus1OverloadLimitPct: 120,
+      annualLossHours: 3500,
+      electricityPriceYuanPerKwh: 0.85,
+      customP0W: 2600,
+      customPkW: 19500,
+      customUkPct: 7.0,
+    });
+    expect(custom35Kv.valid).toBe(true);
+    expect(custom35Kv.selectedCapacityKva).toBe(3150);
+
+    const customNonStandard = solveTransformerSizingLoss({
+      apparentLoadKva: 3000,
+      criticalLoadKva: 0,
+      transformerCount: 1,
+      series: "custom",
+      selectedCapacityKva: 4500,
+      nMinus1OverloadLimitPct: 120,
+      annualLossHours: 3500,
+      electricityPriceYuanPerKwh: 0.85,
+      customP0W: 3200,
+      customPkW: 24000,
+      customUkPct: 7.5,
+    });
+    expect(customNonStandard.valid).toBe(false);
+    expect(customNonStandard.overallSeverity).toBe("danger");
   });
 
   it("exposes standard discrete capacities and clean presets", () => {

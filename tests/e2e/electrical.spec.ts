@@ -6,40 +6,34 @@ import { EXECUTOR_MANIFEST } from "../../src/data/executor-manifest";
 const ELECTRICAL_SLUGS =
   EXECUTOR_MANIFEST.find((group) => group.id === "electrical")?.slugs ?? [];
 
-const ELECTRICIAN_CROSS_DOMAIN_AVOIDED_TERMS = [
-  "施工估算",
-  "平方线",
-  "线号",
-  "美标线径",
-  "最大安全电流",
-  "额定保证电流",
-  "零地混称",
-  "共用回线",
-  "设计依据",
-  "验收标准",
-  "弱电",
-  "高压电",
-  "电力设计院计算",
-] as const;
-
 function loadElectricalAvoidedTermsFromContext(): string[] {
   const content = fs.readFileSync(path.resolve(process.cwd(), "CONTEXT.md"), "utf8");
-  const section = content.split("## 电气与结构工程领域")[1]?.split("\n## ")[0] ?? "";
-  const electricalBlocks = section
-    .split("\n\n")
-    .filter((block) => block.includes("**供配电系统**") || block.includes("**工程估算**"));
-  const contextAvoided = electricalBlocks.flatMap((block) =>
-    block.split("\n").flatMap((line) => {
-      const match = line.match(/^_Avoid_:\s*(.+)$/);
-      return match
-        ? match[1]
-            .split("、")
-            .map((term) => term.trim())
-            .filter(Boolean)
-        : [];
-    }),
+  const extractAvoidedFromSection = (heading: string, blockFilter?: (block: string) => boolean) => {
+    const section = content.split(heading)[1]?.split("\n## ")[0] ?? "";
+    const blocks = blockFilter ? section.split("\n\n").filter(blockFilter) : section.split("\n\n");
+    return blocks.flatMap((block) =>
+      block.split("\n").flatMap((line) => {
+        const match = line.match(/^_Avoid_:\s*(.+)$/);
+        return match
+          ? match[1]
+              .split("、")
+              .map((term) => term.trim())
+              .filter(Boolean)
+          : [];
+      }),
+    );
+  };
+
+  return Array.from(
+    new Set([
+      ...extractAvoidedFromSection(
+        "## 电气与结构工程领域",
+        (block) => block.includes("**供配电系统**") || block.includes("**工程估算**"),
+      ),
+      ...extractAvoidedFromSection("## 强电与电工领域"),
+      "施工估算",
+    ]),
   );
-  return Array.from(new Set([...contextAvoided, ...ELECTRICIAN_CROSS_DOMAIN_AVOIDED_TERMS]));
 }
 
 function trackRuntimeErrors(page: Page) {
@@ -262,24 +256,33 @@ test.describe("Electrical category E2E verification", () => {
         expect(href).not.toContain("?");
       }
 
+      const detailsSummary = page.locator("details summary").first();
+      if (await detailsSummary.isVisible()) {
+        await detailsSummary.click();
+      }
       const bodyText = await page.locator("main").innerText();
       for (const term of avoidedTerms) {
         expect(bodyText, `${slug} leaked avoided term "${term}"`).not.toContain(term);
       }
     }
 
-    // 桌面端 1280×800 复核分类与代表性 SVG 页
+    // 桌面端 1280×800 全量 12 条路由与 4 个 SVG 复核
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto("/category/electrical");
     await assertNoOverflow("desktop /category/electrical");
-    for (const slug of [
+    const svgSlugs = new Set([
       "short-circuit-current",
       "lv-earth-fault-loop",
       "lightning-rolling-sphere",
       "grounding-resistance",
-    ]) {
+    ]);
+    for (const slug of ELECTRICAL_SLUGS) {
       await page.goto(`/tools/${slug}`);
-      await expect(page.locator("main svg").first()).toBeVisible();
+      await expect(page.locator(".tool-workspace")).toBeVisible();
+      await expect(page.getByText("工程估算提示：")).toBeVisible();
+      if (svgSlugs.has(slug)) {
+        await expect(page.locator("main svg").first()).toBeVisible();
+      }
       await assertNoOverflow(`desktop /tools/${slug}`);
     }
 
@@ -305,9 +308,13 @@ test.describe("Electrical category E2E verification", () => {
       "index.html",
       "search.html",
       "category/dev.html",
+      "category/ee.html",
       "category/electrician.html",
+      "category/life.html",
       "tools/json.html",
+      "tools/ohms-law.html",
       "tools/ac-power-current.html",
+      "tools/bmi.html",
     ];
 
     for (const relPath of nonElectricalHtmlPages) {

@@ -228,10 +228,12 @@ export function solveShortCircuitCurrent(input: ShortCircuitInput): ShortCircuit
     : xSysPu + xHvLinePu;
 
   const c = input.voltageFactorC;
-  const ik3Ka = (c * baseCurrentKa) / xTotalPu;
+  // HV_BASE_VOLTAGE_KV 已按平均额定电压 Uj1（约 1.05·Un）基准化，故高压侧 F1 按 c / (Uj1/Un) 折算，避免重复乘以 1.05
+  const effectiveC = isF2 ? c : c / (hvBaseKv / input.hvVoltageKv);
+  const ik3Ka = (effectiveC * baseCurrentKa) / xTotalPu;
   const ik2Ka = (SQRT3 / 2) * ik3Ka;
   const ipKa = kappa * SQRT2 * ik3Ka;
-  const skMva = (c * sj) / xTotalPu;
+  const skMva = (effectiveC * sj) / xTotalPu;
 
   const reactanceShares: ShortCircuitReactanceRow[] = [
     {

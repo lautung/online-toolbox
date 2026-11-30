@@ -34,10 +34,27 @@ describe("solveShortCircuitCurrent (GB/T 15544.1 Sj=100 MVA)", () => {
     expect(res.xHvLinePu).toBeCloseTo(0.1088, 3);
     expect(res.xTotalPu).toBeCloseTo(0.5088, 3);
 
-    expect(res.ik3Ka).toBeCloseTo(11.35, 1);
-    expect(res.ik2Ka).toBeCloseTo(9.83, 1);
-    expect(res.ipKa).toBeCloseTo(28.88, 1);
-    expect(res.skMva).toBeCloseTo(206.35, 0);
+    expect(res.ik3Ka).toBeCloseTo(10.81, 1);
+    expect(res.ik2Ka).toBeCloseTo(9.36, 1);
+    expect(res.ipKa).toBeCloseTo(27.51, 1);
+    expect(res.skMva).toBeCloseTo(196.54, 0);
+
+    // Zero HV feeder length at F1 with c=1.05 must reproduce upstream Sd without double-multiplying 1.05
+    const f1Direct = solveShortCircuitCurrent({
+      hvVoltageKv: 10,
+      faultBus: "F1",
+      upstreamMva: 250,
+      hvLineLengthKm: 0,
+      hvLineX0OhmPerKm: 0.08,
+      transformerKva: 1000,
+      ukPercent: 4.5,
+      lvLineLengthM: 0,
+      lvLineX0OhmPerKm: 0.08,
+      voltageFactorC: 1.05,
+      impulseFactorKappa: 1.8,
+      hasHvSwitchFuseCombo: false,
+    });
+    expect(f1Direct.skMva).toBeCloseTo(250, 1);
 
     const includedShares = res.reactanceShares
       .filter((row) => row.includedInFault)

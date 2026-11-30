@@ -734,7 +734,7 @@ export function ShortCircuitCurrentTool() {
       <TierCStandardDetails
         formulas={[
           "统一基准值（Sj = 100 MVA）：Ij = Sj / (√3 · Uj)；Xs* = Sj / Sd；XT* = (Uk% / 100) · (Sj / SNT)；XL* = x0 · L · Sj / Uj²",
-          "三相短路电流：Ik(3) = c · Ij / XΣ*；两相短路：Ik(2) = (√3 / 2) · Ik(3)；峰值冲击：ip = κ · √2 · Ik(3)；Sk = c · Sj / XΣ*",
+          "三相短路电流：F1 高压侧按 c_eff = c / (Uj1 / Un) 避免平均电压重复乘 1.05，F2 低压侧按 c_eff = c；Ik(3) = c_eff · Ij / XΣ*，Ik(2) = (√3 / 2) · Ik(3)，ip = κ · √2 · Ik(3)，Sk = c_eff · Sj / XΣ*",
         ]}
         references={[
           {
