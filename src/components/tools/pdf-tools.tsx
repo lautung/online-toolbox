@@ -14,7 +14,7 @@ export function PdfTools({ toolId }: { toolId: string }) {
 }
 
 function FileRows({ files, onRemove }: { files: File[]; onRemove: (index: number) => void }) {
-  return <div className="drop-file-list">{files.map((file, index) => <div className="drop-file-row" key={`${file.name}-${file.lastModified}-${index}`}><strong>{index + 1}. {file.name}</strong><span>{formatBytes(file.size)}</span><button aria-label={`移除 ${file.name}`} onClick={() => onRemove(index)} type="button"><Trash size={15} /></button></div>)}</div>;
+  return <div className="drop-file-list">{files.map((file, index) => <div className="drop-file-row" key={`${file.name}-${file.lastModified}-${index}`}><strong>{index + 1}. {file.name}</strong><span>{formatBytes(file.size)}</span><button aria-label={`移除 ${file.name}`} onClick={() => onRemove(index)} type="button"><Trash aria-hidden="true" size={15} /></button></div>)}</div>;
 }
 
 function PdfMerge() {
@@ -35,7 +35,7 @@ function PdfMerge() {
       setError("");
     } catch (cause) { setOutput(null); setError(cause instanceof Error ? `PDF 合并失败：${cause.message}` : "PDF 合并失败，请确认文件有效。 "); }
   };
-  return <div className="tool-workspace-grid"><div className="tool-panel"><FilePicker accept="application/pdf,.pdf" label="选择多个 PDF 文件" multiple onChange={(nextFiles) => { setFiles(nextFiles); setOutput(null); setError(""); }} /><FileRows files={files} onRemove={(index) => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} /><div className="tool-actions"><button className="primary-button" onClick={run} type="button"><Plus size={16} /> 合并 PDF</button></div>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><div className="result-box muted"><FilePdf size={26} />{output ? "已生成合并文件，可以下载。" : "PDF 文件会按上方列表顺序合并。"}</div><div className="tool-actions"><DownloadButton blob={output} filename="merged.pdf" /></div></div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><FilePicker accept="application/pdf,.pdf" label="选择多个 PDF 文件" multiple onChange={(nextFiles) => { setFiles(nextFiles); setOutput(null); setError(""); }} /><FileRows files={files} onRemove={(index) => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} /><div className="tool-actions"><button className="primary-button" onClick={run} type="button"><Plus aria-hidden="true" size={16} /> 合并 PDF</button></div>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><div className="result-box muted"><FilePdf aria-hidden="true" size={26} />{output ? "已生成合并文件，可以下载。" : "PDF 文件会按上方列表顺序合并。"}</div><div className="tool-actions"><DownloadButton blob={output} filename="merged.pdf" /></div></div></div>;
 }
 
 function PdfSplit() {
@@ -56,7 +56,7 @@ function PdfSplit() {
       setError("");
     } catch (cause) { setOutput(null); setError(cause instanceof Error ? `PDF 拆分失败：${cause.message}` : "PDF 拆分失败，请检查页码和文件。 "); }
   };
-  return <div className="tool-workspace-grid"><div className="tool-panel"><FilePicker accept="application/pdf,.pdf" label={file ? "重新选择 PDF" : "选择 PDF 文件"} onChange={(files) => { setFile(files[0] ?? null); setOutput(null); setError(""); }} />{file && <div className="file-info"><strong>{file.name}</strong><span>{formatBytes(file.size)}</span></div>}<ToolLabel htmlFor="pdf-pages">提取页码</ToolLabel><input className="tool-input" id="pdf-pages" onChange={(event) => setPages(event.target.value)} placeholder="例如 1-3,5" value={pages} /><p>支持单页和范围，例如 1-3,5,8-10。</p><div className="tool-actions"><button className="primary-button" onClick={run} type="button">生成拆分文件</button></div>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><div className="result-box muted">{output ? "已生成选定页面，可以下载。" : "填写页码范围后生成新的 PDF。"}</div><div className="tool-actions"><DownloadButton blob={output} filename={file ? formatFileName(file.name, "split") : "split.pdf"} /></div></div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><FilePicker accept="application/pdf,.pdf" label={file ? "重新选择 PDF" : "选择 PDF 文件"} onChange={(files) => { setFile(files[0] ?? null); setOutput(null); setError(""); }} />{file && <div className="file-info"><strong>{file.name}</strong><span>{formatBytes(file.size)}</span></div>}<ToolLabel htmlFor="pdf-pages">提取页码</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="pdf-pages" onChange={(event) => setPages(event.target.value)} placeholder="例如 1-3,5" value={pages} /><p>支持单页和范围，例如 1-3,5,8-10。</p><div className="tool-actions"><button className="primary-button" onClick={run} type="button">生成拆分文件</button></div>{error && <ToolError>{error}</ToolError>}</div><div className="tool-panel"><div className="result-box muted">{output ? "已生成选定页面，可以下载。" : "填写页码范围后生成新的 PDF。"}</div><div className="tool-actions"><DownloadButton blob={output} filename={file ? formatFileName(file.name, "split") : "split.pdf"} /></div></div></div>;
 }
 
 function PdfToImage() {

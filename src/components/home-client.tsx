@@ -92,7 +92,7 @@ function ToolCard({
           onClick={() => onToggleFavorite(tool.id)}
           type="button"
         >
-          <Star size={16} weight={isFavorite ? "fill" : "regular"} />
+          <Star aria-hidden="true" size={16} weight={isFavorite ? "fill" : "regular"} />
         </button>
       )}
     </article>
@@ -207,6 +207,8 @@ export function HomeClient({
         <HomeViewParam onView={setViewMode} />
       </Suspense>
 
+      <h1 className="visually-hidden">在线工具箱：搜索或打开本地处理工具</h1>
+
       <section
         aria-labelledby="favorites-heading"
         className="favorites-section"
@@ -233,19 +235,19 @@ export function HomeClient({
             />
           ))}
           {favoriteTools.length < 9 && (
-            <Link
+            <button
               className="tool-card add-favorite"
-              href="/"
               onClick={() => showToast("点击工具右上角的星标即可收藏")}
+              type="button"
             >
-              <Plus size={23} />
+              <Plus aria-hidden="true" size={23} />
               <span className="tool-card-title">添加收藏</span>
-            </Link>
+            </button>
           )}
         </div>
         {manageFavorites && (
           <p className="helper-note">
-            <Star size={14} weight="fill" />{" "}
+            <Star aria-hidden="true" size={14} weight="fill" />{" "}
             点击工具右上角的星标即可移除或重新收藏
           </p>
         )}
@@ -286,7 +288,7 @@ export function HomeClient({
                         {tool.categoryLabel}
                       </span>
                       <span className="tool-row-open">
-                        打开 <ArrowRight size={15} weight="bold" />
+                        打开 <ArrowRight aria-hidden="true" size={15} weight="bold" />
                       </span>
                     </Link>
                     <button
@@ -301,6 +303,7 @@ export function HomeClient({
                       type="button"
                     >
                       <Star
+                        aria-hidden="true"
                         size={16}
                         weight={isFavorite ? "fill" : "regular"}
                       />
@@ -311,7 +314,7 @@ export function HomeClient({
             </div>
           ) : (
             <div className="empty-state">
-              <MagnifyingGlass size={28} />
+              <MagnifyingGlass aria-hidden="true" size={28} />
               <strong>
                 {viewMode === "favorites" ? "还没有收藏工具" : "暂无最近使用"}
               </strong>
@@ -347,7 +350,7 @@ export function HomeClient({
               }
               type="button"
             >
-              <Shuffle size={14} /> 换一换
+              <Shuffle aria-hidden="true" size={14} /> 换一换
             </button>
           </div>
           <div className="recommend-list">
@@ -364,7 +367,7 @@ export function HomeClient({
                   <span>{tool.description}</span>
                   <em>{tool.categoryLabel}</em>
                 </span>
-                <ArrowRight size={16} />
+                <ArrowRight aria-hidden="true" size={16} />
               </Link>
             ))}
           </div>
@@ -375,7 +378,7 @@ export function HomeClient({
         <div className="panel-header">
           <h2 id="new-heading">工具精选</h2>
           <Link className="refresh-button" href="/search">
-            查看工具目录 <ArrowRight size={14} />
+            查看工具目录 <ArrowRight aria-hidden="true" size={14} />
           </Link>
         </div>
         <div className="new-grid">
@@ -399,12 +402,12 @@ export function HomeClient({
         </div>
       </section>
       <footer className="footer-note">
-        <ShieldCheck size={15} /> 浏览器本地处理 · 无需登录 ·
+        <ShieldCheck aria-hidden="true" size={15} /> 浏览器本地处理 · 无需登录 ·
         不上传原始文本和文件
       </footer>
       {toast && (
         <div className="toast" role="status">
-          <Check size={16} weight="bold" /> {toast}
+          <Check aria-hidden="true" size={16} weight="bold" /> {toast}
         </div>
       )}
     </>
