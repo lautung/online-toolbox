@@ -151,6 +151,7 @@
   font-weight: 800;
   letter-spacing: -0.04em;
   color: #16a34a;
+  font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
 

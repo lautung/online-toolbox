@@ -102,19 +102,24 @@ interface SidebarNavProps {
   shell: ShellData;
   open: boolean;
   onClose: () => void;
+  navRef?: React.Ref<HTMLElement>;
 }
 
 // 全站持久侧边栏（issue #34 决策 4）：分类导航（11 个分类 + 计数）链接
 // 到 /category/[slug]，分隔线下方"我的收藏/最近使用"跳 /?view=…。
 // 高亮用 usePathname：分类页高亮当前分类，工具页按所属分类高亮；
 // 个人视图高亮通过独立的 Suspense 子组件读取 ?view=，避免触发全站 CSR 裁剪。
-export function SidebarNav({ shell, open, onClose }: SidebarNavProps) {
+export function SidebarNav({ shell, open, onClose, navRef }: SidebarNavProps) {
   const pathname = usePathname();
   const activeCategory = activeCategoryFor(pathname, shell.toolCategoryBySlug);
   const changelogActive = pathname === "/changelog";
 
   return (
-    <aside className={`sidebar ${open ? "is-open" : ""}`} id="sidebar-nav">
+    <aside
+      className={`sidebar ${open ? "is-open" : ""}`}
+      id="sidebar-nav"
+      ref={navRef}
+    >
       <nav aria-label="工具分类" className="sidebar-nav">
         <span className="nav-eyebrow">快速</span>
         {shell.sidebarCategories.map((category) => {

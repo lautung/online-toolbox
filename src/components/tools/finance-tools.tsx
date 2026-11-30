@@ -47,7 +47,7 @@ function ExpressionCalculator() {
       return "表达式无法计算";
     }
   }, [expression]);
-  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="expression">表达式</ToolLabel><input className="tool-input" id="expression" onChange={(event) => setExpression(event.target.value)} value={expression} /><p>支持 +、-、×、÷、%、括号；输入只在浏览器内计算。</p></div><Output label="计算结果" value={result} /></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="expression">表达式</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="expression" onChange={(event) => setExpression(event.target.value)} value={expression} /><p>支持 +、-、×、÷、%、括号；输入只在浏览器内计算。</p></div><Output label="计算结果" value={result} /></div>;
 }
 
 // ticket #26：单位选项统一展示「符号 · 中文名」，惯例约值（psi/mmHg/hp/lb-ft³）追加「（约）」标注。
@@ -97,7 +97,7 @@ function SiPrefixConverter({ modeSelect }: { modeSelect: React.ReactNode }) {
     entries.push(`科学计数法：${value.toExponential(4)} ${unitText}`.trimEnd());
     return { entries, notes, error: "" };
   }, [siFrom, siTo, siUnit, siValue]);
-  return <div className="tool-workspace-grid"><div className="tool-panel">{modeSelect}<ToolLabel htmlFor="si-value">数值</ToolLabel><input className="tool-input" id="si-value" onChange={(event) => setSiValue(event.target.value)} placeholder="如 4k7 / 100n / 1e-6" value={siValue} /><div className="field-grid"><SiPrefixSelect id="si-from" label="输入词头" onChange={setSiFrom} value={siFrom} /><SiPrefixSelect id="si-to" label="目标词头" onChange={setSiTo} value={siTo} /></div><ToolLabel htmlFor="si-unit">单位（可选）</ToolLabel><input className="tool-input" id="si-unit" onChange={(event) => setSiUnit(event.target.value)} placeholder="如 Ω / F / Hz" value={siUnit} /><p>支持工程写法：自带词头的输入（如 4k7、10mV）会自动解析；纯数字按「输入词头」换算。全部在浏览器内完成。</p></div><div className="tool-panel"><ToolLabel>SI 词头换算</ToolLabel>{parsed.entries.length ? <div className="result-box">{parsed.entries.join("\n")}</div> : <div className="result-box muted">输入数值即可换算。</div>}{parsed.notes.map((note) => <p key={note}>{note}</p>)}{parsed.error && <p className="tool-error" role="alert">{parsed.error}</p>}{parsed.entries.length > 0 && <div className="tool-actions"><CopyButton text={parsed.entries.join("\n")} /></div>}</div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel">{modeSelect}<ToolLabel htmlFor="si-value">数值</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="si-value" onChange={(event) => setSiValue(event.target.value)} placeholder="如 4k7 / 100n / 1e-6" value={siValue} /><div className="field-grid"><SiPrefixSelect id="si-from" label="输入词头" onChange={setSiFrom} value={siFrom} /><SiPrefixSelect id="si-to" label="目标词头" onChange={setSiTo} value={siTo} /></div><ToolLabel htmlFor="si-unit">单位（可选）</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="si-unit" onChange={(event) => setSiUnit(event.target.value)} placeholder="如 Ω / F / Hz" value={siUnit} /><p>支持工程写法：自带词头的输入（如 4k7、10mV）会自动解析；纯数字按「输入词头」换算。全部在浏览器内完成。</p></div><div className="tool-panel"><ToolLabel>SI 词头换算</ToolLabel>{parsed.entries.length ? <div className="result-box">{parsed.entries.join("\n")}</div> : <div className="result-box muted">输入数值即可换算。</div>}{parsed.notes.map((note) => <p key={note}>{note}</p>)}{parsed.error && <p className="tool-error" role="alert">{parsed.error}</p>}{parsed.entries.length > 0 && <div className="tool-actions"><CopyButton text={parsed.entries.join("\n")} /></div>}</div></div>;
 }
 
 function UnitConverter() {

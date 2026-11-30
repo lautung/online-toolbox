@@ -29,7 +29,7 @@ export function useObjectUrl(blob: Blob | null): string {
 export function ToolSurface({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
     <section className="tool-workspace">
-      <div className="tool-workspace-header"><div><h2>{title}</h2><p>{description}</p></div><span className="tool-meta-chip local"><ShieldCheck size={13} /> 本地处理</span></div>
+      <div className="tool-workspace-header"><div><h2>{title}</h2><p>{description}</p></div><span className="tool-meta-chip local"><ShieldCheck aria-hidden="true" size={13} /> 本地处理</span></div>
       {children}
     </section>
   );
@@ -44,7 +44,7 @@ export function ToolError({ children }: { children: React.ReactNode }) {
 }
 
 export function ToolSuccess({ children }: { children: React.ReactNode }) {
-  return <p className="tool-success" role="status"><Check size={14} /> {children}</p>;
+  return <p className="tool-success" role="status"><Check aria-hidden="true" size={14} /> {children}</p>;
 }
 
 export async function copyText(text: string): Promise<void> {
@@ -79,7 +79,7 @@ export function CopyButton({ text, onDone, onError }: { text: string; onDone?: (
   };
   return (
     <>
-      <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText size={16} /> 复制结果</button>
+      <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText aria-hidden="true" size={16} /> 复制结果</button>
       {failure && <ToolError>{failure}</ToolError>}
     </>
   );
@@ -97,11 +97,11 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export function DownloadButton({ blob, filename }: { blob: Blob | null; filename: string }) {
-  return <button className="secondary-button" disabled={!blob} onClick={() => blob && downloadBlob(blob, filename)} type="button"><DownloadSimple size={16} /> 下载结果</button>;
+  return <button className="secondary-button" disabled={!blob} onClick={() => blob && downloadBlob(blob, filename)} type="button"><DownloadSimple aria-hidden="true" size={16} /> 下载结果</button>;
 }
 
 export function FilePicker({ accept, multiple = false, onChange, label = "选择本地文件" }: { accept?: string; multiple?: boolean; onChange: (files: File[]) => void; label?: string }) {
-  return <label className="file-picker"><input accept={accept} multiple={multiple} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type="file" /><span><UploadSimple size={24} /><strong>{label}</strong><span>文件只在当前浏览器读取，不会上传</span></span></label>;
+  return <label className="file-picker"><input accept={accept} multiple={multiple} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type="file" /><span><UploadSimple aria-hidden="true" size={24} /><strong>{label}</strong><span>文件只在当前浏览器读取，不会上传</span></span></label>;
 }
 
 export function formatFileName(name: string, suffix: string) {

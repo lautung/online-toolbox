@@ -3,7 +3,7 @@
 import { List, Moon, Sun, Toolbox } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { ShellData } from "@/lib/shell-data";
 import { SidebarNav } from "./sidebar-nav";
 import { useTheme } from "./theme-provider";
@@ -14,6 +14,9 @@ interface AppShellProps {
   shell: ShellData;
 }
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 // 全站共享外壳（issue #34 决策 2/3/6）：顶栏三件套（品牌 + 全站搜索框 +
 // 主题按钮）+ 持久侧边栏 + 内容区。children 由服务端 layout 传入，页面
 // 内容保持服务端渲染（ADR-0001）；客户端状态只限主题按钮、收藏计数、
@@ -23,23 +26,67 @@ export function AppShell({ children, shell }: AppShellProps) {
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const drawerOpen = openForPath === pathname;
   const { darkMode, toggleTheme } = useTheme();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
   const closeDrawer = useCallback(() => setOpenForPath(null), []);
 
-  // ≤900px 抽屉：ESC 关闭（issue #34 决策 6）。
+  // 关闭抽屉后把焦点还给触发按钮，避免焦点遗留在已隐藏的侧栏里。
+  const dismissDrawer = useCallback(() => {
+    setOpenForPath(null);
+    menuButtonRef.current?.focus();
+  }, []);
+
+  // ≤900px 抽屉：ESC 关闭、焦点移入抽屉、Tab 在抽屉内循环（issue #34 决策 6）。
   useEffect(() => {
     if (!drawerOpen) return undefined;
+    const sidebar = sidebarRef.current;
+    const focusables = () =>
+      Array.from(
+        sidebar?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? [],
+      );
+
+    // 抽屉从 visibility:hidden 过渡到可见后才可聚焦，等下一帧再移入焦点。
+    let frame = 0;
+    if (typeof window !== "undefined") {
+      frame = window.requestAnimationFrame(() => {
+        focusables()[0]?.focus();
+      });
+    }
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpenForPath(null);
+      if (event.key === "Escape") {
+        dismissDrawer();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+      if (event.shiftKey && (active === first || !sidebar?.contains(active))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (active === last || !sidebar?.contains(active))) {
+        event.preventDefault();
+        first.focus();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [drawerOpen]);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [drawerOpen, dismissDrawer]);
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        跳到主内容
+      </a>
       <header className="topbar">
         <div className="topbar-brand-area">
-          <button aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label="打开导航菜单" className="topbar-menu-button" onClick={() => setOpenForPath(pathname)} type="button"><List aria-hidden="true" size={20} /></button>
+          <button aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label="打开导航菜单" className="topbar-menu-button" onClick={() => setOpenForPath(pathname)} ref={menuButtonRef} type="button"><List aria-hidden="true" size={20} /></button>
           <Link className="brand-area" href="/">
             <span className="brand-mark"><Toolbox aria-hidden="true" size={21} weight="duotone" /></span>
             <span className="brand-name">工具箱</span>
@@ -52,8 +99,16 @@ export function AppShell({ children, shell }: AppShellProps) {
       </header>
       <div className="workspace">
         {drawerOpen && <div aria-hidden="true" className="sidebar-backdrop" onClick={closeDrawer} />}
-        <SidebarNav onClose={closeDrawer} open={drawerOpen} shell={shell} />
-        <main className="main-content">{children}</main>
+        <SidebarNav navRef={sidebarRef} onClose={dismissDrawer} open={drawerOpen} shell={shell} />
+        <main
+          aria-hidden={drawerOpen || undefined}
+          className="main-content"
+          id="main-content"
+          inert={drawerOpen}
+          tabIndex={-1}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );
