@@ -9,7 +9,7 @@ import { ToolWorkspace } from "./tool-workspace";
 export function ToolPage({ tool, relatedTools }: { tool: ToolDefinition; relatedTools: readonly ToolDefinition[] }) {
   return (
     <div className="tool-page-main">
-      <div className="tool-breadcrumb"><Link href="/">首页</Link><ToolIcon icon="arrow-right" size={13} /><Link href={`/category/${tool.category}`}>{tool.categoryLabel}</Link><ToolIcon icon="arrow-right" size={13} /><span>{tool.title}</span></div>
+      <nav aria-label="面包屑" className="tool-breadcrumb"><Link href="/">首页</Link><ToolIcon icon="arrow-right" size={13} /><Link href={`/category/${tool.category}`}>{tool.categoryLabel}</Link><ToolIcon icon="arrow-right" size={13} /><span>{tool.title}</span></nav>
       <section className="tool-page-heading">
         <div className="tool-page-title-row">
           <h1>{tool.title}</h1>

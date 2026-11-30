@@ -20,7 +20,7 @@ import {
   Shuffle,
   Star,
 } from "@phosphor-icons/react";
-import type { ToolDefinition } from "@/data/types";
+import type { HomeToolSummary } from "@/lib/tool-summary";
 import {
   hasPopularityData,
   popularityStore,
@@ -29,7 +29,6 @@ import {
 } from "@/lib/popular-tools";
 import type { PopularityIndex } from "@/lib/popular-tools";
 import { parseHomeViewParam, type HomeView } from "@/lib/shell-navigation";
-import { toolRegistry } from "@/lib/tool-registry";
 import { resolveOrderedTools, visitorStore } from "@/lib/visitor-state";
 import { ToolIcon } from "./icon";
 
@@ -49,7 +48,7 @@ function IconBox({
   icon,
   color,
   size = 22,
-}: Pick<ToolDefinition, "icon" | "color"> & { size?: number }) {
+}: Pick<HomeToolSummary, "icon" | "color"> & { size?: number }) {
   return (
     <span
       className="icon-box"
@@ -67,10 +66,10 @@ function ToolCard({
   onOpen,
   compact = false,
 }: {
-  tool: ToolDefinition;
+  tool: HomeToolSummary;
   isFavorite: boolean;
   onToggleFavorite: (id: string) => void;
-  onOpen: (tool: ToolDefinition) => void;
+  onOpen: (tool: HomeToolSummary) => void;
   compact?: boolean;
 }) {
   return (
@@ -93,7 +92,7 @@ function ToolCard({
           onClick={() => onToggleFavorite(tool.id)}
           type="button"
         >
-          <Star size={16} weight={isFavorite ? "fill" : "regular"} />
+          <Star aria-hidden="true" size={16} weight={isFavorite ? "fill" : "regular"} />
         </button>
       )}
     </article>
@@ -104,8 +103,10 @@ function ToolCard({
 // 改为跳转分类页（侧边栏承担分类导航），首页不再有筛选逻辑；收藏/最近
 // 使用视图由 /?view= 参数驱动（HomeViewParam 客户端读取）。
 export function HomeClient({
+  tools: toolItems,
   popularity,
 }: {
+  tools: readonly HomeToolSummary[];
   popularity?: PopularityIndex | null;
 }) {
   const [viewMode, setViewMode] = useState<HomeView>("all");
@@ -139,7 +140,6 @@ export function HomeClient({
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const toolItems = toolRegistry.all();
   const toolById = useMemo(
     () => new Map(toolItems.map((tool) => [tool.id, tool])),
     [toolItems]
@@ -168,7 +168,7 @@ export function HomeClient({
     "bmi",
   ]
     .map((id) => toolById.get(id))
-    .filter((tool): tool is ToolDefinition => Boolean(tool));
+    .filter((tool): tool is HomeToolSummary => Boolean(tool));
   const rotatedRecommendations = recommendationTools.map(
     (_, index) =>
       recommendationTools[
@@ -188,7 +188,7 @@ export function HomeClient({
     hasPopularityData(effectivePopularity) && viewMode === "all";
 
   const showToast = (message: string) => setToast(message);
-  const openTool = (tool: ToolDefinition) => {
+  const openTool = (tool: HomeToolSummary) => {
     visitorStore.recordRecent(tool.id);
   };
   const toggleFavorite = (id: string) => {
@@ -207,12 +207,14 @@ export function HomeClient({
         <HomeViewParam onView={setViewMode} />
       </Suspense>
 
+      <h1 className="visually-hidden">在线工具箱：搜索或打开本地处理工具</h1>
+
       <section
         aria-labelledby="favorites-heading"
         className="favorites-section"
       >
         <div className="section-heading">
-          <h2 id="favorites-heading">常用收藏</h2>
+          <h2 id="favorites-heading">收藏</h2>
           <button
             className={`text-button ${manageFavorites ? "is-active" : ""}`}
             onClick={() => setManageFavorites((value) => !value)}
@@ -233,19 +235,19 @@ export function HomeClient({
             />
           ))}
           {favoriteTools.length < 9 && (
-            <Link
+            <button
               className="tool-card add-favorite"
-              href="/"
               onClick={() => showToast("点击工具右上角的星标即可收藏")}
+              type="button"
             >
-              <Plus size={23} />
+              <Plus aria-hidden="true" size={23} />
               <span className="tool-card-title">添加收藏</span>
-            </Link>
+            </button>
           )}
         </div>
         {manageFavorites && (
           <p className="helper-note">
-            <Star size={14} weight="fill" />{" "}
+            <Star aria-hidden="true" size={14} weight="fill" />{" "}
             点击工具右上角的星标即可移除或重新收藏
           </p>
         )}
@@ -258,7 +260,7 @@ export function HomeClient({
             <div className="panel-header-meta">
               {showPopularityHint && (
                 <span className="popularity-hint">
-                  <Fire size={12} weight="fill" /> 热门 · 按最近 30 天使用量排序
+                  <Fire aria-hidden="true" size={12} weight="fill" /> 热门 · 按最近 30 天使用量排序
                 </span>
               )}
               <span className="result-count">
@@ -286,7 +288,7 @@ export function HomeClient({
                         {tool.categoryLabel}
                       </span>
                       <span className="tool-row-open">
-                        打开 <ArrowRight size={15} weight="bold" />
+                        打开 <ArrowRight aria-hidden="true" size={15} weight="bold" />
                       </span>
                     </Link>
                     <button
@@ -301,6 +303,7 @@ export function HomeClient({
                       type="button"
                     >
                       <Star
+                        aria-hidden="true"
                         size={16}
                         weight={isFavorite ? "fill" : "regular"}
                       />
@@ -311,7 +314,7 @@ export function HomeClient({
             </div>
           ) : (
             <div className="empty-state">
-              <MagnifyingGlass size={28} />
+              <MagnifyingGlass aria-hidden="true" size={28} />
               <strong>
                 {viewMode === "favorites" ? "还没有收藏工具" : "暂无最近使用"}
               </strong>
@@ -330,7 +333,7 @@ export function HomeClient({
               type="button"
             >
               {showAll ? "收起工具" : `查看全部 ${toolItems.length} 个工具`}{" "}
-              <CaretDown className={showAll ? "rotate-180" : ""} size={16} />
+              <CaretDown aria-hidden="true" className={showAll ? "rotate-180" : ""} size={16} />
             </button>
           )}
         </section>
@@ -347,7 +350,7 @@ export function HomeClient({
               }
               type="button"
             >
-              <Shuffle size={14} /> 换一换
+              <Shuffle aria-hidden="true" size={14} /> 换一换
             </button>
           </div>
           <div className="recommend-list">
@@ -364,7 +367,7 @@ export function HomeClient({
                   <span>{tool.description}</span>
                   <em>{tool.categoryLabel}</em>
                 </span>
-                <ArrowRight size={16} />
+                <ArrowRight aria-hidden="true" size={16} />
               </Link>
             ))}
           </div>
@@ -375,7 +378,7 @@ export function HomeClient({
         <div className="panel-header">
           <h2 id="new-heading">工具精选</h2>
           <Link className="refresh-button" href="/search">
-            查看工具目录 <ArrowRight size={14} />
+            查看工具目录 <ArrowRight aria-hidden="true" size={14} />
           </Link>
         </div>
         <div className="new-grid">
@@ -399,12 +402,12 @@ export function HomeClient({
         </div>
       </section>
       <footer className="footer-note">
-        <ShieldCheck size={15} /> 浏览器本地处理 · 无需登录 ·
+        <ShieldCheck aria-hidden="true" size={15} /> 浏览器本地处理 · 无需登录 ·
         不上传原始文本和文件
       </footer>
       {toast && (
         <div className="toast" role="status">
-          <Check size={16} weight="bold" /> {toast}
+          <Check aria-hidden="true" size={16} weight="bold" /> {toast}
         </div>
       )}
     </>

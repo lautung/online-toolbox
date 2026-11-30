@@ -29,7 +29,7 @@ export function useObjectUrl(blob: Blob | null): string {
 export function ToolSurface({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
     <section className="tool-workspace">
-      <div className="tool-workspace-header"><div><h2>{title}</h2><p>{description}</p></div><span className="tool-meta-chip local"><ShieldCheck size={13} /> 本地处理</span></div>
+      <div className="tool-workspace-header"><div><h2>{title}</h2><p>{description}</p></div><span className="tool-meta-chip local"><ShieldCheck aria-hidden="true" size={13} /> 本地处理</span></div>
       {children}
     </section>
   );
@@ -44,7 +44,7 @@ export function ToolError({ children }: { children: React.ReactNode }) {
 }
 
 export function ToolSuccess({ children }: { children: React.ReactNode }) {
-  return <p className="tool-success" role="status"><Check size={14} /> {children}</p>;
+  return <p className="tool-success" role="status"><Check aria-hidden="true" size={14} /> {children}</p>;
 }
 
 export async function copyText(text: string): Promise<void> {
@@ -62,17 +62,40 @@ export async function copyText(text: string): Promise<void> {
   textarea.remove();
 }
 
-export function CopyButton({ text, onDone }: { text: string; onDone?: () => void }) {
+export const COPY_FAILED_MESSAGE = "复制失败：浏览器未授予剪贴板权限，请手动选中结果后复制。";
+
+// 复制失败降级：成功时回调 onDone 并清空提示；失败时若有 onError 交给调用方
+// 显示，否则返回可见的错误文案由 CopyButton 就地渲染。抽成独立函数是为了让
+// node 测试环境（无 DOM，无法派发 click）也能验证降级行为。
+export async function attemptCopy(
+  text: string,
+  hooks: { onDone?: () => void; onError?: (message: string) => void } = {},
+): Promise<string> {
+  try {
+    await copyText(text);
+    hooks.onDone?.();
+    return "";
+  } catch {
+    if (hooks.onError) {
+      hooks.onError(COPY_FAILED_MESSAGE);
+      return "";
+    }
+    return COPY_FAILED_MESSAGE;
+  }
+}
+
+export function CopyButton({ text, onDone, onError }: { text: string; onDone?: () => void; onError?: (message: string) => void }) {
+  const [failure, setFailure] = useState("");
   const handleCopy = async () => {
     if (!text) return;
-    try {
-      await copyText(text);
-      onDone?.();
-    } catch {
-      // The parent tool displays its own actionable failure state where needed.
-    }
+    setFailure(await attemptCopy(text, { onDone, onError }));
   };
-  return <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText size={16} /> 复制结果</button>;
+  return (
+    <>
+      <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText aria-hidden="true" size={16} /> 复制结果</button>
+      {failure && <ToolError>{failure}</ToolError>}
+    </>
+  );
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -87,11 +110,11 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export function DownloadButton({ blob, filename }: { blob: Blob | null; filename: string }) {
-  return <button className="secondary-button" disabled={!blob} onClick={() => blob && downloadBlob(blob, filename)} type="button"><DownloadSimple size={16} /> 下载结果</button>;
+  return <button className="secondary-button" disabled={!blob} onClick={() => blob && downloadBlob(blob, filename)} type="button"><DownloadSimple aria-hidden="true" size={16} /> 下载结果</button>;
 }
 
 export function FilePicker({ accept, multiple = false, onChange, label = "选择本地文件" }: { accept?: string; multiple?: boolean; onChange: (files: File[]) => void; label?: string }) {
-  return <label className="file-picker"><input accept={accept} multiple={multiple} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type="file" /><span><UploadSimple size={24} /><strong>{label}</strong><span>文件只在当前浏览器读取，不会上传</span></span></label>;
+  return <label className="file-picker"><input accept={accept} multiple={multiple} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type="file" /><span><UploadSimple aria-hidden="true" size={24} /><strong>{label}</strong><span>文件只在当前浏览器读取，不会上传</span></span></label>;
 }
 
 export function formatFileName(name: string, suffix: string) {

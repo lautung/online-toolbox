@@ -12,6 +12,7 @@ export default defineConfig([
       "src/components/sidebar-nav.tsx",
       "src/components/topbar-search.tsx",
       "src/components/directory-client.tsx",
+      "src/components/home-client.tsx",
       "src/lib/visitor-state.ts",
       "src/lib/tool-search.ts",
       "src/lib/shell-navigation.ts",
@@ -22,7 +23,13 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["**/expanded-tool-seeds", "**/tool-registry"],
+              // 全量目录的三条入口：种子快照、组装后的 ToolDefinition 数组与注册表。
+              // 任何一个都会把 266 个工具定义拉进客户端 bundle，因此一并封禁。
+              group: [
+                "**/expanded-tool-seeds",
+                "**/data/tools",
+                "**/tool-registry",
+              ],
               message:
                 "Keep persistent shell and zero-catalog modules free of the full tool catalog; consume ShellData, filterTools, or visitor-state instead.",
             },

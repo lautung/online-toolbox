@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ToolPage } from "@/components/tool-page";
+import { toolRobots } from "@/lib/seo-policy";
 import { toolRegistry } from "@/lib/tool-registry";
 
 export function generateStaticParams() {
@@ -18,6 +19,7 @@ export async function generateMetadata({ params }: ToolRouteProps): Promise<Meta
     description: tool.seoDescription,
     keywords: [...tool.keywords],
     alternates: { canonical: `/tools/${tool.slug}` },
+    robots: toolRobots(tool),
     openGraph: {
       title: tool.seoTitle,
       description: tool.seoDescription,

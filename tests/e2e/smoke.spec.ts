@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { gotoTool } from "./helpers";
 
 test.describe("Online Toolbox Cloudflare preview smoke", () => {
   test("home renders, theme persists across reloads, and stats endpoints enforce boundary", async ({
@@ -70,7 +71,7 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
       await freshContext.close();
     }
 
-    await page.goto("/tools/calculator");
+    await gotoTool(page, "calculator");
     await page.locator("#expression").fill("(15 + 25) * 2");
     await expect(page.locator(".result-box")).toHaveText("80");
   });
@@ -85,9 +86,14 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
 
     await menuButton.click();
     await expect(menuButton).toHaveAttribute("aria-expanded", "true");
+    // 抽屉打开后焦点移入侧栏，主内容置为惰性（issue #84）。
+    await expect(page.locator("#sidebar-nav").getByRole("link").first()).toBeFocused();
+    await expect(page.locator("main")).toHaveAttribute("inert", "");
 
     await page.keyboard.press("Escape");
     await expect(menuButton).toHaveAttribute("aria-expanded", "false");
+    await expect(menuButton).toBeFocused();
+    await expect(page.locator("main")).not.toHaveAttribute("inert", "");
 
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -121,5 +127,42 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(hasHorizontalOverflow).toBe(false);
+  });
+
+  test("home exposes a single semantic h1 and the favorites heading", async ({ page }) => {
+    await page.goto("/");
+
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole("heading", { level: 2, name: "收藏" })).toBeVisible();
+  });
+
+  test("skip link is reachable by keyboard and moves focus to main content", async ({ page }) => {
+    await page.goto("/");
+
+    await page.keyboard.press("Tab");
+    const skipLink = page.getByRole("link", { name: "跳到主内容" });
+    await expect(skipLink).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(page).toHaveURL(/#main-content$/);
+    await expect(page.locator("#main-content")).toBeFocused();
+  });
+
+  test("favorites and recent tools persist across reloads", async ({ page }) => {
+    await gotoTool(page, "base64");
+
+    const favoriteButton = page.getByRole("button", { name: "收藏 Base64" });
+    await expect(favoriteButton).toHaveAttribute("aria-pressed", "false");
+    await favoriteButton.click();
+    await expect(favoriteButton).toHaveAttribute("aria-pressed", "true");
+
+    await page.reload();
+    await expect(page.getByRole("button", { name: "取消收藏 Base64" })).toHaveAttribute("aria-pressed", "true");
+
+    await page.goto("/?view=favorites");
+    await expect(page.locator(".tool-list").locator('a.tool-row-main[href="/tools/base64"]')).toHaveCount(1);
+
+    await page.goto("/?view=recent");
+    await expect(page.locator(".tool-list").locator('a.tool-row-main[href="/tools/base64"]')).toHaveCount(1);
   });
 });

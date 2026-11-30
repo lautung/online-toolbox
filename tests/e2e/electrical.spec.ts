@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { gotoTool } from "./helpers";
 import { EXECUTOR_MANIFEST } from "../../src/data/executor-manifest";
 
 const ELECTRICAL_SLUGS =
@@ -128,7 +129,7 @@ test.describe("Electrical category E2E verification", () => {
     const tracker = trackRuntimeErrors(page);
 
     // 1. 供配电负荷分级与电源配置校核：Tier B-HV 横幅 + 应急与备用隔离红线
-    await page.goto("/tools/power-load-classification");
+    await gotoTool(page, "power-load-classification");
     await expect(
       page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
     ).toBeVisible();
@@ -142,7 +143,7 @@ test.describe("Electrical category E2E verification", () => {
     ).toBeVisible();
 
     // 2. 配电变压器选型与损耗对比：严禁非标容量线性插值 + >1250 kVA 提示
-    await page.goto("/tools/transformer-sizing-loss");
+    await gotoTool(page, "transformer-sizing-loss");
     await page.locator("#tx-cap").fill("750");
     await expect(
       page
@@ -155,7 +156,7 @@ test.describe("Electrical category E2E verification", () => {
     ).toBeVisible();
 
     // 3. 电缆与母线热稳定最小截面校验：t > 5 s 非绝热阻断 + PVC > 300 mm² 自动切换 C
-    await page.goto("/tools/thermal-stability-sizing");
+    await gotoTool(page, "thermal-stability-sizing");
     await expect(
       page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
     ).toBeVisible();
@@ -171,7 +172,7 @@ test.describe("Electrical category E2E verification", () => {
     ).toBeVisible();
 
     // 4. 蓄电池组容量与后备时间估算：严禁厂家恒功率曲线插值边界提示
-    await page.goto("/tools/battery-backup-sizing");
+    await gotoTool(page, "battery-backup-sizing");
     await expect(
       page
         .getByRole("status")
@@ -180,7 +181,7 @@ test.describe("Electrical category E2E verification", () => {
     ).toBeVisible();
 
     // 5. 柴油发电机容量与启动压降校核：Tier B + 有电梯 >20% 压降红线
-    await page.goto("/tools/diesel-generator-sizing");
+    await gotoTool(page, "diesel-generator-sizing");
     await expect(
       page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
     ).toBeVisible();
@@ -192,7 +193,7 @@ test.describe("Electrical category E2E verification", () => {
     ).toBeVisible();
 
     // 6. 谐波限值校核与串联电抗率选型：35 kV 未内置表 2 电流限值提示
-    await page.goto("/tools/harmonic-reactor-filter");
+    await gotoTool(page, "harmonic-reactor-filter");
     await expect(
       page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
     ).toBeVisible();
@@ -220,7 +221,7 @@ test.describe("Electrical category E2E verification", () => {
     const tracker = trackRuntimeErrors(page);
 
     // 1. 10kV/0.4kV 短路电流标幺值估算 SVG
-    await page.goto("/tools/short-circuit-current");
+    await gotoTool(page, "short-circuit-current");
     const scSvg = page.locator(
       'svg[aria-label="供配电单线等效电抗与短路节点示意图"]'
     );
@@ -239,13 +240,13 @@ test.describe("Electrical category E2E verification", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // 2. 0.4kV 单相接地故障 SVG
-    await page.goto("/tools/lv-earth-fault-loop");
+    await gotoTool(page, "lv-earth-fault-loop");
     await expect(
       page.locator('svg[aria-label="0.4 kV 单相接地故障回路与返回路径示意图"]')
     ).toBeVisible();
 
     // 3. 防雷滚球法 SVG（含 h > hr 截断警示态与 H >= 100 m 边界）
-    await page.goto("/tools/lightning-rolling-sphere");
+    await gotoTool(page, "lightning-rolling-sphere");
     const ltSvg = page.locator(
       'svg[aria-label="防雷滚球法保护范围动态剖面示意图"]'
     );
@@ -264,13 +265,13 @@ test.describe("Electrical category E2E verification", () => {
     ).toBeVisible();
 
     // 4. 接地极与复合接地网 SVG
-    await page.goto("/tools/grounding-resistance");
+    await gotoTool(page, "grounding-resistance");
     await expect(
       page.locator('svg[aria-label="接地极与复合接地网几何轮廓示意图"]')
     ).toBeVisible();
 
     // 5. 无参跨工具互链（含电气内部及单向跳转至电工工具）
-    await page.goto("/tools/harmonic-reactor-filter");
+    await gotoTool(page, "harmonic-reactor-filter");
     const links = page.locator(".tool-actions a[href^='/tools/']");
     await expect(links).toHaveCount(1);
     const href = await links.first().getAttribute("href");
@@ -280,7 +281,7 @@ test.describe("Electrical category E2E verification", () => {
     await expect(page).toHaveURL(/\/tools\/power-factor-compensation$/);
     expect(page.url()).not.toContain("?");
 
-    await page.goto("/tools/binomial-demand-load");
+    await gotoTool(page, "binomial-demand-load");
     const bdLinks = await page
       .locator(".tool-actions a[href^='/tools/']")
       .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
@@ -327,7 +328,7 @@ test.describe("Electrical category E2E verification", () => {
     await assertNoOverflow("mobile /category/electrical");
 
     for (const slug of ELECTRICAL_SLUGS) {
-      await page.goto(`/tools/${slug}`);
+      await gotoTool(page, slug);
       await expect(page.locator(".tool-workspace")).toBeVisible();
       await expect(page.getByText("工程估算提示：")).toBeVisible();
       await assertNoOverflow(`mobile /tools/${slug}`);
@@ -364,7 +365,7 @@ test.describe("Electrical category E2E verification", () => {
       "grounding-resistance",
     ]);
     for (const slug of ELECTRICAL_SLUGS) {
-      await page.goto(`/tools/${slug}`);
+      await gotoTool(page, slug);
       await expect(page.locator(".tool-workspace")).toBeVisible();
       await expect(page.getByText("工程估算提示：")).toBeVisible();
       if (svgSlugs.has(slug)) {

@@ -92,7 +92,7 @@ function PdfResult({ output, filename }: { output: Blob | null; filename: string
   const url = useObjectUrl(output);
   return (
     <div>
-      {url ? <iframe aria-label="生成的 PDF 预览" src={url} style={{ display: "block", width: "100%", minHeight: 360, border: "1px solid var(--line)", borderRadius: 8, background: "#fff" }} title="生成的 PDF 预览" /> : <div className="result-box muted"><FilePdf size={26} />选择文件并执行处理后，PDF 预览会显示在这里。</div>}
+      {url ? <iframe aria-label="生成的 PDF 预览" src={url} style={{ display: "block", width: "100%", minHeight: 360, border: "1px solid var(--line)", borderRadius: 8, background: "#fff" }} title="生成的 PDF 预览" /> : <div className="result-box muted"><FilePdf aria-hidden="true" size={26} />选择文件并执行处理后，PDF 预览会显示在这里。</div>}
       <div className="tool-actions"><DownloadButton blob={output} filename={filename} /></div>
     </div>
   );
@@ -110,8 +110,8 @@ function FileRows({ files, onRemove, onMove }: { files: File[]; onRemove: (index
         <div className="drop-file-row" key={`${file.name}-${file.lastModified}-${index}`}>
           <strong>{index + 1}. {file.name}</strong>
           <span>{formatBytes(file.size)}</span>
-          {onMove && <><button aria-label={`上移 ${file.name}`} disabled={index === 0} onClick={() => onMove(index, -1)} type="button"><ArrowUp size={15} /></button><button aria-label={`下移 ${file.name}`} disabled={index === files.length - 1} onClick={() => onMove(index, 1)} type="button"><ArrowDown size={15} /></button></>}
-          <button aria-label={`移除 ${file.name}`} onClick={() => onRemove(index)} type="button"><Trash size={15} /></button>
+          {onMove && <><button aria-label={`上移 ${file.name}`} disabled={index === 0} onClick={() => onMove(index, -1)} type="button"><ArrowUp aria-hidden="true" size={15} /></button><button aria-label={`下移 ${file.name}`} disabled={index === files.length - 1} onClick={() => onMove(index, 1)} type="button"><ArrowDown aria-hidden="true" size={15} /></button></>}
+          <button aria-label={`移除 ${file.name}`} onClick={() => onRemove(index)} type="button"><Trash aria-hidden="true" size={15} /></button>
         </div>
       ))}
     </div>
@@ -277,10 +277,10 @@ function ImageCropTool() {
         <FilePicker accept="image/*" label={file ? "重新选择图片" : "选择要裁剪的图片"} onChange={selectFile} />
         {file && <div className="file-info"><strong>{file.name}</strong><span>{dimensions.width} × {dimensions.height}</span></div>}
         <div style={{ marginTop: 14 }}><ToolLabel htmlFor="crop-aspect">裁剪比例</ToolLabel><select className="tool-select" id="crop-aspect" onChange={(event) => setAspectPreset(event.target.value)} value={aspectPreset}><option value="free">自由比例（完整画面）</option><option value="1:1">1:1</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="3:4">3:4</option><option value="9:16">9:16</option><option value="custom">自定义</option></select></div>
-        {aspectPreset === "custom" && <div style={{ marginTop: 12 }}><ToolLabel htmlFor="crop-custom-aspect">自定义比例</ToolLabel><input className="tool-input" id="crop-custom-aspect" onChange={(event) => setCustomAspect(event.target.value)} placeholder="例如 5:4" value={customAspect} /></div>}
+        {aspectPreset === "custom" && <div style={{ marginTop: 12 }}><ToolLabel htmlFor="crop-custom-aspect">自定义比例</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="crop-custom-aspect" onChange={(event) => setCustomAspect(event.target.value)} placeholder="例如 5:4" value={customAspect} /></div>}
         <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="crop-rotation">旋转</ToolLabel><select className="tool-select" id="crop-rotation" onChange={(event) => setRotation(Number(event.target.value))} value={rotation}><option value={0}>0°</option><option value={90}>90°</option><option value={180}>180°</option><option value={270}>270°</option></select></div><div><ToolLabel htmlFor="crop-circle">形状</ToolLabel><select className="tool-select" id="crop-circle" onChange={(event) => setCircle(event.target.value === "circle")} value={circle ? "circle" : "rectangle"}><option value="rectangle">矩形</option><option value="circle">圆形（自动 1:1）</option></select></div></div>
         <div className="tool-actions"><button aria-pressed={flipX} className="secondary-button" onClick={() => setFlipX((value) => !value)} type="button">{flipX ? "已水平翻转" : "水平翻转"}</button><button aria-pressed={flipY} className="secondary-button" onClick={() => setFlipY((value) => !value)} type="button">{flipY ? "已垂直翻转" : "垂直翻转"}</button></div>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare size={16} /> 生成裁剪结果</button></div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare aria-hidden="true" size={16} /> 生成裁剪结果</button></div>
         {error && <ToolError>{error}</ToolError>}
       </div>
       <div className="tool-panel"><ToolLabel>原图预览</ToolLabel><ImageFilePreview alt="待裁剪的本地图片" file={file} /><div style={{ marginTop: 16 }}><ToolLabel>裁剪结果</ToolLabel><ImageResult output={output} alt="裁剪后的图片" /></div></div>
@@ -334,11 +334,11 @@ function PlaceholderTool() {
       <div className="tool-panel">
         <LocalNotice>占位图可以导出 SVG 或 PNG，也可以复制 data URI 直接粘贴到 HTML/CSS 中。</LocalNotice>
         <div className="field-grid"><div><ToolLabel htmlFor="placeholder-width">宽度（px）</ToolLabel><input className="tool-input" id="placeholder-width" min={1} onChange={(event) => setWidth(Number(event.target.value))} type="number" value={width} /></div><div><ToolLabel htmlFor="placeholder-height">高度（px）</ToolLabel><input className="tool-input" id="placeholder-height" min={1} onChange={(event) => setHeight(Number(event.target.value))} type="number" value={height} /></div></div>
-        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-background">背景颜色（HEX/RGB/HSL）</ToolLabel><input className="tool-input" id="placeholder-background" onChange={(event) => setBackground(event.target.value)} value={background} /></div>
-        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-foreground">文字颜色（HEX/RGB/HSL）</ToolLabel><input className="tool-input" id="placeholder-foreground" onChange={(event) => setForeground(event.target.value)} value={foreground} /></div>
-        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-text">文字</ToolLabel><input className="tool-input" id="placeholder-text" onChange={(event) => setText(event.target.value)} value={text} /></div>
+        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-background">背景颜色（HEX/RGB/HSL）</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="placeholder-background" onChange={(event) => setBackground(event.target.value)} value={background} /></div>
+        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-foreground">文字颜色（HEX/RGB/HSL）</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="placeholder-foreground" onChange={(event) => setForeground(event.target.value)} value={foreground} /></div>
+        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-text">文字</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="placeholder-text" onChange={(event) => setText(event.target.value)} value={text} /></div>
         <div style={{ marginTop: 12 }}><ToolLabel htmlFor="placeholder-format">输出格式</ToolLabel><select className="tool-select" id="placeholder-format" onChange={(event) => setFormat(event.target.value as "svg" | "png")} value={format}><option value="svg">SVG（可复制 data URI）</option><option value="png">PNG</option></select></div>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><Plus size={16} /> 生成占位图</button>{copyValue && <CopyButton onDone={() => setStatus("data URI 已复制到剪贴板。 ")} text={copyValue} />}</div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><Plus aria-hidden="true" size={16} /> 生成占位图</button>{copyValue && <CopyButton onDone={() => setStatus("data URI 已复制到剪贴板。 ")} text={copyValue} />}</div>
         {status && <ToolSuccess>{status}</ToolSuccess>}
         {error && <ToolError>{error}</ToolError>}
       </div>
@@ -374,7 +374,7 @@ function ColorTool() {
     <div className="tool-workspace-grid">
       <div className="tool-panel">
         <LocalNotice>支持 HEX、RGB/RGBA、HSL/HSLA 输入；对比度按 WCAG 相对亮度计算，不会上传颜色值。</LocalNotice>
-        <div className="field-grid"><div><ToolLabel htmlFor="color-input">颜色值</ToolLabel><input className="tool-input" id="color-input" onChange={(event) => { setInput(event.target.value); setStatus(""); }} value={input} /></div><div><ToolLabel htmlFor="color-picker">快速取色</ToolLabel><input aria-label="选择颜色" id="color-picker" onChange={(event) => setInput(event.target.value)} type="color" value={parsed.color ? rgbToHex(parsed.color) : "#1266f5"} style={{ width: "100%", height: 40, padding: 3, border: "1px solid var(--line-strong)", borderRadius: 8, background: "var(--surface)" }} /></div></div>
+        <div className="field-grid"><div><ToolLabel htmlFor="color-input">颜色值</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="color-input" onChange={(event) => { setInput(event.target.value); setStatus(""); }} value={input} /></div><div><ToolLabel htmlFor="color-picker">快速取色</ToolLabel><input aria-label="选择颜色" id="color-picker" onChange={(event) => setInput(event.target.value)} type="color" value={parsed.color ? rgbToHex(parsed.color) : "#1266f5"} style={{ width: "100%", height: 40, padding: 3, border: "1px solid var(--line-strong)", borderRadius: 8, background: "var(--surface)" }} /></div></div>
         {parsed.error && <ToolError>{parsed.error}</ToolError>}
         <div style={{ marginTop: 14, display: "flex", alignItems: "center", gap: 12 }}><span aria-label="当前颜色预览" style={{ display: "block", width: 58, height: 58, flex: "0 0 auto", background: swatch, border: "1px solid var(--line-strong)", borderRadius: 10 }} /><div><strong>{parsed.color ? rgbToHex(parsed.color) : "等待有效颜色"}</strong><p style={{ margin: "4px 0 0" }}>实时预览</p></div></div>
         <div className="tool-actions">{parsed.color && <><CopyButton onDone={() => setStatus("HEX 已复制。 ")} text={rgbToHex(parsed.color)} /><CopyButton onDone={() => setStatus("RGB 已复制。 ")} text={rgbToCss(parsed.color, true)} /></>}</div>
@@ -383,7 +383,7 @@ function ColorTool() {
       <div className="tool-panel">
         <ToolLabel>颜色格式</ToolLabel>
         {parsed.color && hsl ? <div className="result-box"><div>HEX：{rgbToHex(parsed.color)}</div><div>RGB：{rgbToCss(parsed.color, true)}</div><div>HSL：hsl({Math.round(hsl.h)} {Math.round(hsl.s)}% {Math.round(hsl.l)}%)</div><div>Alpha：{Math.round(parsed.color.a * 100)}%</div></div> : <div className="result-box muted">输入有效颜色后，HEX/RGB/HSL 会显示在这里。</div>}
-        <div style={{ marginTop: 14 }}><ToolLabel htmlFor="color-background">对比背景（HEX/RGB/HSL）</ToolLabel><input className="tool-input" id="color-background" onChange={(event) => setBackground(event.target.value)} value={background} /></div>
+        <div style={{ marginTop: 14 }}><ToolLabel htmlFor="color-background">对比背景（HEX/RGB/HSL）</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="color-background" onChange={(event) => setBackground(event.target.value)} value={background} /></div>
         {parsedBackground.error && <ToolError>{parsedBackground.error}</ToolError>}
         {ratio !== null && <div className="stats-grid" style={{ gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}><div className="stat-box"><strong>{ratio.toFixed(2)}:1</strong><span>对比度</span></div><div className="stat-box"><strong>{wcagContrastLabel(ratio)}</strong><span>WCAG</span></div></div>}
         {palette.length > 0 && <div style={{ marginTop: 14 }}><ToolLabel>配色参考</ToolLabel><div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{palette.map((color) => <button aria-label={`复制颜色 ${color}`} key={color} onClick={() => { setInput(color); setStatus(`${color} 已设为当前颜色。 `); }} style={{ width: 42, height: 42, background: color, border: "1px solid var(--line-strong)", borderRadius: 8, cursor: "pointer" }} title={color} type="button" />)}</div></div>}
@@ -444,11 +444,11 @@ function ImageWatermarkTool() {
         <LocalNotice>当前模块提供可靠的文字水印；没有伪造图片水印或无法验证的元数据能力。</LocalNotice>
         <FilePicker accept="image/*" label={file ? "重新选择图片" : "选择需要加水印的图片"} onChange={selectFile} />
         {file && <div className="file-info"><strong>{file.name}</strong><span>{dimensions.width} × {dimensions.height}</span></div>}
-        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="watermark-text">水印文字</ToolLabel><input className="tool-input" id="watermark-text" onChange={(event) => setText(event.target.value)} value={text} /></div>
-        <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="watermark-color">颜色</ToolLabel><input className="tool-input" id="watermark-color" onChange={(event) => setColor(event.target.value)} value={color} /></div><div><ToolLabel htmlFor="watermark-size">字号（px）</ToolLabel><input className="tool-input" id="watermark-size" min={8} onChange={(event) => setFontSize(Number(event.target.value))} type="number" value={fontSize} /></div></div>
+        <div style={{ marginTop: 12 }}><ToolLabel htmlFor="watermark-text">水印文字</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="watermark-text" onChange={(event) => setText(event.target.value)} value={text} /></div>
+        <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="watermark-color">颜色</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="watermark-color" onChange={(event) => setColor(event.target.value)} value={color} /></div><div><ToolLabel htmlFor="watermark-size">字号（px）</ToolLabel><input className="tool-input" id="watermark-size" min={8} onChange={(event) => setFontSize(Number(event.target.value))} type="number" value={fontSize} /></div></div>
         <ToolLabel htmlFor="watermark-opacity">透明度 <span className="range-value">{Math.round(opacity * 100)}%</span></ToolLabel><div className="range-row"><input id="watermark-opacity" max={0.8} min={0.05} onChange={(event) => setOpacity(Number(event.target.value))} step={0.01} type="range" value={opacity} /></div>
         <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="watermark-angle">旋转角度</ToolLabel><input className="tool-input" id="watermark-angle" max={180} min={-180} onChange={(event) => setAngle(Number(event.target.value))} type="number" value={angle} /></div><div><ToolLabel htmlFor="watermark-repeat">铺满模式</ToolLabel><select className="tool-select" id="watermark-repeat" onChange={(event) => setRepeat(event.target.value === "repeat")} value={repeat ? "repeat" : "single"}><option value="repeat">斜向铺满</option><option value="single">居中单个</option></select></div></div>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare size={16} /> 生成文字水印</button></div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare aria-hidden="true" size={16} /> 生成文字水印</button></div>
         {error && <ToolError>{error}</ToolError>}
       </div>
       <div className="tool-panel"><ToolLabel>原图预览</ToolLabel><ImageFilePreview alt="待添加水印的本地图片" file={file} /><div style={{ marginTop: 16 }}><ToolLabel>水印结果</ToolLabel><ImageResult output={output} alt="带文字水印的图片" /></div></div>
@@ -511,7 +511,7 @@ function GridCutTool() {
         <FilePicker accept="image/*" label="选择一张或多张图片" multiple onChange={(next) => { setFiles(next); setOutputs([]); setError(""); }} />
         <FileRows files={files} onRemove={(index) => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} />
         <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="grid-preset">切图布局</ToolLabel><select className="tool-select" id="grid-preset" onChange={(event) => setPreset(event.target.value)} value={preset}>{Object.entries(GRID_PRESETS).map(([value, item]) => <option key={value} value={value}>{item.label}</option>)}</select></div><div><ToolLabel htmlFor="grid-gap">留白间距（px）</ToolLabel><input className="tool-input" id="grid-gap" min={0} onChange={(event) => setGap(Number(event.target.value))} type="number" value={gap} /></div></div>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare size={16} /> 生成切片</button></div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare aria-hidden="true" size={16} /> 生成切片</button></div>
         {error && <ToolError>{error}</ToolError>}
       </div>
       <div className="tool-panel"><ToolLabel>切片结果</ToolLabel><TileResults outputs={outputs} /></div>
@@ -560,8 +560,8 @@ function LongImageTool() {
         <FilePicker accept="image/*" label="选择多张图片" multiple onChange={(next) => { setFiles(next); setOutput(null); setError(""); }} />
         <FileRows files={files} onMove={(index, directionValue) => setFiles((current) => moveItem(current, index, directionValue))} onRemove={(index) => setFiles((current) => current.filter((_, itemIndex) => itemIndex !== index))} />
         <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="long-direction">拼接方向</ToolLabel><select className="tool-select" id="long-direction" onChange={(event) => setDirection(event.target.value as "vertical" | "horizontal")} value={direction}><option value="vertical">竖向长图</option><option value="horizontal">横向长图</option></select></div><div><ToolLabel htmlFor="long-alignment">对齐方式</ToolLabel><select className="tool-select" id="long-alignment" onChange={(event) => setAlignment(event.target.value as "start" | "center" | "end")} value={alignment}><option value="start">靠左/靠上</option><option value="center">居中</option><option value="end">靠右/靠下</option></select></div></div>
-        <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="long-gap">图片间距（px）</ToolLabel><input className="tool-input" id="long-gap" min={0} onChange={(event) => setGap(Number(event.target.value))} type="number" value={gap} /></div><div><ToolLabel htmlFor="long-background">背景颜色</ToolLabel><input className="tool-input" id="long-background" onChange={(event) => setBackground(event.target.value)} value={background} /></div></div>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare size={16} /> 生成长图</button></div>
+        <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="long-gap">图片间距（px）</ToolLabel><input className="tool-input" id="long-gap" min={0} onChange={(event) => setGap(Number(event.target.value))} type="number" value={gap} /></div><div><ToolLabel htmlFor="long-background">背景颜色</ToolLabel><input autoComplete="off" spellCheck={false} className="tool-input" id="long-background" onChange={(event) => setBackground(event.target.value)} value={background} /></div></div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><ImageSquare aria-hidden="true" size={16} /> 生成长图</button></div>
         {error && <ToolError>{error}</ToolError>}
       </div>
       <div className="tool-panel"><ToolLabel>长图结果</ToolLabel><ImageResult output={output} alt="拼接后的长图" /></div>
@@ -655,7 +655,7 @@ function ImgToPdfTool() {
         <div style={{ marginTop: 12 }}><ToolLabel htmlFor="image-pdf-layout">页面布局</ToolLabel><select className="tool-select" id="image-pdf-layout" onChange={(event) => setLayout(event.target.value as "original" | "a4")} value={layout}><option value="a4">A4 排版（等比缩放）</option><option value="original">原尺寸（96 DPI）</option></select></div>
         {layout === "a4" && <div style={{ marginTop: 12 }}><ToolLabel htmlFor="image-pdf-orientation">A4 方向</ToolLabel><select className="tool-select" id="image-pdf-orientation" onChange={(event) => setOrientation(event.target.value as "portrait" | "landscape")} value={orientation}><option value="portrait">纵向</option><option value="landscape">横向</option></select></div>}
         <div style={{ marginTop: 12 }}><ToolLabel htmlFor="image-pdf-margin">页边距（pt）</ToolLabel><input className="tool-input" id="image-pdf-margin" min={0} onChange={(event) => setMargin(Number(event.target.value))} type="number" value={margin} /></div>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><FilePdf size={16} /> 生成 PDF</button></div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><FilePdf aria-hidden="true" size={16} /> 生成 PDF</button></div>
         {error && <ToolError>{error}</ToolError>}
       </div>
       <div className="tool-panel"><ToolLabel>PDF 结果</ToolLabel><PdfResult filename="images.pdf" output={output} /></div>
@@ -709,7 +709,7 @@ function PdfPageNumberTool() {
         {file && <div className="file-info"><strong>{file.name}</strong><span>{formatBytes(file.size)}</span></div>}
         <div className="field-grid" style={{ marginTop: 12 }}><div><ToolLabel htmlFor="page-number-format">页码格式</ToolLabel><select className="tool-select" id="page-number-format" onChange={(event) => setFormat(event.target.value as PageNumberFormat)} value={format}><option value="plain">1</option><option value="chinese">第 1 页</option><option value="fraction">1 / 总页数</option></select></div><div><ToolLabel htmlFor="page-number-position">位置</ToolLabel><select className="tool-select" id="page-number-position" onChange={(event) => setPosition(event.target.value as "top" | "bottom")} value={position}><option value="bottom">页脚居中</option><option value="top">页眉居中</option></select></div></div>
         <label style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 14, color: "var(--text-soft)", fontSize: 12 }}><input checked={skipCover} onChange={(event) => setSkipCover(event.target.checked)} type="checkbox" /> 跳过第一页（封面）</label>
-        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><FilePdf size={16} /> 生成带页码 PDF</button></div>
+        <div className="tool-actions"><button className="primary-button" onClick={run} type="button"><FilePdf aria-hidden="true" size={16} /> 生成带页码 PDF</button></div>
         {error && <ToolError>{error}</ToolError>}
       </div>
       <div className="tool-panel"><ToolLabel>PDF 结果</ToolLabel><PdfResult filename={file ? formatFileName(file.name, "numbered.pdf") : "numbered.pdf"} output={output} /></div>

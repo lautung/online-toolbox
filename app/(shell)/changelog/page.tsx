@@ -65,11 +65,11 @@ export default function ChangelogPage() {
   return (
     <div className="directory-page changelog-page">
       <div className="directory-header">
-        <div className="directory-breadcrumb">
+        <nav aria-label="面包屑" className="directory-breadcrumb">
           <Link href="/">首页</Link>
           <ToolIcon icon="arrow-right" size={13} />
           <span>更新日志</span>
-        </div>
+        </nav>
         <h1>更新日志</h1>
         <p>按版本号倒序记录在线工具箱的功能新增、体验优化与问题修复。</p>
         <div className="tool-meta-row">

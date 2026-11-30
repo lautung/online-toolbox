@@ -137,6 +137,8 @@ function OhmsLawTool() {
             <div key={field.key}>
               <ToolLabel htmlFor={`ohm-${field.key}`}>{field.label}</ToolLabel>
               <input
+                autoComplete="off"
+                spellCheck={false}
                 className="tool-input"
                 id={`ohm-${field.key}`}
                 inputMode="decimal"
@@ -201,6 +203,8 @@ function VoltageDividerTool() {
           <div key={field.key}>
             <ToolLabel htmlFor={`dv-${field.key}`}>{field.label}</ToolLabel>
             <input
+              autoComplete="off"
+              spellCheck={false}
               className="tool-input"
               id={`dv-${field.key}`}
               inputMode="decimal"
@@ -274,6 +278,8 @@ function LedResistorTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="led-vs">电源电压 Vs（V）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="led-vs"
           inputMode="decimal"
@@ -294,6 +300,8 @@ function LedResistorTool() {
           <>
             <ToolLabel htmlFor="led-vfc">自定义 Vf（V）</ToolLabel>
             <input
+              autoComplete="off"
+              spellCheck={false}
               className="tool-input"
               id="led-vfc"
               inputMode="decimal"
@@ -314,6 +322,8 @@ function LedResistorTool() {
         />
         <ToolLabel htmlFor="led-if">工作电流 If（A）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="led-if"
           inputMode="decimal"
@@ -539,6 +549,8 @@ function ResistorColorCodeTool() {
           <ToolLabel>反向：阻值 → 色环</ToolLabel>
           <ToolLabel htmlFor="rev-val">阻值（Ω）</ToolLabel>
           <input
+            autoComplete="off"
+            spellCheck={false}
             className="tool-input"
             id="rev-val"
             inputMode="decimal"
@@ -612,6 +624,8 @@ function ESeriesTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="es-val">目标阻值（Ω）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="es-val"
           inputMode="decimal"
@@ -702,6 +716,8 @@ function EnergyStorageTool() {
             <div key={field.key}>
               <ToolLabel htmlFor={field.id}>{field.label}</ToolLabel>
               <input
+                autoComplete="off"
+                spellCheck={false}
                 className="tool-input"
                 id={field.id}
                 inputMode="decimal"
@@ -741,6 +757,8 @@ function RcTimeConstantTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="rc-r">电阻 R（Ω）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="rc-r"
           inputMode="decimal"
@@ -750,6 +768,8 @@ function RcTimeConstantTool() {
         />
         <ToolLabel htmlFor="rc-c">电容 C（F）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="rc-c"
           inputMode="decimal"
@@ -807,6 +827,8 @@ function ReactanceResonanceTool() {
             <div key={field.key}>
               <ToolLabel htmlFor={field.id}>{field.label}</ToolLabel>
               <input
+                autoComplete="off"
+                spellCheck={false}
                 className="tool-input"
                 id={field.id}
                 inputMode="decimal"
@@ -855,6 +877,8 @@ function Timer555Tool() {
         </select>
         <ToolLabel htmlFor="t555-c">定时电容 C（F）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="t555-c"
           inputMode="decimal"
@@ -866,6 +890,8 @@ function Timer555Tool() {
           <>
             <ToolLabel htmlFor="t555-r1">R1（Ω）</ToolLabel>
             <input
+              autoComplete="off"
+              spellCheck={false}
               className="tool-input"
               id="t555-r1"
               inputMode="decimal"
@@ -875,6 +901,8 @@ function Timer555Tool() {
             />
             <ToolLabel htmlFor="t555-r2">R2（Ω）</ToolLabel>
             <input
+              autoComplete="off"
+              spellCheck={false}
               className="tool-input"
               id="t555-r2"
               inputMode="decimal"
@@ -887,6 +915,8 @@ function Timer555Tool() {
           <>
             <ToolLabel htmlFor="t555-rm">R（Ω）</ToolLabel>
             <input
+              autoComplete="off"
+              spellCheck={false}
               className="tool-input"
               id="t555-rm"
               inputMode="decimal"
@@ -931,6 +961,8 @@ function PcbTraceWidthTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="pcb-i">电流 I（A）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="pcb-i"
           inputMode="decimal"
@@ -940,6 +972,8 @@ function PcbTraceWidthTool() {
         />
         <ToolLabel htmlFor="pcb-dt">允许温升 ΔT（°C）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="pcb-dt"
           inputMode="decimal"
@@ -967,6 +1001,8 @@ function PcbTraceWidthTool() {
         </select>
         <ToolLabel htmlFor="pcb-len">走线长度（mm，可选）</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="pcb-len"
           inputMode="decimal"
@@ -1040,6 +1076,8 @@ function BigintCalcTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="bi-a">操作数 A</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="bi-a"
           onChange={(event) => setA(event.target.value)}
@@ -1057,6 +1095,8 @@ function BigintCalcTool() {
         </select>
         <ToolLabel htmlFor="bi-b">操作数 B</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="bi-b"
           onChange={(event) => setB(event.target.value)}
@@ -1113,6 +1153,8 @@ function BitwiseOpsTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="bit-a">操作数 A</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="bit-a"
           onChange={(event) => setA(event.target.value)}
@@ -1129,6 +1171,8 @@ function BitwiseOpsTool() {
         </select>
         <ToolLabel htmlFor="bit-b">操作数 B</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="bit-b"
           onChange={(event) => setB(event.target.value)}
@@ -1188,6 +1232,8 @@ function Ieee754InspectTool() {
       <div className="tool-panel">
         <ToolLabel htmlFor="f754-num">十进制数值</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="f754-num"
           inputMode="decimal"
@@ -1197,6 +1243,8 @@ function Ieee754InspectTool() {
         />
         <ToolLabel htmlFor="f754-hex32">float32 HEX</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="f754-hex32"
           onChange={(event) => setHex32(event.target.value)}
@@ -1205,6 +1253,8 @@ function Ieee754InspectTool() {
         />
         <ToolLabel htmlFor="f754-hex64">float64 HEX</ToolLabel>
         <input
+          autoComplete="off"
+          spellCheck={false}
           className="tool-input"
           id="f754-hex64"
           onChange={(event) => setHex64(event.target.value)}
@@ -1251,6 +1301,8 @@ function HtmlEntitiesTool() {
         </select>
         <ToolLabel htmlFor="ent-in">输入</ToolLabel>
         <textarea
+          autoComplete="off"
+          spellCheck={false}
           className="tool-textarea"
           id="ent-in"
           onChange={(event) => setInput(event.target.value)}
@@ -1281,6 +1333,8 @@ function HttpStatusCodesTool() {
     <div className="tool-panel">
       <ToolLabel htmlFor="http-filter">筛选（状态码 / 短语 / 说明）</ToolLabel>
       <input
+        autoComplete="off"
+        spellCheck={false}
         className="tool-input"
         id="http-filter"
         onChange={(event) => setQuery(event.target.value)}
