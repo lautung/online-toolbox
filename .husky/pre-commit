@@ -4,8 +4,9 @@ npx lint-staged
 # tree and would fail on an unrelated unformatted draft, so the hook runs only
 # the code checks here and leaves `format:check` to `npm run check` and CI.
 # Note: typecheck, lint, lint:boundaries and test still scan the whole tree, so
-# a stray draft with a type/lint/circular/test error still blocks commits — use
-# `git stash -u` or a separate worktree for that case.
+# a stray draft with a type/lint/circular/test error still blocks commits — park
+# the draft with `git stash push -u --keep-index` (keeps what you staged) or
+# move it to a worktree on another branch.
 npm run check:code
 
 staged_files="$(git diff --cached --name-only --diff-filter=ACM || true)"
