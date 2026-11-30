@@ -4,8 +4,9 @@ Judgement-call engineering standards for Online Toolbox. Apply every applicable 
 
 ## Formatting
 
-- `.prettierrc` is the single source of truth for formatting (2-space indent, double quotes, `printWidth` 100). Never hand-tune whitespace against it; run `npm run format` on files you changed.
+- `.prettierrc` is the single source of truth for formatting (2-space indent, double quotes, `printWidth` 100), and the `prettier` devDependency is pinned exactly because `format:check` is a gate; to upgrade it, bump the version in `package.json`, run `npm install` (refreshes both the lockfile and `node_modules` — `--package-lock-only` skips the latter), then run `npm run check` across the repository. Never hand-tune whitespace against it; run `npm run format` on files you changed.
 - `npm run check` starts with `npm run format:check` and CI's `verify` job runs it too, so an unformatted file fails the build. Do not add paths to `.prettierignore` to dodge the gate; extend it only for generated or vendored files.
+- The pre-commit hook runs `npm run check:code` (everything except `format:check`) because `format:check` scans the whole tree, including unrelated in-progress files, and lint-staged has already formatted what is staged. `typecheck`, `lint`, `lint:boundaries`, and `test` still scan the whole tree too, so a stray draft with an error there still blocks commits — park it with `git stash push -u --keep-index` or move it to a worktree on another branch.
 
 ## Privacy & Visible Degradation
 
