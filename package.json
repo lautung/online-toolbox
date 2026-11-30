@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "lint:boundaries": "depcruise src",
+    "lint:boundaries": "depcruise src app functions",
     "lint:ci": "actionlint",
     "typecheck": "next typegen && tsc --noEmit",
     "check": "npm run typecheck && npm run lint && npm run lint:boundaries && npm test",
