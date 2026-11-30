@@ -45,12 +45,23 @@ export function AppShell({ children, shell }: AppShellProps) {
         sidebar?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? [],
       );
 
-    // 抽屉从 visibility:hidden 过渡到可见后才可聚焦，等下一帧再移入焦点。
+    // 抽屉从 visibility:hidden 过渡到可见后才可聚焦。样式重算可能晚于单个
+    // rAF 回调（此时 focus() 会静默失败），所以按帧重试到元素真正可见为止。
     let frame = 0;
+    let attempts = 0;
+    const focusFirstWhenVisible = () => {
+      const first = focusables()[0];
+      if (!first) return;
+      if (getComputedStyle(first).visibility === "visible") {
+        first.focus();
+        return;
+      }
+      if (attempts >= 10) return;
+      attempts += 1;
+      frame = window.requestAnimationFrame(focusFirstWhenVisible);
+    };
     if (typeof window !== "undefined") {
-      frame = window.requestAnimationFrame(() => {
-        focusables()[0]?.focus();
-      });
+      frame = window.requestAnimationFrame(focusFirstWhenVisible);
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
