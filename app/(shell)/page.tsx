@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { HomeClient } from "@/components/home-client";
+import { toolRegistry } from "@/lib/tool-registry";
+import { toHomeSummaries } from "@/lib/tool-summary";
 
 export const metadata: Metadata = {
   title: "在线工具箱",
@@ -8,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <HomeClient />;
+  return <HomeClient tools={toHomeSummaries(toolRegistry.all())} />;
 }

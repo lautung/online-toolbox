@@ -315,16 +315,16 @@ function VocabTestTool() {
 function CocaRankTool() {
   const [input, setInput] = useState("algorithm");
   const result = searchCocaWord(input);
-  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="coca-rank-input">英文单词</ToolLabel><input className="tool-input" id="coca-rank-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>当前是离线演示词表，未联网查询第三方词典。</p></div><div className="tool-panel"><ToolLabel>查询结果</ToolLabel>{result ? <div className="key-value-list"><div><span>单词</span><strong>{result.word}</strong></div><div><span>示例排名</span><strong>{result.rank}</strong></div><div><span>等级</span><strong>{result.level}</strong></div><div><span>释义</span><strong>{result.meaning}</strong></div></div> : <ToolError>当前离线样本中没有这个词。</ToolError>}</div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="coca-rank-input">英文单词</ToolLabel><input className="tool-input" id="coca-rank-input" onChange={(event) => setInput(event.target.value)} value={input} /><p>当前是本地演示词表，未联网查询第三方词典。</p></div><div className="tool-panel"><ToolLabel>查询结果</ToolLabel>{result ? <div className="key-value-list"><div><span>单词</span><strong>{result.word}</strong></div><div><span>示例排名</span><strong>{result.rank}</strong></div><div><span>等级</span><strong>{result.level}</strong></div><div><span>释义</span><strong>{result.meaning}</strong></div></div> : <ToolError>当前本地样本中没有这个词。</ToolError>}</div></div>;
 }
 
 function CocaTextTool() {
   const [input, setInput] = useState("The browser keeps the tool input local.");
   const result = useMemo(() => analyzeCocaText(input), [input]);
-  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="coca-text-input">英文文章</ToolLabel><textarea className="tool-textarea" id="coca-text-input" onChange={(event) => setInput(event.target.value)} value={input} /></div><div className="tool-panel"><ToolLabel>离线估算</ToolLabel><div className="metric-grid"><div><strong>{result.total}</strong><span>词数</span></div><div><strong>{Math.round(result.coverage * 100)}%</strong><span>样本覆盖率</span></div><div><strong>{result.unknown.length}</strong><span>未命中样本</span></div></div><p>未命中：{result.unknown.join(", ") || "无"}</p><p>这是小型内置词表的透明估算，不是完整 COCA 难度评级。</p></div></div>;
+  return <div className="tool-workspace-grid"><div className="tool-panel"><ToolLabel htmlFor="coca-text-input">英文文章</ToolLabel><textarea className="tool-textarea" id="coca-text-input" onChange={(event) => setInput(event.target.value)} value={input} /></div><div className="tool-panel"><ToolLabel>本地估算</ToolLabel><div className="metric-grid"><div><strong>{result.total}</strong><span>词数</span></div><div><strong>{Math.round(result.coverage * 100)}%</strong><span>样本覆盖率</span></div><div><strong>{result.unknown.length}</strong><span>未命中样本</span></div></div><p>未命中：{result.unknown.join(", ") || "无"}</p><p>这是小型内置词表的透明估算，不是完整 COCA 难度评级。</p></div></div>;
 }
 
 function CocaListTool() {
   const output = COCA_SAMPLE.map((word) => `${word.word}\t${word.rank}\t${word.level}\t${word.meaning}`).join("\n");
-  return <div className="tool-panel"><ToolLabel>离线示例词表</ToolLabel><pre className="result-box">{output}</pre><div className="tool-actions"><CopyButton text={output} /><button className="secondary-button" onClick={() => downloadBlob(new Blob([output], { type: "text/plain;charset=utf-8" }), "coca-sample.txt")} type="button">下载 TXT</button></div><p>目标站公开目录描述了大词库；本地版本先提供可验证的小样本和隐私边界。</p></div>;
+  return <div className="tool-panel"><ToolLabel>本地示例词表</ToolLabel><pre className="result-box">{output}</pre><div className="tool-actions"><CopyButton text={output} /><button className="secondary-button" onClick={() => downloadBlob(new Blob([output], { type: "text/plain;charset=utf-8" }), "coca-sample.txt")} type="button">下载 TXT</button></div><p>目标站公开目录描述了大词库；本地版本先提供可验证的小样本和隐私边界。</p></div>;
 }
