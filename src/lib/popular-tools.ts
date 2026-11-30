@@ -1,4 +1,3 @@
-import type { ToolDefinition } from "@/data/types";
 import type {
   StorageEventLike,
   StorageEventTargetLike,
@@ -374,10 +373,10 @@ export function reportToolUsage(
  * Stable-sort tools by aggregate popularity (descending). Tools without a
  * recorded count keep their catalog order relative to each other.
  */
-export function sortToolsByPopularity(
-  tools: readonly ToolDefinition[],
+export function sortToolsByPopularity<T extends { slug: string }>(
+  tools: readonly T[],
   popularity: PopularityIndex | null
-): ToolDefinition[] {
+): T[] {
   if (!popularity) return [...tools];
   return [...tools].sort(
     (a, b) => (popularity[b.slug] ?? 0) - (popularity[a.slug] ?? 0)

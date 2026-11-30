@@ -12,6 +12,7 @@ export default defineConfig([
       "src/components/sidebar-nav.tsx",
       "src/components/topbar-search.tsx",
       "src/components/directory-client.tsx",
+      "src/components/home-client.tsx",
       "src/lib/visitor-state.ts",
       "src/lib/tool-search.ts",
       "src/lib/shell-navigation.ts",
