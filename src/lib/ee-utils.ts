@@ -62,13 +62,17 @@ export function parseSI(raw: string | null | undefined): number {
   // 2R2 / 0R1 小数点简写
   const decimal = text.match(/^(\d+)[Rr](\d+)$/u);
   if (decimal) text = `${decimal[1]}.${decimal[2]}`;
-  const match = text.match(/^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)([TGMkKmuUnnpPRAWFVHS]?)(\d?)$/u);
+  const match = text.match(
+    /^([-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?)([TGMkKmuUnnpPRAWFVHS]?)(\d?)$/u
+  );
   if (!match) return Number.NaN;
-  const multiplier = Object.prototype.hasOwnProperty.call(SI_PREFIX_MULTIPLIERS, match[2]) ? SI_PREFIX_MULTIPLIERS[match[2]] : Number.NaN;
+  const multiplier = Object.prototype.hasOwnProperty.call(SI_PREFIX_MULTIPLIERS, match[2])
+    ? SI_PREFIX_MULTIPLIERS[match[2]]
+    : Number.NaN;
   if (!Number.isFinite(multiplier)) return Number.NaN;
   let value = Number.parseFloat(match[1]) * multiplier;
   // 中点写法：4k7 → 4*1e3 + 7*1e3/10
-  if (match[3]) value += Number.parseInt(match[3], 10) * multiplier / 10 ** match[3].length;
+  if (match[3]) value += (Number.parseInt(match[3], 10) * multiplier) / 10 ** match[3].length;
   return value;
 }
 
@@ -152,7 +156,10 @@ export function solveOhm(inputs: OhmInputs): OhmResult {
   const rows: ToolRow[] = [];
   const notes: ToolNote[] = [];
   if (Object.keys(given).length < 2) {
-    return { rows, notes: [{ text: "请至少输入两个量（支持 4k7 / 100n / 2R2 等写法）。", warn: false }] };
+    return {
+      rows,
+      notes: [{ text: "请至少输入两个量（支持 4k7 / 100n / 2R2 等写法）。", warn: false }],
+    };
   }
 
   let vc: number;
@@ -160,17 +167,35 @@ export function solveOhm(inputs: OhmInputs): OhmResult {
   let rc: number;
   let pc: number;
   if ("V" in given && "I" in given) {
-    vc = given.V; ic = given.I; rc = vc / ic; pc = vc * ic;
+    vc = given.V;
+    ic = given.I;
+    rc = vc / ic;
+    pc = vc * ic;
   } else if ("V" in given && "R" in given) {
-    vc = given.V; rc = given.R; ic = vc / rc; pc = vc * vc / rc;
+    vc = given.V;
+    rc = given.R;
+    ic = vc / rc;
+    pc = (vc * vc) / rc;
   } else if ("I" in given && "R" in given) {
-    ic = given.I; rc = given.R; vc = ic * rc; pc = ic * ic * rc;
+    ic = given.I;
+    rc = given.R;
+    vc = ic * rc;
+    pc = ic * ic * rc;
   } else if ("V" in given && "P" in given) {
-    vc = given.V; pc = given.P; ic = pc / vc; rc = vc * vc / pc;
+    vc = given.V;
+    pc = given.P;
+    ic = pc / vc;
+    rc = (vc * vc) / pc;
   } else if ("I" in given && "P" in given) {
-    ic = given.I; pc = given.P; vc = pc / ic; rc = pc / (ic * ic);
+    ic = given.I;
+    pc = given.P;
+    vc = pc / ic;
+    rc = pc / (ic * ic);
   } else {
-    rc = given.R; pc = given.P; vc = Math.sqrt(pc * rc); ic = Math.sqrt(pc / rc);
+    rc = given.R;
+    pc = given.P;
+    vc = Math.sqrt(pc * rc);
+    ic = Math.sqrt(pc / rc);
   }
 
   const metrics: { label: string; unit: string; value?: number; calc: number }[] = [
@@ -194,7 +219,8 @@ export function solveOhm(inputs: OhmInputs): OhmResult {
   // ≥3 个输入时做一致性检查（2% 容差）
   if (Object.keys(given).length >= 3) {
     for (const metric of metrics) {
-      if (metric.value === undefined || !Number.isFinite(metric.calc) || metric.calc === 0) continue;
+      if (metric.value === undefined || !Number.isFinite(metric.calc) || metric.calc === 0)
+        continue;
       if (Math.abs(metric.value - metric.calc) / Math.abs(metric.calc) > 0.02) {
         notes.push({
           warn: true,
@@ -211,8 +237,10 @@ export function solveOhm(inputs: OhmInputs): OhmResult {
 
 export const E6: readonly number[] = [1.0, 1.5, 2.2, 3.3, 4.7, 6.8];
 export const E12: readonly number[] = [1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2];
-export const E24: readonly number[] = [1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0,
-  3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1];
+export const E24: readonly number[] = [
+  1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6,
+  6.2, 6.8, 7.5, 8.2, 9.1,
+];
 
 export const SERIES_TOLERANCE: Readonly<Record<number, string>> = {
   6: "±20%",
@@ -225,7 +253,7 @@ export const SERIES_TOLERANCE: Readonly<Record<number, string>> = {
 
 /** E 系列基准值：n ≤ 24 查表，否则生成 10^(k/n)（3 位有效）。 */
 export function seriesBase(n: number): readonly number[] {
-  if (n <= 24) return ({ 6: E6, 12: E12, 24: E24 })[n] as readonly number[];
+  if (n <= 24) return { 6: E6, 12: E12, 24: E24 }[n] as readonly number[];
   return Array.from({ length: n }, (_, k) => Number((10 ** (k / n)).toPrecision(3)));
 }
 
@@ -307,12 +335,12 @@ export function solveDivider(mode: DividerMode, inputs: DividerInputs): DividerR
 
   if (mode === "out") {
     if (Number.isFinite(vin) && Number.isFinite(r1) && Number.isFinite(r2) && r1 + r2 > 0) {
-      const vo = vin * r2 / (r1 + r2);
+      const vo = (vin * r2) / (r1 + r2);
       ratio = vo / vin;
       rows.push({ label: "输出电压 Vout", value: formatSI(vo, "V", 5) });
       rows.push({ label: "分压比 Vout/Vin", value: formatPercent(ratio) });
       rows.push({ label: "流过电流", value: formatSI(vin / (r1 + r2), "A") });
-      rows.push({ label: "总功耗", value: formatSI(vin * vin / (r1 + r2), "W") });
+      rows.push({ label: "总功耗", value: formatSI((vin * vin) / (r1 + r2), "W") });
     } else {
       notes.push({ text: "请输入 Vin、R1、R2。", warn: false });
     }
@@ -323,25 +351,37 @@ export function solveDivider(mode: DividerMode, inputs: DividerInputs): DividerR
       } else if (vout <= 0) {
         notes.push({ text: "目标输出需大于 0。", warn: true });
       } else {
-        const r2n = r1 * vout / (vin - vout);
+        const r2n = (r1 * vout) / (vin - vout);
         ratio = vout / vin;
         rows.push({ label: "R2 精确值", value: formatSI(r2n, "Ω", 5) });
         const pick = nearestAbove(decadeExpand(E24, 1, 1e7), r2n);
         rows.push({ label: "≥ 精确值的最近 E24", value: formatSI(pick, "Ω") });
-        rows.push({ label: "用该 E24 时的 Vout", value: formatSI(vin * pick / (r1 + pick), "V", 4) });
+        rows.push({
+          label: "用该 E24 时的 Vout",
+          value: formatSI((vin * pick) / (r1 + pick), "V", 4),
+        });
       }
     } else {
       notes.push({ text: "请输入 Vin、R1 与目标 Vout。", warn: false });
     }
-  } else if (Number.isFinite(vout) && Number.isFinite(vref) && Number.isFinite(r2b) && vout > vref && vref > 0) {
-    const r1n = r2b * (vout - vref) / vref;
+  } else if (
+    Number.isFinite(vout) &&
+    Number.isFinite(vref) &&
+    Number.isFinite(r2b) &&
+    vout > vref &&
+    vref > 0
+  ) {
+    const r1n = (r2b * (vout - vref)) / vref;
     ratio = vref / vout;
     rows.push({ label: "R1（上臂）精确值", value: formatSI(r1n, "Ω", 5) });
     rows.push({ label: "分压比 R1/R2", value: (r1n / r2b).toFixed(3) });
     const e96 = decadeExpand(seriesBase(96), 100, 1e7);
     const below = [...e96].reverse().find((value) => value <= r1n) || e96[0];
     const above = nearestAbove(e96, r1n);
-    for (const [tag, resistor] of [["E96 向下取", below], ["E96 向上取", above]] as const) {
+    for (const [tag, resistor] of [
+      ["E96 向下取", below],
+      ["E96 向上取", above],
+    ] as const) {
       const vo = vref * (1 + resistor / r2b);
       rows.push({
         label: `${tag}：${formatSI(resistor, "Ω")} → Vout`,
@@ -353,7 +393,8 @@ export function solveDivider(mode: DividerMode, inputs: DividerInputs): DividerR
     notes.push({ text: "请输入目标 Vout、Vref（Vout > Vref）与反馈下臂 R2。", warn: false });
   }
 
-  const suggestions = Number.isFinite(ratio) && ratio > 0 && ratio < 1 ? bestDividerPairs(ratio, 5) : [];
+  const suggestions =
+    Number.isFinite(ratio) && ratio > 0 && ratio < 1 ? bestDividerPairs(ratio, 5) : [];
   return { rows, notes, suggestions };
 }
 
@@ -379,7 +420,8 @@ export interface LedResult {
  */
 export function solveLed(inputs: LedInputs): LedResult {
   const vs = parseSI(inputs.vs);
-  const vf = inputs.vfPreset === "custom" ? parseSI(inputs.vfCustom) : Number.parseFloat(inputs.vfPreset);
+  const vf =
+    inputs.vfPreset === "custom" ? parseSI(inputs.vfCustom) : Number.parseFloat(inputs.vfPreset);
   const count = Number.parseInt(inputs.count, 10) || 1;
   const ifd = parseSI(inputs.current);
 
@@ -456,7 +498,14 @@ export function tolColor(code: number): BandColor | null {
 }
 
 /** 第 6 环温度系数：ppm/K → 数字色序号。 */
-export const TC_DIGIT: Readonly<Record<number, number>> = { 100: 1, 50: 2, 15: 3, 25: 4, 10: 6, 5: 7 };
+export const TC_DIGIT: Readonly<Record<number, number>> = {
+  100: 1,
+  50: 2,
+  15: 3,
+  25: 4,
+  10: 6,
+  5: 7,
+};
 
 /** 倍率显示文本：×0.01 / ×0.1 / ×10^exp。 */
 export function fmtMult(exp: number): string {
@@ -477,7 +526,7 @@ export function bandListForward(
   d3: number,
   multExp: number,
   tol: number,
-  tcVal: number,
+  tcVal: number
 ): BandSegment[] {
   const list: BandSegment[] = [];
   list.push({ color: DIGIT_COLORS[d1], gapBefore: false });
@@ -489,13 +538,16 @@ export function bandListForward(
   return list;
 }
 
-export type ValueToBandsResult = {
-  digits: number[];
-  mult: number;
-  tol: number;
-  fellBack: boolean;
-  exact: number;
-} | { underflow: true } | { overflow: true };
+export type ValueToBandsResult =
+  | {
+      digits: number[];
+      mult: number;
+      tol: number;
+      fellBack: boolean;
+      exact: number;
+    }
+  | { underflow: true }
+  | { overflow: true };
 
 /**
  * 阻值 → 色环：digits 进位修正、5 环回落 4 环、underflow/overflow 边界。
@@ -583,7 +635,11 @@ export interface ResistorReverseResult {
 }
 
 /** 反向（阻值 → 色环）：语义对齐本地版 toolResistor 后半段（app.js:374-396）。 */
-export function solveResistorReverse(value: string, bands: string, tol: string): ResistorReverseResult {
+export function solveResistorReverse(
+  value: string,
+  bands: string,
+  tol: string
+): ResistorReverseResult {
   const rev = parseSI(value);
   const revBands = Number.parseInt(bands, 10);
   const revTol = Number.parseFloat(tol);
@@ -598,14 +654,18 @@ export function solveResistorReverse(value: string, bands: string, tol: string):
     return { chips: [], note };
   }
 
-  const chips: BandChipView[] = r.digits.map((digit) => ({ color: DIGIT_COLORS[digit], text: String(digit) }));
+  const chips: BandChipView[] = r.digits.map((digit) => ({
+    color: DIGIT_COLORS[digit],
+    text: String(digit),
+  }));
   chips.push({ color: multColor(r.mult), text: fmtMult(r.mult) });
   const tolBand = tolColor(revTol);
   chips.push({ color: tolBand, text: `±${revTol}%` });
 
   const drift = Math.abs(r.exact - rev) / rev;
-  const note = (r.fellBack ? "（5 环无法表示该阻值，已按 4 环给出）" : "")
-    + (drift > 1e-9
+  const note =
+    (r.fellBack ? "（5 环无法表示该阻值，已按 4 环给出）" : "") +
+    (drift > 1e-9
       ? ` 最近可表示值为 ${formatSI(r.exact, "Ω", 5)}，目标 ${formatSI(rev, "Ω", 5)}。`
       : ` 精确匹配 ${formatSI(r.exact, "Ω", 5)}。`);
   return { chips, note };
@@ -630,7 +690,10 @@ export interface EseriesResult {
 }
 
 /** 两只 E24 串/并联逼近：10 Ω–1 M Ω 穷举 i≤j 组合，按 |v − target| 升序取前 N。 */
-export function bestPairCombinations(target: number, topN = 3): { seriesPairs: E24Pair[]; parallelPairs: E24Pair[] } {
+export function bestPairCombinations(
+  target: number,
+  topN = 3
+): { seriesPairs: E24Pair[]; parallelPairs: E24Pair[] } {
   const vals = decadeExpand(E24, 10, 1e6);
   const series: E24Pair[] = [];
   const parallel: E24Pair[] = [];
@@ -639,7 +702,7 @@ export function bestPairCombinations(target: number, topN = 3): { seriesPairs: E
       const a = vals[i];
       const b = vals[j];
       series.push({ a, b, v: a + b, error: (a + b - target) / target });
-      parallel.push({ a, b, v: a * b / (a + b), error: (a * b / (a + b) - target) / target });
+      parallel.push({ a, b, v: (a * b) / (a + b), error: ((a * b) / (a + b) - target) / target });
     }
   }
   const rank = (list: E24Pair[]) =>
@@ -672,10 +735,16 @@ export function solveEseries(value: string, n: number): EseriesResult {
         if (err < best.err) best = { v, err };
       }
     }
-    rows.push({ label: "最接近的标准值", value: `${formatSI(best.v, "Ω", 5)}（误差 ${formatPercent(best.err)}）` });
+    rows.push({
+      label: "最接近的标准值",
+      value: `${formatSI(best.v, "Ω", 5)}（误差 ${formatPercent(best.err)}）`,
+    });
     if (below !== null) rows.push({ label: "向下相邻", value: formatSI(below, "Ω", 5) });
     if (above !== null) rows.push({ label: "向上相邻", value: formatSI(above, "Ω", 5) });
-    notes.push({ text: `E${n} 系列标称公差 ${SERIES_TOLERANCE[n] || "—"}；值 = 10^(k/${n})。`, warn: false });
+    notes.push({
+      text: `E${n} 系列标称公差 ${SERIES_TOLERANCE[n] || "—"}；值 = 10^(k/${n})。`,
+      warn: false,
+    });
 
     const pairs = bestPairCombinations(target, 3);
     seriesPairs = pairs.seriesPairs;
@@ -793,7 +862,13 @@ export function solveTimer555(mode: Timer555Mode, inputs: Timer555Inputs): Timer
   if (mode === "astable") {
     const r1 = parseSI(inputs.r1);
     const r2 = parseSI(inputs.r2);
-    if (Number.isFinite(r1) && Number.isFinite(r2) && Number.isFinite(c) && c > 0 && r1 + 2 * r2 > 0) {
+    if (
+      Number.isFinite(r1) &&
+      Number.isFinite(r2) &&
+      Number.isFinite(c) &&
+      c > 0 &&
+      r1 + 2 * r2 > 0
+    ) {
       const tHigh = 0.693 * (r1 + r2) * c;
       const tLow = 0.693 * r2 * c;
       const period = tHigh + tLow;
@@ -818,7 +893,10 @@ export function solveTimer555(mode: Timer555Mode, inputs: Timer555Inputs): Timer
       const t = 1.1 * r * c;
       rows.push({ label: "单稳脉冲宽度 t", value: formatSI(t, "s", 4) });
       rows.push({ label: "等效频率 1/t", value: formatSI(1 / t, "Hz", 4) });
-      notes.push({ text: "触发脉宽需远小于 t；t 范围受 555 型号限制（典型 µs ~ 分钟级）。", warn: false });
+      notes.push({
+        text: "触发脉宽需远小于 t；t 范围受 555 型号限制（典型 µs ~ 分钟级）。",
+        warn: false,
+      });
     } else {
       notes.push({ text: "请输入 R、C。", warn: false });
     }
@@ -865,10 +943,13 @@ export function solvePcbTrace(inputs: PcbTraceInputs): PcbTraceResult {
     const wMm = wMil * 0.0254;
     const tMm = oz * 0.0348;
     rows.push({ label: "建议线宽", value: `${wMil.toFixed(1)} mil（${wMm.toFixed(3)} mm）` });
-    rows.push({ label: "导体截面积", value: `${area.toFixed(1)} mil²（${(area * 0.00064516).toFixed(4)} mm²）` });
+    rows.push({
+      label: "导体截面积",
+      value: `${area.toFixed(1)} mil²（${(area * 0.00064516).toFixed(4)} mm²）`,
+    });
     rows.push({ label: "铜厚", value: `${tMm.toFixed(3)} mm（${oz} oz）` });
     if (Number.isFinite(len) && len > 0) {
-      const rOhm = 1.724e-8 * (len / 1000) / ((wMm / 1000) * (tMm / 1000));
+      const rOhm = (1.724e-8 * (len / 1000)) / ((wMm / 1000) * (tMm / 1000));
       rows.push({ label: "走线电阻 @20°C", value: formatSI(rOhm, "Ω", 4) });
       rows.push({ label: "压降", value: formatSI(i * rOhm, "V", 4) });
       rows.push({ label: "功耗", value: formatSI(i * i * rOhm, "W", 4) });
@@ -909,7 +990,7 @@ export function solveAwg(nRaw: string): AwgResult {
 
   if (Number.isFinite(n) && n >= -3 && n <= 40) {
     const dMm = 0.127 * 92 ** ((36 - n) / 39);
-    const area = Math.PI / 4 * dMm * dMm;
+    const area = (Math.PI / 4) * dMm * dMm;
     rows.push({ label: "线径", value: `${dMm.toFixed(3)} mm（${(dMm / 25.4).toFixed(4)} in）` });
     rows.push({ label: "截面积", value: `${area.toFixed(3)} mm²` });
     rows.push({ label: "铜阻 @20°C", value: `${(17.241 / area).toFixed(2)} Ω/km` });
@@ -920,7 +1001,10 @@ export function solveAwg(nRaw: string): AwgResult {
       warn: false,
     });
     if (n < 0) {
-      notes.push({ text: "编号 −1 / −2 / −3 对应 00（2/0）、000（3/0）、0000（4/0）。", warn: false });
+      notes.push({
+        text: "编号 −1 / −2 / −3 对应 00（2/0）、000（3/0）、0000（4/0）。",
+        warn: false,
+      });
     }
   } else {
     notes.push({ text: "请输入 −3 ~ 40 的 AWG 编号（00 = −1）。", warn: false });
@@ -953,27 +1037,38 @@ export function solveReactance(inputs: ReactanceInputs): ReactanceResult {
   const l = parseSI(inputs.l);
   const r = parseSI(inputs.r);
 
-  const xc = Number.isFinite(f) && Number.isFinite(c) && f > 0 && c > 0 ? 1 / (2 * Math.PI * f * c) : Number.NaN;
-  const xl = Number.isFinite(f) && Number.isFinite(l) && f > 0 && l > 0 ? 2 * Math.PI * f * l : Number.NaN;
+  const xc =
+    Number.isFinite(f) && Number.isFinite(c) && f > 0 && c > 0
+      ? 1 / (2 * Math.PI * f * c)
+      : Number.NaN;
+  const xl =
+    Number.isFinite(f) && Number.isFinite(l) && f > 0 && l > 0 ? 2 * Math.PI * f * l : Number.NaN;
 
   const rows: ToolRow[] = [];
   const notes: ToolNote[] = [];
   if (Number.isFinite(xc)) rows.push({ label: "容抗 |Xc|", value: formatSI(xc, "Ω", 4) });
   if (Number.isFinite(xl)) rows.push({ label: "感抗 |XL|", value: formatSI(xl, "Ω", 4) });
   if (Number.isFinite(xc) && Number.isFinite(xl)) {
-    rows.push({ label: "谐振频率 f0", value: formatSI(1 / (2 * Math.PI * Math.sqrt(l * c)), "Hz", 4) });
+    rows.push({
+      label: "谐振频率 f0",
+      value: formatSI(1 / (2 * Math.PI * Math.sqrt(l * c)), "Hz", 4),
+    });
     const x = xl - xc;
     if (Number.isFinite(r) && r > 0) {
       rows.push({ label: "串联总阻抗 |Z|", value: formatSI(Math.hypot(r, x), "Ω", 4) });
-      rows.push({ label: "阻抗角 φ", value: `${(Math.atan2(x, r) * 180 / Math.PI).toFixed(1)}°` });
+      rows.push({
+        label: "阻抗角 φ",
+        value: `${((Math.atan2(x, r) * 180) / Math.PI).toFixed(1)}°`,
+      });
       rows.push({ label: "品质因数 Q", value: (Math.abs(x) / r).toFixed(2) });
     }
     notes.push({
-      text: x < 0
-        ? "当前频率下电路呈容性（Xc > XL）。"
-        : x > 0
-          ? "当前频率下电路呈感性（XL > Xc）。"
-          : "当前频率恰为谐振点（XL = Xc）。",
+      text:
+        x < 0
+          ? "当前频率下电路呈容性（Xc > XL）。"
+          : x > 0
+            ? "当前频率下电路呈感性（XL > Xc）。"
+            : "当前频率恰为谐振点（XL = Xc）。",
       warn: false,
     });
   }
@@ -1096,7 +1191,10 @@ export function solveBigint(aRaw: string, op: BigintOp, bRaw: string): BigintRes
   }
   rows.push({ label: "结果（十进制）", value: groupDigits(result.toString(10), 3) });
   rows.push({ label: "结果（十六进制）", value: formatBigHex(result) });
-  rows.push({ label: "结果位数（十进制）", value: `${result.toString(10).replace("-", "").length} 位` });
+  rows.push({
+    label: "结果位数（十进制）",
+    value: `${result.toString(10).replace("-", "").length} 位`,
+  });
   return { rows, notes };
 }
 
@@ -1173,7 +1271,10 @@ export function solveBitops(inputs: BitopsInputs): BitopsResult {
   const ub = toUnsigned(b);
 
   const show = (label: string, unsigned: bigint) => {
-    const hex = `0x${unsigned.toString(16).toUpperCase().padStart(width / 4, "0")}`;
+    const hex = `0x${unsigned
+      .toString(16)
+      .toUpperCase()
+      .padStart(width / 4, "0")}`;
     const bin = groupDigits(unsigned.toString(2).padStart(width, "0"), 4);
     rows.push({ label, value: `${hex} · ${toSigned(unsigned)} · ${bin}B` });
   };
@@ -1240,7 +1341,7 @@ export function solveFloat754(inputs: Float754Inputs): Float754Result {
       rows.push({ label: "float32 HEX", value: u32.toString(16).toUpperCase().padStart(8, "0") });
       rows.push({ label: "float64 HEX", value: u64.toString(16).toUpperCase().padStart(16, "0") });
       rows.push({ label: "float32 实际表示值", value: formatFloatValue(f32[0]) });
-      const sign = (u32 >>> 31) === 1 ? "-" : "+";
+      const sign = u32 >>> 31 === 1 ? "-" : "+";
       const exponent = (u32 >>> 23) & 0xff;
       const mantissa = u32 & 0x7fffff;
       let kind = "规格化数";
@@ -1250,7 +1351,12 @@ export function solveFloat754(inputs: Float754Inputs): Float754Result {
         label: "float32 拆解",
         value: `${kind} · 符号 ${sign} · 指数 ${exponent} · 尾数 0x${mantissa.toString(16).toUpperCase().padStart(6, "0")}`,
       });
-      const littleEndian = [u32 & 0xff, (u32 >>> 8) & 0xff, (u32 >>> 16) & 0xff, (u32 >>> 24) & 0xff]
+      const littleEndian = [
+        u32 & 0xff,
+        (u32 >>> 8) & 0xff,
+        (u32 >>> 16) & 0xff,
+        (u32 >>> 24) & 0xff,
+      ]
         .map((byte) => byte.toString(16).padStart(2, "0").toUpperCase())
         .join(" ");
       rows.push({ label: "float32 内存字节（小端）", value: littleEndian });
@@ -1280,7 +1386,8 @@ export function solveFloat754(inputs: Float754Inputs): Float754Result {
       notes.push({ text: "float64 HEX 格式无效（应为 ≤16 位十六进制）。", warn: true });
     }
   }
-  if (!any && !notes.length) notes.push({ text: "请输入十进制数值或 HEX（任一侧即可）。", warn: false });
+  if (!any && !notes.length)
+    notes.push({ text: "请输入十进制数值或 HEX（任一侧即可）。", warn: false });
   return { rows, notes };
 }
 
@@ -1323,8 +1430,12 @@ export function unescapeHtmlEntities(input: string): string {
     .replace(/&quot;/g, '"')
     .replace(/&apos;/g, "'")
     .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (raw, digits: string) => safeFromCodePoint(Number.parseInt(digits, 10), raw))
-    .replace(/&#[xX]([0-9a-fA-F]+);/g, (raw, hex: string) => safeFromCodePoint(Number.parseInt(hex, 16), raw))
+    .replace(/&#(\d+);/g, (raw, digits: string) =>
+      safeFromCodePoint(Number.parseInt(digits, 10), raw)
+    )
+    .replace(/&#[xX]([0-9a-fA-F]+);/g, (raw, hex: string) =>
+      safeFromCodePoint(Number.parseInt(hex, 16), raw)
+    )
     .replace(/&amp;/g, "&");
 }
 
@@ -1347,43 +1458,103 @@ const seg = (text: string, code = false): FormulaSegment => ({ text, code });
 
 /** 11 行常用公式/常数/换算，内容对齐本地版 formulas.html 两列表格。 */
 export const EE_FORMULA_ROWS: readonly FormulaRow[] = [
-  { topic: "欧姆定律", segments: [seg("V = I·R", true), seg("，"), seg("P = V·I = I²R = V²/R", true)] },
-  { topic: "电阻串并联", segments: [seg("串联 R = R1+R2+…", true), seg("，"), seg("并联 R = R1·R2/(R1+R2)", true)] },
-  { topic: "分压 / 分流", segments: [seg("Vout = Vin·R2/(R1+R2)", true), seg("，"), seg("I1 = I·R2/(R1+R2)", true)] },
+  {
+    topic: "欧姆定律",
+    segments: [seg("V = I·R", true), seg("，"), seg("P = V·I = I²R = V²/R", true)],
+  },
+  {
+    topic: "电阻串并联",
+    segments: [seg("串联 R = R1+R2+…", true), seg("，"), seg("并联 R = R1·R2/(R1+R2)", true)],
+  },
+  {
+    topic: "分压 / 分流",
+    segments: [seg("Vout = Vin·R2/(R1+R2)", true), seg("，"), seg("I1 = I·R2/(R1+R2)", true)],
+  },
   {
     topic: "RC / RL",
-    segments: [seg("τ = RC（或 L/R）", true), seg("，"), seg("vc(t) = Vs·(1−e^(−t/τ))", true), seg("，"), seg("fc = 1/(2πRC)", true)],
+    segments: [
+      seg("τ = RC（或 L/R）", true),
+      seg("，"),
+      seg("vc(t) = Vs·(1−e^(−t/τ))", true),
+      seg("，"),
+      seg("fc = 1/(2πRC)", true),
+    ],
   },
   {
     topic: "电抗 / 谐振",
-    segments: [seg("Xc = 1/(2πfC)", true), seg("，"), seg("XL = 2πfL", true), seg("，"), seg("f0 = 1/(2π√(LC))", true)],
+    segments: [
+      seg("Xc = 1/(2πfC)", true),
+      seg("，"),
+      seg("XL = 2πfL", true),
+      seg("，"),
+      seg("f0 = 1/(2π√(LC))", true),
+    ],
   },
   {
     topic: "555 定时器",
-    segments: [seg("f = 1.44/((R1+2R2)·C)", true), seg("，"), seg("占空比 = (R1+R2)/(R1+2R2)", true), seg("，"), seg("单稳 t = 1.1RC", true)],
+    segments: [
+      seg("f = 1.44/((R1+2R2)·C)", true),
+      seg("，"),
+      seg("占空比 = (R1+R2)/(R1+2R2)", true),
+      seg("，"),
+      seg("单稳 t = 1.1RC", true),
+    ],
   },
-  { topic: "储能", segments: [seg("E = ½CV²", true), seg("，"), seg("E = ½LI²", true), seg("，"), seg("Q = CV", true)] },
+  {
+    topic: "储能",
+    segments: [
+      seg("E = ½CV²", true),
+      seg("，"),
+      seg("E = ½LI²", true),
+      seg("，"),
+      seg("Q = CV", true),
+    ],
+  },
   {
     topic: "PCB 线宽（IPC-2221）",
-    segments: [seg("I = k·ΔT^0.44·A^0.725", true), seg("（外层 k=0.048，内层 k=0.024，A 单位 mil²）；1 oz 铜厚 ≈ 34.8 µm ≈ 1.37 mil")],
+    segments: [
+      seg("I = k·ΔT^0.44·A^0.725", true),
+      seg("（外层 k=0.048，内层 k=0.024，A 单位 mil²）；1 oz 铜厚 ≈ 34.8 µm ≈ 1.37 mil"),
+    ],
   },
   {
     topic: "AWG 线规",
-    segments: [seg("d(mm) = 0.127·92^((36−n)/39)", true), seg("；铜 ρ(20°C) = 1.724×10⁻⁸ Ω·m；密度 8.96 g/cm³")],
+    segments: [
+      seg("d(mm) = 0.127·92^((36−n)/39)", true),
+      seg("；铜 ρ(20°C) = 1.724×10⁻⁸ Ω·m；密度 8.96 g/cm³"),
+    ],
   },
   {
     topic: "常用常数",
-    segments: [seg("c = 3×10⁸ m/s；e = 1.602×10⁻¹⁹ C；k_B = 1.381×10⁻²³ J/K；V_T(300K) ≈ 26 mV；ε₀ = 8.854 pF/m；µ₀ = 4π×10⁻⁷ H/m")],
+    segments: [
+      seg(
+        "c = 3×10⁸ m/s；e = 1.602×10⁻¹⁹ C；k_B = 1.381×10⁻²³ J/K；V_T(300K) ≈ 26 mV；ε₀ = 8.854 pF/m；µ₀ = 4π×10⁻⁷ H/m"
+      ),
+    ],
   },
   {
     topic: "常用换算",
-    segments: [seg("1 mil = 25.4 µm；1 mm = 39.37 mil；1 oz 铜厚 ≈ 34.8 µm；ΔT(°F) = ΔT(°C) × 9/5")],
+    segments: [
+      seg("1 mil = 25.4 µm；1 mm = 39.37 mil；1 oz 铜厚 ≈ 34.8 µm；ΔT(°F) = ΔT(°C) × 9/5"),
+    ],
   },
 ];
 
 /** 表格外三条参考 note：封装功率 / 逻辑电平 / 小阻值采样电阻。 */
 export const EE_FORMULA_NOTES: readonly (readonly FormulaSegment[])[] = [
-  [seg("电阻封装常规功率（约）：0201 1/20W · 0402 1/16W · 0603 1/10W · 0805 1/8W · 1206 1/4W · 2512 1W。")],
-  [seg("逻辑电平（近似）：TTL@5V：V_IL 0.8 / V_IH 2.0；CMOS@5V：1.5 / 3.5；74HC：约 0.3·Vcc / 0.7·Vcc。")],
-  [seg("1 Ω 以下色环最低可表示 0.1 Ω（4 环）；小阻值请直接选 "), seg("R050", true), seg(" 等合金采样电阻。")],
+  [
+    seg(
+      "电阻封装常规功率（约）：0201 1/20W · 0402 1/16W · 0603 1/10W · 0805 1/8W · 1206 1/4W · 2512 1W。"
+    ),
+  ],
+  [
+    seg(
+      "逻辑电平（近似）：TTL@5V：V_IL 0.8 / V_IH 2.0；CMOS@5V：1.5 / 3.5；74HC：约 0.3·Vcc / 0.7·Vcc。"
+    ),
+  ],
+  [
+    seg("1 Ω 以下色环最低可表示 0.1 Ω（4 环）；小阻值请直接选 "),
+    seg("R050", true),
+    seg(" 等合金采样电阻。"),
+  ],
 ];

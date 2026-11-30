@@ -32,5 +32,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const { slug } = await params;
   const category = getCategory(slug);
   if (!category) notFound();
-  return <DirectoryClient description={category.description} heading={category.label} tools={toDirectorySummaries(toolRegistry.byCategory(category.id))} />;
+  return (
+    <DirectoryClient
+      description={category.description}
+      heading={category.label}
+      tools={toDirectorySummaries(toolRegistry.byCategory(category.id))}
+    />
+  );
 }

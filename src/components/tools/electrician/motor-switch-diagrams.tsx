@@ -99,7 +99,11 @@ export function StarDeltaSchematicSvg({
         x="553"
         y="27"
       >
-        {loadType === "heavy-load" ? "重载警示：禁用 Y-Δ" : isStar ? "阶段 1：Y 星形起动中" : "阶段 2：Δ 三角形运行中"}
+        {loadType === "heavy-load"
+          ? "重载警示：禁用 Y-Δ"
+          : isStar
+            ? "阶段 1：Y 星形起动中"
+            : "阶段 2：Δ 三角形运行中"}
       </text>
 
       {/* 三相母线 L1 / L2 / L3 */}
@@ -194,7 +198,15 @@ export function StarDeltaSchematicSvg({
       >
         0.58 IN ({windingRelayLabel})
       </text>
-      <line stroke={idleStroke} strokeDasharray="3 3" strokeWidth="1.5" x1="222" x2="222" y1="98" y2="112" />
+      <line
+        stroke={idleStroke}
+        strokeDasharray="3 3"
+        strokeWidth="1.5"
+        x1="222"
+        x2="222"
+        y1="98"
+        y2="112"
+      />
 
       {/* 连线至绕组端子 */}
       <line stroke={starAccent} strokeWidth="2.5" x1="282" x2="306" y1="138" y2="138" />
@@ -213,24 +225,53 @@ export function StarDeltaSchematicSvg({
       <text fill="var(--text)" fontSize="12" fontWeight="700" textAnchor="middle" x="398" y="74">
         电机绕组端子 (6 线 Δ 额定)
       </text>
-      <text fill="var(--text-soft)" fontSize="11" fontWeight="600" textAnchor="middle" x="354" y="100">
+      <text
+        fill="var(--text-soft)"
+        fontSize="11"
+        fontWeight="600"
+        textAnchor="middle"
+        x="354"
+        y="100"
+      >
         U1 · V1 · W1
       </text>
-      <text fill="var(--text-soft)" fontSize="11" fontWeight="600" textAnchor="middle" x="442" y="100">
+      <text
+        fill="var(--text-soft)"
+        fontSize="11"
+        fontWeight="600"
+        textAnchor="middle"
+        x="442"
+        y="100"
+      >
         W2 · U2 · V2
       </text>
 
       {isStar ? (
         <g>
           {/* 星形短接条 W2-U2-V2 */}
-          <line stroke={starAccent} strokeLinecap="round" strokeWidth="5" x1="414" x2="470" y1="122" y2="122" />
+          <line
+            stroke={starAccent}
+            strokeLinecap="round"
+            strokeWidth="5"
+            x1="414"
+            x2="470"
+            y1="122"
+            y2="122"
+          />
           <circle cx="416" cy="122" fill={starAccent} r="4.5" />
           <circle cx="442" cy="122" fill={starAccent} r="4.5" />
           <circle cx="468" cy="122" fill={starAccent} r="4.5" />
           <circle cx="332" cy="122" fill={starAccent} r="4" />
           <circle cx="354" cy="122" fill={starAccent} r="4" />
           <circle cx="376" cy="122" fill={starAccent} r="4" />
-          <text fill={starAccent} fontSize="11" fontWeight="700" textAnchor="middle" x="398" y="153">
+          <text
+            fill={starAccent}
+            fontSize="11"
+            fontWeight="700"
+            textAnchor="middle"
+            x="398"
+            y="153"
+          >
             Y 接：W2-U2-V2 短接
           </text>
           <text fill="var(--text-muted)" fontSize="10.5" textAnchor="middle" x="398" y="170">
@@ -240,16 +281,47 @@ export function StarDeltaSchematicSvg({
       ) : (
         <g>
           {/* 角形首尾对接 U1-W2, V1-U2, W1-V2 */}
-          <line stroke={deltaAccent} strokeDasharray="5 2" strokeWidth="3" x1="334" x2="418" y1="116" y2="116" />
-          <line stroke={deltaAccent} strokeDasharray="5 2" strokeWidth="3" x1="354" x2="442" y1="127" y2="127" />
-          <line stroke={deltaAccent} strokeDasharray="5 2" strokeWidth="3" x1="374" x2="466" y1="138" y2="138" />
+          <line
+            stroke={deltaAccent}
+            strokeDasharray="5 2"
+            strokeWidth="3"
+            x1="334"
+            x2="418"
+            y1="116"
+            y2="116"
+          />
+          <line
+            stroke={deltaAccent}
+            strokeDasharray="5 2"
+            strokeWidth="3"
+            x1="354"
+            x2="442"
+            y1="127"
+            y2="127"
+          />
+          <line
+            stroke={deltaAccent}
+            strokeDasharray="5 2"
+            strokeWidth="3"
+            x1="374"
+            x2="466"
+            y1="138"
+            y2="138"
+          />
           <circle cx="334" cy="116" fill={deltaAccent} r="3.5" />
           <circle cx="418" cy="116" fill={deltaAccent} r="3.5" />
           <circle cx="354" cy="127" fill={deltaAccent} r="3.5" />
           <circle cx="442" cy="127" fill={deltaAccent} r="3.5" />
           <circle cx="374" cy="138" fill={deltaAccent} r="3.5" />
           <circle cx="466" cy="138" fill={deltaAccent} r="3.5" />
-          <text fill={deltaAccent} fontSize="11" fontWeight="700" textAnchor="middle" x="398" y="157">
+          <text
+            fill={deltaAccent}
+            fontSize="11"
+            fontWeight="700"
+            textAnchor="middle"
+            x="398"
+            y="157"
+          >
             Δ 接：U1-W2 / V1-U2 / W1-V2
           </text>
           <text fill="var(--text-muted)" fontSize="10.5" textAnchor="middle" x="398" y="173">
@@ -326,7 +398,15 @@ export function StarDeltaSchematicSvg({
       </g>
 
       {/* 互锁连接标注 */}
-      <line stroke={idleStroke} strokeDasharray="3 3" strokeWidth="1.5" x1="574" x2="574" y1="108" y2="124" />
+      <line
+        stroke={idleStroke}
+        strokeDasharray="3 3"
+        strokeWidth="1.5"
+        x1="574"
+        x2="574"
+        y1="108"
+        y2="124"
+      />
       <text fill="var(--text-muted)" fontSize="10" textAnchor="middle" x="574" y="196">
         KM2 与 KM3 须机械+电气双互锁
       </text>
@@ -468,7 +548,13 @@ export function SwitchWiringInteractiveSvg({
             strokeWidth="3.5"
           />
           {isDualGang ? (
-            <path d="M 552 96 L 552 192" fill="none" stroke={liveColor} strokeDasharray="6 3" strokeWidth="3.5" />
+            <path
+              d="M 552 96 L 552 192"
+              fill="none"
+              stroke={liveColor}
+              strokeDasharray="6 3"
+              strokeWidth="3.5"
+            />
           ) : null}
           <path
             d={`M 96 ${height - 58} L 120 ${height - 58} L 120 86 L 154 86`}
@@ -510,7 +596,14 @@ export function SwitchWiringInteractiveSvg({
           x="140"
           y="46"
         />
-        <text fill="var(--text)" fontSize="11.5" fontWeight="700" textAnchor="middle" x="183" y="138">
+        <text
+          fill="var(--text)"
+          fontSize="11.5"
+          fontWeight="700"
+          textAnchor="middle"
+          x="183"
+          y="138"
+        >
           {isSingleSwitch ? "S1 单控 (点击)" : isDualGang ? "S1-A 路 (点击)" : "S1 双控 (点击)"}
         </text>
         <circle cx="154" cy="86" fill={s1FeedColor} r="4.5" />
@@ -597,7 +690,14 @@ export function SwitchWiringInteractiveSvg({
                   x="278"
                   y="46"
                 />
-                <text fill="var(--text)" fontSize="11.5" fontWeight="700" textAnchor="middle" x="321" y="138">
+                <text
+                  fill="var(--text)"
+                  fontSize="11.5"
+                  fontWeight="700"
+                  textAnchor="middle"
+                  x="321"
+                  y="138"
+                >
                   中途 ({midCross ? "交叉" : "直通"})
                 </text>
                 <circle
@@ -681,7 +781,14 @@ export function SwitchWiringInteractiveSvg({
               x="386"
               y="46"
             />
-            <text fill="var(--text)" fontSize="11.5" fontWeight="700" textAnchor="middle" x="429" y="138">
+            <text
+              fill="var(--text)"
+              fontSize="11.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="429"
+              y="138"
+            >
               {isDualGang ? "S2-A 路 (点击)" : "S2 双控 (点击)"}
             </text>
             <circle
@@ -741,11 +848,7 @@ export function SwitchWiringInteractiveSvg({
         <circle
           cx="552"
           cy="118"
-          fill={
-            evaluation.lampALit
-              ? "#fef08a"
-              : "var(--surface-soft)"
-          }
+          fill={evaluation.lampALit ? "#fef08a" : "var(--surface-soft)"}
           r="22"
           stroke={lampStroke(evaluation.lampALit, evaluation.lampAHasLivePotential)}
           strokeWidth="2.5"
@@ -784,12 +887,7 @@ export function SwitchWiringInteractiveSvg({
       {isDualGang ? (
         <>
           {/* S1-A 公共端并接 L（或错误演示时并接 N）至 S1-B 公共端 */}
-          <path
-            d="M 122 86 L 122 204 L 154 204"
-            fill="none"
-            stroke={s1FeedColor}
-            strokeWidth="3"
-          />
+          <path d="M 122 86 L 122 204 L 154 204" fill="none" stroke={s1FeedColor} strokeWidth="3" />
 
           <g
             aria-label="点击拨动 S1 开关 B 路触点"
@@ -809,7 +907,14 @@ export function SwitchWiringInteractiveSvg({
               x="140"
               y="166"
             />
-            <text fill="var(--text)" fontSize="11.5" fontWeight="700" textAnchor="middle" x="183" y="254">
+            <text
+              fill="var(--text)"
+              fontSize="11.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="183"
+              y="254"
+            >
               S1-B 路 (点击)
             </text>
             <circle cx="154" cy="204" fill={s1FeedColor} r="4.5" />
@@ -873,7 +978,14 @@ export function SwitchWiringInteractiveSvg({
               x="386"
               y="166"
             />
-            <text fill="var(--text)" fontSize="11.5" fontWeight="700" textAnchor="middle" x="429" y="254">
+            <text
+              fill="var(--text)"
+              fontSize="11.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="429"
+              y="254"
+            >
               S2-B 路 (点击)
             </text>
             <circle
@@ -933,7 +1045,7 @@ export function SwitchWiringInteractiveSvg({
               r="20"
               stroke={lampStroke(
                 Boolean(evaluation.lampBLit),
-                Boolean(evaluation.lampBHasLivePotential),
+                Boolean(evaluation.lampBHasLivePotential)
               )}
               strokeWidth="2.5"
             />
@@ -1000,12 +1112,7 @@ export function SwitchWiringInteractiveSvg({
         strokeWidth="4"
       />
       {isDualGang ? (
-        <path
-          d="M 606 228 L 572 228"
-          fill="none"
-          stroke="url(#pe-stripe-switch)"
-          strokeWidth="4"
-        />
+        <path d="M 606 228 L 572 228" fill="none" stroke="url(#pe-stripe-switch)" strokeWidth="4" />
       ) : null}
       <text fill="var(--text-muted)" fontSize="10.5" x="210" y={height - 12}>
         金属灯具外壳独立接 PE（黄绿双色），严禁与中性线（N）混接或共用

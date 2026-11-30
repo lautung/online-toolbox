@@ -17,20 +17,11 @@ import {
 
 export type LoadGrade = "special" | "grade-1" | "grade-2" | "grade-3";
 export type PowerCircuitConfig =
-  | "single-circuit"
-  | "dual-same-substation"
-  | "dual-independent"
-  | "dual-plus-emergency";
-export type PowerSwitchingMode =
-  | "manual"
-  | "ats-auto"
-  | "ups-eps-zero-ms"
-  | "diesel-15s";
+  "single-circuit" | "dual-same-substation" | "dual-independent" | "dual-plus-emergency";
+export type PowerSwitchingMode = "manual" | "ats-auto" | "ups-eps-zero-ms" | "diesel-15s";
 export type EmergencyStandbyIsolation = "isolated" | "shared-bus-non-emergency";
 export type SharedFireDieselMode =
-  | "none"
-  | "dedicated-fire-bus-auto-shed"
-  | "mixed-without-shedding";
+  "none" | "dedicated-fire-bus-auto-shed" | "mixed-without-shedding";
 
 export interface PowerLoadClassificationInput {
   readonly loadGrade: LoadGrade;
@@ -159,7 +150,7 @@ const GRADE_REQUIREMENT_MAP: Readonly<
  * 依据 GB 55024-2022 与 GB 50052-2009 校核供配电负荷等级、电源路数与强条隔离要求。
  */
 export function solvePowerLoadClassification(
-  input: PowerLoadClassificationInput,
+  input: PowerLoadClassificationInput
 ): PowerLoadClassificationResult {
   const alerts: EngineeringAlert[] = [];
   const gradeSpec = GRADE_REQUIREMENT_MAP[input.loadGrade];
@@ -207,7 +198,10 @@ export function solvePowerLoadClassification(
       });
     }
   } else if (input.loadGrade === "grade-1") {
-    if (input.circuitConfig === "single-circuit" || input.circuitConfig === "dual-same-substation") {
+    if (
+      input.circuitConfig === "single-circuit" ||
+      input.circuitConfig === "dual-same-substation"
+    ) {
       alerts.push({
         id: "grade1-circuit-insufficient",
         level: "danger",
@@ -221,7 +215,8 @@ export function solvePowerLoadClassification(
         id: "grade1-manual-switching",
         level: "warn",
         title: "一级负荷采用手动切换时须复核工艺允许中断时间",
-        detail: "常规一级负荷末端互投建议采用 ATS 自动切换，人工操作仅适用于允许短时停电且有人值守场所。",
+        detail:
+          "常规一级负荷末端互投建议采用 ATS 自动切换，人工操作仅适用于允许短时停电且有人值守场所。",
       });
     }
   } else if (input.loadGrade === "grade-2") {
@@ -269,11 +264,7 @@ export function solvePowerLoadClassification(
 
   const severity = overallAlertSeverity(alerts);
   const complianceSummary: PowerLoadClassificationResult["complianceSummary"] =
-    severity === "danger"
-      ? "违反强条"
-      : severity === "warn"
-        ? "存在提示项"
-        : "符合配置原则";
+    severity === "danger" ? "违反强条" : severity === "warn" ? "存在提示项" : "符合配置原则";
 
   return {
     valid: true,
@@ -509,7 +500,7 @@ function tanPhiFromCos(cosPhi: number): number {
 function buildMethodSummary(
   activeKw: number,
   reactiveKvar: number,
-  targetCosPhi: number,
+  targetCosPhi: number
 ): MethodSummaryMetrics {
   const apparentKva = Math.hypot(activeKw, reactiveKvar);
   const equivalentPf = apparentKva > 0 ? activeKw / apparentKva : 1;
@@ -517,8 +508,7 @@ function buildMethodSummary(
   const targetReactiveKvar = activeKw * tanTarget;
   const compensationRequiredKvar =
     equivalentPf < targetCosPhi ? Math.max(0, reactiveKvar - targetReactiveKvar) : 0;
-  const compensatedReactiveKvar =
-    equivalentPf < targetCosPhi ? targetReactiveKvar : reactiveKvar;
+  const compensatedReactiveKvar = equivalentPf < targetCosPhi ? targetReactiveKvar : reactiveKvar;
   const compensatedApparentKva = Math.hypot(activeKw, compensatedReactiveKvar);
 
   return {
@@ -544,9 +534,7 @@ function suggestTransformerCapacity(apparentKva: number, maxLoadRatio: number): 
 /**
  * 同屏对比二项式法与需要系数法负荷汇总、无功补偿至目标 cosφ 与变压器容量建议。
  */
-export function solveBinomialDemandLoad(
-  input: BinomialDemandLoadInput,
-): BinomialDemandLoadResult {
+export function solveBinomialDemandLoad(input: BinomialDemandLoadInput): BinomialDemandLoadResult {
   const alerts: EngineeringAlert[] = [];
   const kSigma = parseUnitFactor(input.simultaneityFactor);
   const targetPf = parseUnitFactor(input.targetPowerFactor);
@@ -683,13 +671,9 @@ export function solveBinomialDemandLoad(
   const binomialSummary = buildMethodSummary(
     sumBinomialBaseKw + effectivePeakAddKw,
     sumBinomialBaseKvar + maxPeakAddKvar,
-    targetPf,
+    targetPf
   );
-  const demandSummary = buildMethodSummary(
-    sumDemandKw * kSigma,
-    sumDemandKvar * kSigma,
-    targetPf,
-  );
+  const demandSummary = buildMethodSummary(sumDemandKw * kSigma, sumDemandKvar * kSigma, targetPf);
 
   const activeDiffPct =
     demandSummary.activePowerKw > 0
@@ -697,20 +681,19 @@ export function solveBinomialDemandLoad(
           ((binomialSummary.activePowerKw - demandSummary.activePowerKw) /
             demandSummary.activePowerKw) *
             100,
-          1,
+          1
         )
       : 0;
 
-  const primarySummary =
-    input.primaryMethod === "binomial" ? binomialSummary : demandSummary;
+  const primarySummary = input.primaryMethod === "binomial" ? binomialSummary : demandSummary;
 
   const suggestedSingleTransformerKva = suggestTransformerCapacity(
     primarySummary.compensatedApparentKva,
-    0.85,
+    0.85
   );
   const suggestedDualTransformerKva = suggestTransformerCapacity(
     primarySummary.compensatedApparentKva / 2,
-    0.75,
+    0.75
   );
 
   if (input.primaryMethod === "binomial" && (input.groups.length >= 3 || totalUnits >= 15)) {
@@ -795,29 +778,143 @@ export interface TransformerCatalogEntry {
  * S20-30 kVA 与 2500 kVA 油浸式标注 starred，提示核验标准正文及出厂试验报告。
  */
 export const TRANSFORMER_CATALOG: readonly TransformerCatalogEntry[] = [
-  { capacityKva: 30, ukPct: 4.0, s13: { p0W: 70, pkW: 505 }, s20: { p0W: 55, pkW: 455, starred: true }, scb14: { p0W: 130, pkW: 640, ukPct: 4.0 } },
-  { capacityKva: 50, ukPct: 4.0, s13: { p0W: 90, pkW: 730 }, s20: { p0W: 80, pkW: 655 }, scb14: { p0W: 185, pkW: 900, ukPct: 4.0 } },
-  { capacityKva: 63, ukPct: 4.0, s13: { p0W: 100, pkW: 870 }, s20: { p0W: 90, pkW: 785 }, scb14: null },
-  { capacityKva: 80, ukPct: 4.0, s13: { p0W: 115, pkW: 1050 }, s20: { p0W: 105, pkW: 945 }, scb14: { p0W: 250, pkW: 1240, ukPct: 4.0 } },
-  { capacityKva: 100, ukPct: 4.0, s13: { p0W: 135, pkW: 1265 }, s20: { p0W: 120, pkW: 1140 }, scb14: { p0W: 270, pkW: 1415, ukPct: 4.0 } },
-  { capacityKva: 125, ukPct: 4.0, s13: { p0W: 150, pkW: 1510 }, s20: { p0W: 135, pkW: 1360 }, scb14: { p0W: 320, pkW: 1665, ukPct: 4.0 } },
-  { capacityKva: 160, ukPct: 4.0, s13: { p0W: 180, pkW: 1850 }, s20: { p0W: 160, pkW: 1665 }, scb14: { p0W: 365, pkW: 1915, ukPct: 4.0 } },
-  { capacityKva: 200, ukPct: 4.0, s13: { p0W: 215, pkW: 2185 }, s20: { p0W: 190, pkW: 1970 }, scb14: { p0W: 420, pkW: 2275, ukPct: 4.0 } },
-  { capacityKva: 250, ukPct: 4.0, s13: { p0W: 260, pkW: 2560 }, s20: { p0W: 230, pkW: 2300 }, scb14: { p0W: 490, pkW: 2485, ukPct: 4.0 } },
-  { capacityKva: 315, ukPct: 4.0, s13: { p0W: 305, pkW: 3065 }, s20: { p0W: 270, pkW: 2760 }, scb14: { p0W: 600, pkW: 3125, ukPct: 4.0 } },
-  { capacityKva: 400, ukPct: 4.0, s13: { p0W: 370, pkW: 3615 }, s20: { p0W: 330, pkW: 3250 }, scb14: { p0W: 665, pkW: 3590, ukPct: 4.0 } },
-  { capacityKva: 500, ukPct: 4.5, s13: { p0W: 430, pkW: 4330 }, s20: { p0W: 385, pkW: 3900 }, scb14: { p0W: 790, pkW: 4390, ukPct: 4.0 } },
-  { capacityKva: 630, ukPct: 4.5, s13: { p0W: 510, pkW: 4960 }, s20: { p0W: 455, pkW: 4480 }, scb14: { p0W: 910, pkW: 5290, ukPct: 4.0 } },
-  { capacityKva: 800, ukPct: 4.5, s13: { p0W: 630, pkW: 6000 }, s20: { p0W: 560, pkW: 5450 }, scb14: { p0W: 1035, pkW: 6265, ukPct: 6.0 } },
-  { capacityKva: 1000, ukPct: 4.5, s13: { p0W: 745, pkW: 8240 }, s20: { p0W: 665, pkW: 7300 }, scb14: { p0W: 1205, pkW: 7315, ukPct: 6.0 } },
-  { capacityKva: 1250, ukPct: 4.5, s13: { p0W: 870, pkW: 9600 }, s20: { p0W: 775, pkW: 8500 }, scb14: { p0W: 1420, pkW: 8720, ukPct: 6.0 } },
-  { capacityKva: 1600, ukPct: 6.0, s13: { p0W: 1050, pkW: 11600 }, s20: { p0W: 935, pkW: 10300 }, scb14: { p0W: 1665, pkW: 10555, ukPct: 6.0 } },
-  { capacityKva: 2000, ukPct: 6.0, s13: { p0W: 1225, pkW: 14640 }, s20: { p0W: 1090, pkW: 12900 }, scb14: { p0W: 2075, pkW: 13005, ukPct: 6.0 } },
-  { capacityKva: 2500, ukPct: 6.0, s13: { p0W: 1440, pkW: 14840, starred: true }, s20: { p0W: 1280, pkW: 13400, starred: true }, scb14: { p0W: 2450, pkW: 15445, ukPct: 6.0 } },
+  {
+    capacityKva: 30,
+    ukPct: 4.0,
+    s13: { p0W: 70, pkW: 505 },
+    s20: { p0W: 55, pkW: 455, starred: true },
+    scb14: { p0W: 130, pkW: 640, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 50,
+    ukPct: 4.0,
+    s13: { p0W: 90, pkW: 730 },
+    s20: { p0W: 80, pkW: 655 },
+    scb14: { p0W: 185, pkW: 900, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 63,
+    ukPct: 4.0,
+    s13: { p0W: 100, pkW: 870 },
+    s20: { p0W: 90, pkW: 785 },
+    scb14: null,
+  },
+  {
+    capacityKva: 80,
+    ukPct: 4.0,
+    s13: { p0W: 115, pkW: 1050 },
+    s20: { p0W: 105, pkW: 945 },
+    scb14: { p0W: 250, pkW: 1240, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 100,
+    ukPct: 4.0,
+    s13: { p0W: 135, pkW: 1265 },
+    s20: { p0W: 120, pkW: 1140 },
+    scb14: { p0W: 270, pkW: 1415, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 125,
+    ukPct: 4.0,
+    s13: { p0W: 150, pkW: 1510 },
+    s20: { p0W: 135, pkW: 1360 },
+    scb14: { p0W: 320, pkW: 1665, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 160,
+    ukPct: 4.0,
+    s13: { p0W: 180, pkW: 1850 },
+    s20: { p0W: 160, pkW: 1665 },
+    scb14: { p0W: 365, pkW: 1915, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 200,
+    ukPct: 4.0,
+    s13: { p0W: 215, pkW: 2185 },
+    s20: { p0W: 190, pkW: 1970 },
+    scb14: { p0W: 420, pkW: 2275, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 250,
+    ukPct: 4.0,
+    s13: { p0W: 260, pkW: 2560 },
+    s20: { p0W: 230, pkW: 2300 },
+    scb14: { p0W: 490, pkW: 2485, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 315,
+    ukPct: 4.0,
+    s13: { p0W: 305, pkW: 3065 },
+    s20: { p0W: 270, pkW: 2760 },
+    scb14: { p0W: 600, pkW: 3125, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 400,
+    ukPct: 4.0,
+    s13: { p0W: 370, pkW: 3615 },
+    s20: { p0W: 330, pkW: 3250 },
+    scb14: { p0W: 665, pkW: 3590, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 500,
+    ukPct: 4.5,
+    s13: { p0W: 430, pkW: 4330 },
+    s20: { p0W: 385, pkW: 3900 },
+    scb14: { p0W: 790, pkW: 4390, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 630,
+    ukPct: 4.5,
+    s13: { p0W: 510, pkW: 4960 },
+    s20: { p0W: 455, pkW: 4480 },
+    scb14: { p0W: 910, pkW: 5290, ukPct: 4.0 },
+  },
+  {
+    capacityKva: 800,
+    ukPct: 4.5,
+    s13: { p0W: 630, pkW: 6000 },
+    s20: { p0W: 560, pkW: 5450 },
+    scb14: { p0W: 1035, pkW: 6265, ukPct: 6.0 },
+  },
+  {
+    capacityKva: 1000,
+    ukPct: 4.5,
+    s13: { p0W: 745, pkW: 8240 },
+    s20: { p0W: 665, pkW: 7300 },
+    scb14: { p0W: 1205, pkW: 7315, ukPct: 6.0 },
+  },
+  {
+    capacityKva: 1250,
+    ukPct: 4.5,
+    s13: { p0W: 870, pkW: 9600 },
+    s20: { p0W: 775, pkW: 8500 },
+    scb14: { p0W: 1420, pkW: 8720, ukPct: 6.0 },
+  },
+  {
+    capacityKva: 1600,
+    ukPct: 6.0,
+    s13: { p0W: 1050, pkW: 11600 },
+    s20: { p0W: 935, pkW: 10300 },
+    scb14: { p0W: 1665, pkW: 10555, ukPct: 6.0 },
+  },
+  {
+    capacityKva: 2000,
+    ukPct: 6.0,
+    s13: { p0W: 1225, pkW: 14640 },
+    s20: { p0W: 1090, pkW: 12900 },
+    scb14: { p0W: 2075, pkW: 13005, ukPct: 6.0 },
+  },
+  {
+    capacityKva: 2500,
+    ukPct: 6.0,
+    s13: { p0W: 1440, pkW: 14840, starred: true },
+    s20: { p0W: 1280, pkW: 13400, starred: true },
+    scb14: { p0W: 2450, pkW: 15445, ukPct: 6.0 },
+  },
 ];
 
 export const STANDARD_TRANSFORMER_CAPACITIES: readonly number[] = Array.from(
-  new Set(TRANSFORMER_CATALOG.map((entry) => entry.capacityKva)),
+  new Set(TRANSFORMER_CATALOG.map((entry) => entry.capacityKva))
 );
 
 /** 35 kV 主变及自定义大容量参数模式允许的标准离散容量档位（kVA，严禁非标中间值插值）。 */
@@ -959,7 +1056,7 @@ function computeAnnualLoss(
   pkW: number,
   loadRatio: number,
   annualLossHours: number,
-  price: number,
+  price: number
 ) {
   const noLoadKwh = count * (p0W / 1000) * 8760;
   const loadKwh = count * (pkW / 1000) * loadRatio * loadRatio * annualLossHours;
@@ -974,8 +1071,13 @@ function computeAnnualLoss(
 
 function seriesDataForEntry(
   entry: TransformerCatalogEntry,
-  series: "S13" | "S20" | "SCB14",
-): { readonly p0W: number; readonly pkW: number; readonly ukPct: number; readonly starred: boolean } | null {
+  series: "S13" | "S20" | "SCB14"
+): {
+  readonly p0W: number;
+  readonly pkW: number;
+  readonly ukPct: number;
+  readonly starred: boolean;
+} | null {
   const raw = series === "S13" ? entry.s13 : series === "S20" ? entry.s20 : entry.scb14;
   if (!raw) return null;
   return {
@@ -991,7 +1093,7 @@ function recommendStandardCapacity(
   criticalLoadKva: number,
   count: 1 | 2,
   nMinus1LimitPct: number,
-  series: TransformerSeries,
+  series: TransformerSeries
 ): number | null {
   for (const entry of TRANSFORMER_CATALOG) {
     if (series === "SCB14" && entry.scb14 === null) continue;
@@ -1008,9 +1110,7 @@ function recommendStandardCapacity(
  * 校核 10/0.4 kV 配电变压器标准容量、常态与 N-1 负载率及年损耗电费。
  * 严格禁止对非标中间容量做线性插值。
  */
-export function solveTransformerSizingLoss(
-  input: TransformerSizingInput,
-): TransformerSizingResult {
+export function solveTransformerSizingLoss(input: TransformerSizingInput): TransformerSizingResult {
   const alerts: EngineeringAlert[] = [];
 
   const apparentLoad = parsePositiveNumber(input.apparentLoadKva);
@@ -1025,7 +1125,8 @@ export function solveTransformerSizingLoss(
     input.series === "custom" &&
     selectedCap !== null &&
     CUSTOM_HIGH_CAPACITY_RATINGS.has(selectedCap);
-  const resolvedCapacityKva = catalogEntry?.capacityKva ?? (isCustomHighCapacity ? selectedCap : null);
+  const resolvedCapacityKva =
+    catalogEntry?.capacityKva ?? (isCustomHighCapacity ? selectedCap : null);
   const isStandardCapacity = resolvedCapacityKva !== null;
 
   if (selectedCap === null || !isStandardCapacity) {
@@ -1164,7 +1265,7 @@ export function solveTransformerSizingLoss(
     resolvedPk,
     normalLoadRatio,
     lossHours,
-    price,
+    price
   );
 
   const seriesMeta: ReadonlyArray<{
@@ -1199,7 +1300,7 @@ export function solveTransformerSizingLoss(
       spec.pkW,
       normalLoadRatio,
       lossHours,
-      price,
+      price
     );
     return {
       series: meta.key,
@@ -1220,7 +1321,7 @@ export function solveTransformerSizingLoss(
     criticalLoad,
     input.transformerCount,
     nMinus1Limit,
-    input.series,
+    input.series
   );
 
   if (nMinus1LoadRatePct !== null && nMinus1LoadRatePct > nMinus1Limit) {
@@ -1247,7 +1348,10 @@ export function solveTransformerSizingLoss(
       id: "high-normal-load-rate",
       level: "warn",
       title: `常态负载率偏高（${formatEngineeringNumber(normalLoadRatePct, 1)}% > 85%）`,
-      detail: "超出 70%–85% 常规经济安全运行区间，建议上调一档标准容量（推荐 " + (recommendedCapacityKva ? `${recommendedCapacityKva} kVA` : "多台分列") + "）。",
+      detail:
+        "超出 70%–85% 常规经济安全运行区间，建议上调一档标准容量（推荐 " +
+        (recommendedCapacityKva ? `${recommendedCapacityKva} kVA` : "多台分列") +
+        "）。",
     });
   } else if (normalLoadRatePct < 45) {
     alerts.push({
@@ -1273,7 +1377,8 @@ export function solveTransformerSizingLoss(
       id: "s13-grade3-note",
       level: "warn",
       title: "S13 属于 GB 20052 3 级能效准入限定值",
-      detail: "工程新建与节能评审项目通常优先推荐 2 级及以上节能评价值型号（S20 / SCB14 / S22 / SCB18）。",
+      detail:
+        "工程新建与节能评审项目通常优先推荐 2 级及以上节能评价值型号（S20 / SCB14 / S22 / SCB18）。",
     });
   }
 

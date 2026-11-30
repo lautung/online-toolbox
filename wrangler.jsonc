@@ -5,15 +5,13 @@
   "compatibility_flags": ["nodejs_compat"],
   "pages_build_output_dir": "out",
   // THROTTLE KV 与 DB（D1）供同源 Pages Functions（functions/api/stats/*）使用（见 docs/adr/0005）。
-  "kv_namespaces": [
-    { "binding": "THROTTLE", "id": "715e57ea18ea48ae917e9ebf3b48dc0b" }
-  ],
+  "kv_namespaces": [{ "binding": "THROTTLE", "id": "715e57ea18ea48ae917e9ebf3b48dc0b" }],
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "online-toolbox-stats",
       "database_id": "8a166f70-cc82-4e04-a62b-66b324aa7476",
-      "migrations_dir": "db/migrations"
-    }
-  ]
+      "migrations_dir": "db/migrations",
+    },
+  ],
 }

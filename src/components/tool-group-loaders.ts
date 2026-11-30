@@ -20,14 +20,20 @@ export const TOOL_GROUP_LOADERS: Record<ActiveToolExecutorId, ToolGroupLoader> =
   electrician: () => import("./tools/electrician-tools").then((mod) => mod.ElectricianTools),
   electrical: () => import("./tools/electrical-tools").then((mod) => mod.ElectricalTools),
   "expanded-text": () => import("./tools/expanded-text-tools").then((mod) => mod.ExpandedTextTools),
-  "expanded-image-pdf": () => import("./tools/expanded-image-pdf-tools").then((mod) => mod.ExpandedImagePdfTools),
-  "expanded-media-chinese": () => import("./tools/expanded-media-chinese-tools").then((mod) => mod.ExpandedMediaChineseTools),
+  "expanded-image-pdf": () =>
+    import("./tools/expanded-image-pdf-tools").then((mod) => mod.ExpandedImagePdfTools),
+  "expanded-media-chinese": () =>
+    import("./tools/expanded-media-chinese-tools").then((mod) => mod.ExpandedMediaChineseTools),
   resource: () => import("./tools/resource-tools").then((mod) => mod.ResourceTools),
-  "extra-developer": () => import("./tools/extra-developer-tools").then((mod) => mod.ExtraDeveloperTools),
-  "extra-chinese-life": () => import("./tools/extra-chinese-life-tools").then((mod) => mod.ExtraChineseLifeTools),
-  "extra-pdf-image": () => import("./tools/extra-pdf-image-tools").then((mod) => mod.ExtraPdfImageTools),
+  "extra-developer": () =>
+    import("./tools/extra-developer-tools").then((mod) => mod.ExtraDeveloperTools),
+  "extra-chinese-life": () =>
+    import("./tools/extra-chinese-life-tools").then((mod) => mod.ExtraChineseLifeTools),
+  "extra-pdf-image": () =>
+    import("./tools/extra-pdf-image-tools").then((mod) => mod.ExtraPdfImageTools),
   "extra-finance": () => import("./tools/extra-finance-tools").then((mod) => mod.ExtraFinanceTools),
   "extra-audio": () => import("./tools/extra-audio-tools").then((mod) => mod.ExtraAudioTools),
-  "extra-life-light": () => import("./tools/extra-life-light-tools").then((mod) => mod.ExtraLifeLightTools),
+  "extra-life-light": () =>
+    import("./tools/extra-life-light-tools").then((mod) => mod.ExtraLifeLightTools),
   "extra-local": () => import("./tools/extra-local-tools").then((mod) => mod.ExtraLocalTools),
 };

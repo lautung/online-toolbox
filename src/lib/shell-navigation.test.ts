@@ -20,9 +20,13 @@ describe("shell-navigation", () => {
   it("recognizes Ctrl or Meta plus K search shortcut", () => {
     expect(isSearchShortcut({ code: "KeyK", key: "k", ctrlKey: true, metaKey: false })).toBe(true);
     expect(isSearchShortcut({ code: "KeyK", key: "K", ctrlKey: false, metaKey: true })).toBe(true);
-    expect(isSearchShortcut({ code: "KeyK", key: "Unidentified", ctrlKey: true, metaKey: false })).toBe(true);
+    expect(
+      isSearchShortcut({ code: "KeyK", key: "Unidentified", ctrlKey: true, metaKey: false })
+    ).toBe(true);
     expect(isSearchShortcut({ code: "KeyL", key: "l", ctrlKey: true, metaKey: false })).toBe(false);
-    expect(isSearchShortcut({ code: "KeyK", key: "k", ctrlKey: false, metaKey: false })).toBe(false);
+    expect(isSearchShortcut({ code: "KeyK", key: "k", ctrlKey: false, metaKey: false })).toBe(
+      false
+    );
   });
 
   it("resolves active sidebar category for category and tool routes safely", () => {
@@ -45,6 +49,8 @@ describe("shell-navigation", () => {
   it("builds search hrefs for non-empty trimmed queries only", () => {
     expect(buildSearchHref("   ")).toBeNull();
     expect(buildSearchHref("")).toBeNull();
-    expect(buildSearchHref("  图片 压缩 ")).toBe("/search?q=%E5%9B%BE%E7%89%87%20%E5%8E%8B%E7%BC%A9");
+    expect(buildSearchHref("  图片 压缩 ")).toBe(
+      "/search?q=%E5%9B%BE%E7%89%87%20%E5%8E%8B%E7%BC%A9"
+    );
   });
 });

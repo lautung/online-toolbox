@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import type { ToolDefinition } from "@/data/types";
 
-export const NOINDEX_ROBOTS = { index: false, follow: true } as const satisfies NonNullable<Metadata["robots"]>;
+export const NOINDEX_ROBOTS = { index: false, follow: true } as const satisfies NonNullable<
+  Metadata["robots"]
+>;
 
 /** Only tools with a real executor (full/partial) are indexable; catalog-only placeholders are noindex. */
 export function isToolIndexable(tool: Pick<ToolDefinition, "coverage">): boolean {

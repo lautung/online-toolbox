@@ -12,9 +12,7 @@ import { toolRegistry } from "@/lib/tool-registry";
 import { HomeClient } from "./home-client";
 
 function renderHome() {
-  return renderToStaticMarkup(
-    <HomeClient tools={toHomeSummaries(toolRegistry.all())} />,
-  );
+  return renderToStaticMarkup(<HomeClient tools={toHomeSummaries(toolRegistry.all())} />);
 }
 
 describe("HomeClient accessibility baseline", () => {
@@ -29,8 +27,7 @@ describe("HomeClient accessibility baseline", () => {
 
   it("renders the add-favorite hint as a real button instead of a pseudo link", () => {
     const html = renderHome();
-    const addFavorite = /<button\b[^>]*class="tool-card add-favorite"[^>]*>/
-      .exec(html)?.[0];
+    const addFavorite = /<button\b[^>]*class="tool-card add-favorite"[^>]*>/.exec(html)?.[0];
     expect(addFavorite).toBeDefined();
     expect(addFavorite).toContain('type="button"');
     expect(html).not.toContain('class="tool-card add-favorite" href=');

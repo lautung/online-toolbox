@@ -13,7 +13,7 @@ export async function onRequestGet(context: PagesTopContext): Promise<Response> 
       JSON.stringify({
         message: "stats top pages function failed",
         error: error instanceof Error ? error.message : String(error),
-      }),
+      })
     );
     return Response.json({ error: "internal_error" }, { status: 500 });
   }

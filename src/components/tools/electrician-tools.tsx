@@ -1,11 +1,7 @@
 "use client";
 
 import type { ComponentType } from "react";
-import {
-  CableAmpacityTool,
-  ConduitTrayFillTool,
-  VoltageDropTool,
-} from "./electrician/cable-tools";
+import { CableAmpacityTool, ConduitTrayFillTool, VoltageDropTool } from "./electrician/cable-tools";
 import {
   IpSelvSafetyTool,
   LightingIlluminanceTool,

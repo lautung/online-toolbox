@@ -4,40 +4,40 @@ import dynamic from "next/dynamic";
 import type { ComponentType } from "react";
 
 const PowerLoadClassificationTool = dynamic(() =>
-  import("./electrical/load-transformer-tools").then((mod) => mod.PowerLoadClassificationTool),
+  import("./electrical/load-transformer-tools").then((mod) => mod.PowerLoadClassificationTool)
 );
 const BinomialDemandLoadTool = dynamic(() =>
-  import("./electrical/load-transformer-tools").then((mod) => mod.BinomialDemandLoadTool),
+  import("./electrical/load-transformer-tools").then((mod) => mod.BinomialDemandLoadTool)
 );
 const TransformerSizingLossTool = dynamic(() =>
-  import("./electrical/load-transformer-tools").then((mod) => mod.TransformerSizingLossTool),
+  import("./electrical/load-transformer-tools").then((mod) => mod.TransformerSizingLossTool)
 );
 const ShortCircuitCurrentTool = dynamic(() =>
-  import("./electrical/short-circuit-tools").then((mod) => mod.ShortCircuitCurrentTool),
+  import("./electrical/short-circuit-tools").then((mod) => mod.ShortCircuitCurrentTool)
 );
 const LvEarthFaultLoopTool = dynamic(() =>
-  import("./electrical/short-circuit-tools").then((mod) => mod.LvEarthFaultLoopTool),
+  import("./electrical/short-circuit-tools").then((mod) => mod.LvEarthFaultLoopTool)
 );
 const ThermalStabilitySizingTool = dynamic(() =>
-  import("./electrical/short-circuit-tools").then((mod) => mod.ThermalStabilitySizingTool),
+  import("./electrical/short-circuit-tools").then((mod) => mod.ThermalStabilitySizingTool)
 );
 const UpsEpsSizingTool = dynamic(() =>
-  import("./electrical/emergency-power-tools").then((mod) => mod.UpsEpsSizingTool),
+  import("./electrical/emergency-power-tools").then((mod) => mod.UpsEpsSizingTool)
 );
 const BatteryBackupSizingTool = dynamic(() =>
-  import("./electrical/emergency-power-tools").then((mod) => mod.BatteryBackupSizingTool),
+  import("./electrical/emergency-power-tools").then((mod) => mod.BatteryBackupSizingTool)
 );
 const DieselGeneratorSizingTool = dynamic(() =>
-  import("./electrical/emergency-power-tools").then((mod) => mod.DieselGeneratorSizingTool),
+  import("./electrical/emergency-power-tools").then((mod) => mod.DieselGeneratorSizingTool)
 );
 const LightningRollingSphereTool = dynamic(() =>
-  import("./electrical/lightning-harmonic-tools").then((mod) => mod.LightningRollingSphereTool),
+  import("./electrical/lightning-harmonic-tools").then((mod) => mod.LightningRollingSphereTool)
 );
 const GroundingResistanceTool = dynamic(() =>
-  import("./electrical/lightning-harmonic-tools").then((mod) => mod.GroundingResistanceTool),
+  import("./electrical/lightning-harmonic-tools").then((mod) => mod.GroundingResistanceTool)
 );
 const HarmonicReactorFilterTool = dynamic(() =>
-  import("./electrical/lightning-harmonic-tools").then((mod) => mod.HarmonicReactorFilterTool),
+  import("./electrical/lightning-harmonic-tools").then((mod) => mod.HarmonicReactorFilterTool)
 );
 
 const ELECTRICAL_TOOL_COMPONENTS: Readonly<Record<string, ComponentType>> = {

@@ -21,11 +21,7 @@ import {
   type TransformerSeries,
   type TransformerSizingInput,
 } from "@/lib/electrical/load-transformer";
-import {
-  formatEngineeringNumber,
-  parseField,
-  type PresetItem,
-} from "@/lib/engineering/common";
+import { formatEngineeringNumber, parseField, type PresetItem } from "@/lib/engineering/common";
 import styles from "../engineering/engineering.module.css";
 import {
   AlertStack,
@@ -51,10 +47,11 @@ export function PowerLoadClassificationTool() {
   const [switchingMode, setSwitchingMode] = useState<PowerSwitchingMode>(initial.switchingMode);
   const [emergencyStandbyIsolation, setEmergencyStandbyIsolation] =
     useState<EmergencyStandbyIsolation>(initial.emergencyStandbyIsolation);
-  const [sharedFireDieselMode, setSharedFireDieselMode] =
-    useState<SharedFireDieselMode>(initial.sharedFireDieselMode);
+  const [sharedFireDieselMode, setSharedFireDieselMode] = useState<SharedFireDieselMode>(
+    initial.sharedFireDieselMode
+  );
   const [overloadTrip, setOverloadTrip] = useState<boolean>(
-    initial.overloadProtectionTripsDirectly,
+    initial.overloadProtectionTripsDirectly
   );
 
   const result = useMemo(
@@ -74,7 +71,7 @@ export function PowerLoadClassificationTool() {
       emergencyStandbyIsolation,
       sharedFireDieselMode,
       overloadTrip,
-    ],
+    ]
   );
 
   const handlePreset = (preset: PresetItem<PowerLoadClassificationInput>) => {
@@ -97,13 +94,14 @@ export function PowerLoadClassificationTool() {
         `应急/备用隔离状态：${result.isolationStatus}`,
         "工程估算提示：依据 GB 55024-2022 与 GB 50052-2009 校核，不替代正式设计计算书及审图结论。",
       ].join("\n"),
-    [result],
+    [result]
   );
 
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 55024-2022</code>（全文强制）：严禁应急电源与备用/正常电源并列运行；备用负荷严禁接入应急电源回路；消防与非消防共用柴发须分设消防专用回路且火灾时自动切除非消防负荷。
+        依据 <code>GB 55024-2022</code>
+        （全文强制）：严禁应急电源与备用/正常电源并列运行；备用负荷严禁接入应急电源回路；消防与非消防共用柴发须分设消防专用回路且火灾时自动切除非消防负荷。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -381,7 +379,7 @@ function toGroupDrafts(input: BinomialDemandLoadInput): GroupDraft[] {
 export function BinomialDemandLoadTool() {
   const initial = BINOMIAL_DEMAND_PRESETS[0].data;
   const [activePresetId, setActivePresetId] = useState<string | null>(
-    BINOMIAL_DEMAND_PRESETS[0].id,
+    BINOMIAL_DEMAND_PRESETS[0].id
   );
   const [kSigmaRaw, setKSigmaRaw] = useState(String(initial.simultaneityFactor));
   const [targetPfRaw, setTargetPfRaw] = useState(String(initial.targetPowerFactor));
@@ -407,7 +405,7 @@ export function BinomialDemandLoadTool() {
           powerFactor: parseField(g.pfRaw),
         })),
       }),
-    [kSigmaRaw, targetPfRaw, primaryMethod, groups],
+    [kSigmaRaw, targetPfRaw, primaryMethod, groups]
   );
 
   const handlePreset = (preset: PresetItem<BinomialDemandLoadInput>) => {
@@ -448,8 +446,7 @@ export function BinomialDemandLoadTool() {
     setGroups((prev) => prev.filter((g) => g.id !== id));
   };
 
-  const primaryMetrics =
-    primaryMethod === "binomial" ? result.binomial : result.demandFactor;
+  const primaryMetrics = primaryMethod === "binomial" ? result.binomial : result.demandFactor;
 
   const copyText = useMemo(() => {
     if (!result.valid || !result.binomial || !result.demandFactor || !primaryMetrics) return "";
@@ -685,9 +682,9 @@ export function BinomialDemandLoadTool() {
                   </div>
                   {solved && (
                     <div className={styles.circuitMetaLine}>
-                      单组二项式 Pc = {formatEngineeringNumber(solved.binomialActiveKw, 1)} kW（附加 c·Px ={" "}
-                      {formatEngineeringNumber(solved.binomialPeakAddKw, 1)} kW）· 需要系数法 Pc ={" "}
-                      {formatEngineeringNumber(solved.demandActiveKw, 1)} kW
+                      单组二项式 Pc = {formatEngineeringNumber(solved.binomialActiveKw, 1)} kW（附加
+                      c·Px = {formatEngineeringNumber(solved.binomialPeakAddKw, 1)} kW）· 需要系数法
+                      Pc = {formatEngineeringNumber(solved.demandActiveKw, 1)} kW
                     </div>
                   )}
                 </div>
@@ -738,21 +735,69 @@ export function BinomialDemandLoadTool() {
               <tbody>
                 <tr className={primaryMethod === "binomial" ? styles.dataRowActive : ""}>
                   <td>二项式法</td>
-                  <td>{formatEngineeringNumber(result.binomial?.activePowerKw ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.binomial?.reactivePowerKvar ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.binomial?.apparentPowerKva ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.binomial?.equivalentPowerFactor ?? Number.NaN, 2)}</td>
-                  <td>{formatEngineeringNumber(result.binomial?.compensationRequiredKvar ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.binomial?.compensatedApparentKva ?? Number.NaN, 1)}</td>
+                  <td>
+                    {formatEngineeringNumber(result.binomial?.activePowerKw ?? Number.NaN, 1)}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(result.binomial?.reactivePowerKvar ?? Number.NaN, 1)}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(result.binomial?.apparentPowerKva ?? Number.NaN, 1)}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.binomial?.equivalentPowerFactor ?? Number.NaN,
+                      2
+                    )}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.binomial?.compensationRequiredKvar ?? Number.NaN,
+                      1
+                    )}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.binomial?.compensatedApparentKva ?? Number.NaN,
+                      1
+                    )}
+                  </td>
                 </tr>
                 <tr className={primaryMethod === "demand-factor" ? styles.dataRowActive : ""}>
                   <td>需要系数法</td>
-                  <td>{formatEngineeringNumber(result.demandFactor?.activePowerKw ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.demandFactor?.reactivePowerKvar ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.demandFactor?.apparentPowerKva ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.demandFactor?.equivalentPowerFactor ?? Number.NaN, 2)}</td>
-                  <td>{formatEngineeringNumber(result.demandFactor?.compensationRequiredKvar ?? Number.NaN, 1)}</td>
-                  <td>{formatEngineeringNumber(result.demandFactor?.compensatedApparentKva ?? Number.NaN, 1)}</td>
+                  <td>
+                    {formatEngineeringNumber(result.demandFactor?.activePowerKw ?? Number.NaN, 1)}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.demandFactor?.reactivePowerKvar ?? Number.NaN,
+                      1
+                    )}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.demandFactor?.apparentPowerKva ?? Number.NaN,
+                      1
+                    )}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.demandFactor?.equivalentPowerFactor ?? Number.NaN,
+                      2
+                    )}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.demandFactor?.compensationRequiredKvar ?? Number.NaN,
+                      1
+                    )}
+                  </td>
+                  <td>
+                    {formatEngineeringNumber(
+                      result.demandFactor?.compensatedApparentKva ?? Number.NaN,
+                      1
+                    )}
+                  </td>
                 </tr>
               </tbody>
             </table>
@@ -804,7 +849,7 @@ export function BinomialDemandLoadTool() {
 export function TransformerSizingLossTool() {
   const initial = TRANSFORMER_SIZING_PRESETS[0].data;
   const [activePresetId, setActivePresetId] = useState<string | null>(
-    TRANSFORMER_SIZING_PRESETS[0].id,
+    TRANSFORMER_SIZING_PRESETS[0].id
   );
   const [apparentRaw, setApparentRaw] = useState(String(initial.apparentLoadKva));
   const [criticalRaw, setCriticalRaw] = useState(String(initial.criticalLoadKva));
@@ -845,7 +890,7 @@ export function TransformerSizingLossTool() {
       customP0Raw,
       customPkRaw,
       customUkRaw,
-    ],
+    ]
   );
 
   const handlePreset = (preset: PresetItem<TransformerSizingInput>) => {
@@ -1203,15 +1248,24 @@ export function TransformerSizingLossTool() {
                 </thead>
                 <tbody>
                   {result.seriesComparison.map((row) => (
-                    <tr className={series === row.series ? styles.dataRowActive : ""} key={row.series}>
+                    <tr
+                      className={series === row.series ? styles.dataRowActive : ""}
+                      key={row.series}
+                    >
                       <td>
                         {row.seriesLabel}
                         {row.starred ? "*" : ""}
                       </td>
                       <td>{row.energyEfficiencyGrade}</td>
-                      <td>{row.available ? formatEngineeringNumber(row.ukPct ?? Number.NaN, 1) : "—"}</td>
-                      <td>{row.available ? formatEngineeringNumber(row.p0W ?? Number.NaN, 0) : "—"}</td>
-                      <td>{row.available ? formatEngineeringNumber(row.pkW ?? Number.NaN, 0) : "—"}</td>
+                      <td>
+                        {row.available ? formatEngineeringNumber(row.ukPct ?? Number.NaN, 1) : "—"}
+                      </td>
+                      <td>
+                        {row.available ? formatEngineeringNumber(row.p0W ?? Number.NaN, 0) : "—"}
+                      </td>
+                      <td>
+                        {row.available ? formatEngineeringNumber(row.pkW ?? Number.NaN, 0) : "—"}
+                      </td>
                       <td>
                         {row.available
                           ? formatEngineeringNumber(row.annualTotalLossKwh ?? Number.NaN, 0)

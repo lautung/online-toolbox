@@ -11,7 +11,7 @@ export function ToolPageActions({ toolId, toolTitle }: { toolId: string; toolTit
   const { favoriteIds } = useSyncExternalStore(
     visitorStore.subscribe,
     visitorStore.getSnapshot,
-    visitorStore.getServerSnapshot,
+    visitorStore.getServerSnapshot
   );
   const favorite = favoriteIds.includes(toolId);
   const reportedSlugRef = useRef<string | null>(null);
@@ -33,5 +33,17 @@ export function ToolPageActions({ toolId, toolTitle }: { toolId: string; toolTit
     visitorStore.toggleFavorite(toolId);
   };
 
-  return <div className="tool-header-actions"><button aria-label={favorite ? `取消收藏 ${toolTitle}` : `收藏 ${toolTitle}`} aria-pressed={favorite} className={`tool-action-button ${favorite ? "is-active" : ""}`} onClick={toggleFavorite} type="button"><Star aria-hidden="true" size={18} weight={favorite ? "fill" : "regular"} /> 收藏</button></div>;
+  return (
+    <div className="tool-header-actions">
+      <button
+        aria-label={favorite ? `取消收藏 ${toolTitle}` : `收藏 ${toolTitle}`}
+        aria-pressed={favorite}
+        className={`tool-action-button ${favorite ? "is-active" : ""}`}
+        onClick={toggleFavorite}
+        type="button"
+      >
+        <Star aria-hidden="true" size={18} weight={favorite ? "fill" : "regular"} /> 收藏
+      </button>
+    </div>
+  );
 }

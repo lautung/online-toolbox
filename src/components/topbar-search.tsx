@@ -67,9 +67,28 @@ export function TopbarSearch() {
   return (
     <form aria-label="全站搜索" className="search-bar" onSubmit={submitSearch} role="search">
       <MagnifyingGlass aria-hidden="true" size={19} />
-      <input aria-keyshortcuts="Control+K Meta+K" aria-label="搜索工具" autoComplete="off" onChange={(event) => setValue(event.target.value)} placeholder={searchPlaceholder} ref={inputRef} spellCheck={false} type="search" value={value} />
+      <input
+        aria-keyshortcuts="Control+K Meta+K"
+        aria-label="搜索工具"
+        autoComplete="off"
+        onChange={(event) => setValue(event.target.value)}
+        placeholder={searchPlaceholder}
+        ref={inputRef}
+        spellCheck={false}
+        type="search"
+        value={value}
+      />
       <kbd className="search-shortcut">Ctrl K</kbd>
-      {value && <button aria-label="清空搜索" className="search-clear" onClick={() => setValue("")} type="button"><X aria-hidden="true" size={14} /></button>}
+      {value && (
+        <button
+          aria-label="清空搜索"
+          className="search-clear"
+          onClick={() => setValue("")}
+          type="button"
+        >
+          <X aria-hidden="true" size={14} />
+        </button>
+      )}
     </form>
   );
 }

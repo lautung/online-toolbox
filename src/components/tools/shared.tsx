@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ClipboardText, DownloadSimple, ShieldCheck, UploadSimple } from "@phosphor-icons/react";
+import {
+  Check,
+  ClipboardText,
+  DownloadSimple,
+  ShieldCheck,
+  UploadSimple,
+} from "@phosphor-icons/react";
 
 export { errorMessage, formatBytes } from "@/lib/format";
 
@@ -26,25 +32,53 @@ export function useObjectUrl(blob: Blob | null): string {
   return url;
 }
 
-export function ToolSurface({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+export function ToolSurface({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="tool-workspace">
-      <div className="tool-workspace-header"><div><h2>{title}</h2><p>{description}</p></div><span className="tool-meta-chip local"><ShieldCheck aria-hidden="true" size={13} /> 本地处理</span></div>
+      <div className="tool-workspace-header">
+        <div>
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </div>
+        <span className="tool-meta-chip local">
+          <ShieldCheck aria-hidden="true" size={13} /> 本地处理
+        </span>
+      </div>
       {children}
     </section>
   );
 }
 
 export function ToolLabel({ children, htmlFor }: { children: React.ReactNode; htmlFor?: string }) {
-  return <label className="tool-label" htmlFor={htmlFor}>{children}</label>;
+  return (
+    <label className="tool-label" htmlFor={htmlFor}>
+      {children}
+    </label>
+  );
 }
 
 export function ToolError({ children }: { children: React.ReactNode }) {
-  return <p className="tool-error" role="alert">{children}</p>;
+  return (
+    <p className="tool-error" role="alert">
+      {children}
+    </p>
+  );
 }
 
 export function ToolSuccess({ children }: { children: React.ReactNode }) {
-  return <p className="tool-success" role="status"><Check aria-hidden="true" size={14} /> {children}</p>;
+  return (
+    <p className="tool-success" role="status">
+      <Check aria-hidden="true" size={14} /> {children}
+    </p>
+  );
 }
 
 export async function copyText(text: string): Promise<void> {
@@ -69,7 +103,7 @@ export const COPY_FAILED_MESSAGE = "复制失败：浏览器未授予剪贴板�
 // node 测试环境（无 DOM，无法派发 click）也能验证降级行为。
 export async function attemptCopy(
   text: string,
-  hooks: { onDone?: () => void; onError?: (message: string) => void } = {},
+  hooks: { onDone?: () => void; onError?: (message: string) => void } = {}
 ): Promise<string> {
   try {
     await copyText(text);
@@ -84,7 +118,15 @@ export async function attemptCopy(
   }
 }
 
-export function CopyButton({ text, onDone, onError }: { text: string; onDone?: () => void; onError?: (message: string) => void }) {
+export function CopyButton({
+  text,
+  onDone,
+  onError,
+}: {
+  text: string;
+  onDone?: () => void;
+  onError?: (message: string) => void;
+}) {
   const [failure, setFailure] = useState("");
   const handleCopy = async () => {
     if (!text) return;
@@ -92,7 +134,9 @@ export function CopyButton({ text, onDone, onError }: { text: string; onDone?: (
   };
   return (
     <>
-      <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button"><ClipboardText aria-hidden="true" size={16} /> 复制结果</button>
+      <button className="secondary-button" disabled={!text} onClick={handleCopy} type="button">
+        <ClipboardText aria-hidden="true" size={16} /> 复制结果
+      </button>
       {failure && <ToolError>{failure}</ToolError>}
     </>
   );
@@ -110,11 +154,44 @@ export function downloadBlob(blob: Blob, filename: string) {
 }
 
 export function DownloadButton({ blob, filename }: { blob: Blob | null; filename: string }) {
-  return <button className="secondary-button" disabled={!blob} onClick={() => blob && downloadBlob(blob, filename)} type="button"><DownloadSimple aria-hidden="true" size={16} /> 下载结果</button>;
+  return (
+    <button
+      className="secondary-button"
+      disabled={!blob}
+      onClick={() => blob && downloadBlob(blob, filename)}
+      type="button"
+    >
+      <DownloadSimple aria-hidden="true" size={16} /> 下载结果
+    </button>
+  );
 }
 
-export function FilePicker({ accept, multiple = false, onChange, label = "选择本地文件" }: { accept?: string; multiple?: boolean; onChange: (files: File[]) => void; label?: string }) {
-  return <label className="file-picker"><input accept={accept} multiple={multiple} onChange={(event) => onChange(Array.from(event.target.files ?? []))} type="file" /><span><UploadSimple aria-hidden="true" size={24} /><strong>{label}</strong><span>文件只在当前浏览器读取，不会上传</span></span></label>;
+export function FilePicker({
+  accept,
+  multiple = false,
+  onChange,
+  label = "选择本地文件",
+}: {
+  accept?: string;
+  multiple?: boolean;
+  onChange: (files: File[]) => void;
+  label?: string;
+}) {
+  return (
+    <label className="file-picker">
+      <input
+        accept={accept}
+        multiple={multiple}
+        onChange={(event) => onChange(Array.from(event.target.files ?? []))}
+        type="file"
+      />
+      <span>
+        <UploadSimple aria-hidden="true" size={24} />
+        <strong>{label}</strong>
+        <span>文件只在当前浏览器读取，不会上传</span>
+      </span>
+    </label>
+  );
 }
 
 export function formatFileName(name: string, suffix: string) {
@@ -137,7 +214,11 @@ export async function loadImage(file: File): Promise<HTMLImageElement> {
   }
 }
 
-export async function canvasToBlob(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
+export async function canvasToBlob(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number
+): Promise<Blob> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, quality));
   if (!blob) throw new Error("当前浏览器无法生成图片结果，请尝试其他格式。");
   return blob;

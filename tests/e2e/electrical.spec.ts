@@ -4,22 +4,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { gotoTool } from "./helpers";
 import { EXECUTOR_MANIFEST } from "../../src/data/executor-manifest";
 
-const ELECTRICAL_SLUGS =
-  EXECUTOR_MANIFEST.find((group) => group.id === "electrical")?.slugs ?? [];
+const ELECTRICAL_SLUGS = EXECUTOR_MANIFEST.find((group) => group.id === "electrical")?.slugs ?? [];
 
 function loadElectricalAvoidedTermsFromGlossary(): string[] {
-  const content = fs.readFileSync(
-    path.resolve(process.cwd(), "GLOSSARY.md"),
-    "utf8"
-  );
-  const extractAvoidedFromSection = (
-    heading: string,
-    blockFilter?: (block: string) => boolean
-  ) => {
+  const content = fs.readFileSync(path.resolve(process.cwd(), "GLOSSARY.md"), "utf8");
+  const extractAvoidedFromSection = (heading: string, blockFilter?: (block: string) => boolean) => {
     const section = content.split(heading)[1]?.split("\n## ")[0] ?? "";
-    const blocks = blockFilter
-      ? section.split("\n\n").filter(blockFilter)
-      : section.split("\n\n");
+    const blocks = blockFilter ? section.split("\n\n").filter(blockFilter) : section.split("\n\n");
     return blocks.flatMap((block) =>
       block.split("\n").flatMap((line) => {
         const match = line.match(/^_Avoid_:\s*(.+)$/);
@@ -37,8 +28,7 @@ function loadElectricalAvoidedTermsFromGlossary(): string[] {
     new Set([
       ...extractAvoidedFromSection(
         "## 电气与结构工程领域",
-        (block) =>
-          block.includes("**供配电系统**") || block.includes("**工程估算**")
+        (block) => block.includes("**供配电系统**") || block.includes("**工程估算**")
       ),
       ...extractAvoidedFromSection("## 强电与电工领域"),
       "施工估算",
@@ -61,14 +51,8 @@ function trackRuntimeErrors(page: Page) {
 
   return {
     assertZeroErrors() {
-      expect(
-        consoleErrors,
-        `Unexpected console.error: ${consoleErrors.join("\n")}`
-      ).toEqual([]);
-      expect(
-        pageErrors,
-        `Unexpected pageerror: ${pageErrors.join("\n")}`
-      ).toEqual([]);
+      expect(consoleErrors, `Unexpected console.error: ${consoleErrors.join("\n")}`).toEqual([]);
+      expect(pageErrors, `Unexpected pageerror: ${pageErrors.join("\n")}`).toEqual([]);
     },
   };
 }
@@ -80,9 +64,7 @@ test.describe("Electrical category E2E verification", () => {
     const tracker = trackRuntimeErrors(page);
 
     await page.goto("/");
-    const sidebarLink = page.locator(
-      '#sidebar-nav a[href="/category/electrical"]'
-    );
+    const sidebarLink = page.locator('#sidebar-nav a[href="/category/electrical"]');
     await expect(sidebarLink).toBeVisible();
     await expect(sidebarLink).toContainText("电气工程");
     await expect(sidebarLink).toContainText("12");
@@ -100,9 +82,7 @@ test.describe("Electrical category E2E verification", () => {
       ).toBeVisible();
     }
 
-    const topbarSearch = page
-      .getByRole("search", { name: "全站搜索" })
-      .getByLabel("搜索工具");
+    const topbarSearch = page.getByRole("search", { name: "全站搜索" }).getByLabel("搜索工具");
     await topbarSearch.fill("滚球法");
     await topbarSearch.press("Enter");
     await expect(page).toHaveURL(/\/search\?q=/);
@@ -130,13 +110,9 @@ test.describe("Electrical category E2E verification", () => {
 
     // 1. 供配电负荷分级与电源配置校核：Tier B-HV 横幅 + 应急与备用隔离红线
     await gotoTool(page, "power-load-classification");
-    await expect(
-      page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
-    ).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "强条与高压红线：" })).toBeVisible();
     await expect(page.getByText("工程估算提示：")).toBeVisible();
-    await expect(
-      page.getByText("不替代正式设计计算书及审图结论")
-    ).toBeVisible();
+    await expect(page.getByText("不替代正式设计计算书及审图结论")).toBeVisible();
     await page.getByRole("button", { name: "混接 / 并列运行" }).click();
     await expect(
       page.locator(".tool-error").filter({ hasText: "违反 GB 55024-2022" })
@@ -146,68 +122,39 @@ test.describe("Electrical category E2E verification", () => {
     await gotoTool(page, "transformer-sizing-loss");
     await page.locator("#tx-cap").fill("750");
     await expect(
-      page
-        .locator(".tool-error")
-        .filter({ hasText: "禁止对非标中间变压器容量做线性插值" })
+      page.locator(".tool-error").filter({ hasText: "禁止对非标中间变压器容量做线性插值" })
     ).toBeVisible();
     await page.getByRole("button", { name: "大容量 1600 kVA 校核" }).click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "1250 kVA" })
-    ).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "1250 kVA" })).toBeVisible();
 
     // 3. 电缆与母线热稳定最小截面校验：t > 5 s 非绝热阻断 + PVC > 300 mm² 自动切换 C
     await gotoTool(page, "thermal-stability-sizing");
-    await expect(
-      page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "大截面 PVC 电缆自动切换 C（>300 mm²）" })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "103" })
-    ).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "强条与高压红线：" })).toBeVisible();
+    await page.getByRole("button", { name: "大截面 PVC 电缆自动切换 C（>300 mm²）" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "103" })).toBeVisible();
     await page.locator("#th-t").fill("6");
-    await expect(
-      page.locator(".tool-error").filter({ hasText: "非绝热" })
-    ).toBeVisible();
+    await expect(page.locator(".tool-error").filter({ hasText: "非绝热" })).toBeVisible();
 
     // 4. 蓄电池组容量与后备时间估算：严禁厂家恒功率曲线插值边界提示
     await gotoTool(page, "battery-backup-sizing");
     await expect(
-      page
-        .getByRole("status")
-        .filter({ hasText: "最终块数与型号须以厂家对应" })
-        .first()
+      page.getByRole("status").filter({ hasText: "最终块数与型号须以厂家对应" }).first()
     ).toBeVisible();
 
     // 5. 柴油发电机容量与启动压降校核：Tier B + 有电梯 >20% 压降红线
     await gotoTool(page, "diesel-generator-sizing");
-    await expect(
-      page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "消防泵全压直接起动越限对照" })
-      .click();
-    await expect(
-      page.locator(".tool-error").filter({ hasText: "20%" }).first()
-    ).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "强条与高压红线：" })).toBeVisible();
+    await page.getByRole("button", { name: "消防泵全压直接起动越限对照" }).click();
+    await expect(page.locator(".tool-error").filter({ hasText: "20%" }).first()).toBeVisible();
 
     // 6. 谐波限值校核与串联电抗率选型：35 kV 未内置表 2 电流限值提示
     await gotoTool(page, "harmonic-reactor-filter");
-    await expect(
-      page.getByRole("alert").filter({ hasText: "强条与高压红线：" })
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "35 kV 母线谐波电压校核（表 2 提示）" })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "表 2" }).first()
-    ).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "强条与高压红线：" })).toBeVisible();
+    await page.getByRole("button", { name: "35 kV 母线谐波电压校核（表 2 提示）" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "表 2" }).first()).toBeVisible();
 
     // 7. Tier C 可折叠公式与条款溯源面板
-    const tierC = page
-      .locator("details")
-      .filter({ hasText: "计算公式、适用边界与依据国标" });
+    const tierC = page.locator("details").filter({ hasText: "计算公式、适用边界与依据国标" });
     await expect(tierC).toBeVisible();
     await tierC.locator("summary").click();
     await expect(tierC).toContainText("GB/T 14549-93");
@@ -222,13 +169,9 @@ test.describe("Electrical category E2E verification", () => {
 
     // 1. 10kV/0.4kV 短路电流标幺值估算 SVG
     await gotoTool(page, "short-circuit-current");
-    const scSvg = page.locator(
-      'svg[aria-label="供配电单线等效电抗与短路节点示意图"]'
-    );
+    const scSvg = page.locator('svg[aria-label="供配电单线等效电抗与短路节点示意图"]');
     await expect(scSvg).toBeVisible();
-    await page
-      .getByRole("button", { name: "10 kV 开关柜进线母线（F1）" })
-      .click();
+    await page.getByRole("button", { name: "10 kV 开关柜进线母线（F1）" }).click();
     await expect(scSvg).toContainText("F1 短路点");
 
     // 亮/暗主题切换验证
@@ -247,28 +190,16 @@ test.describe("Electrical category E2E verification", () => {
 
     // 3. 防雷滚球法 SVG（含 h > hr 截断警示态与 H >= 100 m 边界）
     await gotoTool(page, "lightning-rolling-sphere");
-    const ltSvg = page.locator(
-      'svg[aria-label="防雷滚球法保护范围动态剖面示意图"]'
-    );
+    const ltSvg = page.locator('svg[aria-label="防雷滚球法保护范围动态剖面示意图"]');
     await expect(ltSvg).toBeVisible();
-    await page
-      .getByRole("button", { name: "一类防雷 h > hr 截断警示" })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "截断" })
-    ).toBeVisible();
-    await page
-      .getByRole("button", { name: "超高层 H ≥ 100 m（D=H 复核）" })
-      .click();
-    await expect(
-      page.getByRole("status").filter({ hasText: "D = H" })
-    ).toBeVisible();
+    await page.getByRole("button", { name: "一类防雷 h > hr 截断警示" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "截断" })).toBeVisible();
+    await page.getByRole("button", { name: "超高层 H ≥ 100 m（D=H 复核）" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "D = H" })).toBeVisible();
 
     // 4. 接地极与复合接地网 SVG
     await gotoTool(page, "grounding-resistance");
-    await expect(
-      page.locator('svg[aria-label="接地极与复合接地网几何轮廓示意图"]')
-    ).toBeVisible();
+    await expect(page.locator('svg[aria-label="接地极与复合接地网几何轮廓示意图"]')).toBeVisible();
 
     // 5. 无参跨工具互链（含电气内部及单向跳转至电工工具）
     await gotoTool(page, "harmonic-reactor-filter");
@@ -313,18 +244,15 @@ test.describe("Electrical category E2E verification", () => {
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
       }));
-      expect(
-        overflow.scrollWidth,
-        `${label} overflowed horizontally`
-      ).toBeLessThanOrEqual(overflow.innerWidth);
+      expect(overflow.scrollWidth, `${label} overflowed horizontally`).toBeLessThanOrEqual(
+        overflow.innerWidth
+      );
     };
 
     // 移动端 375×812 全量巡检
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/category/electrical");
-    await expect(page.locator(".directory-grid a.directory-card")).toHaveCount(
-      12
-    );
+    await expect(page.locator(".directory-grid a.directory-card")).toHaveCount(12);
     await assertNoOverflow("mobile /category/electrical");
 
     for (const slug of ELECTRICAL_SLUGS) {
@@ -348,9 +276,7 @@ test.describe("Electrical category E2E verification", () => {
       }
       const bodyText = await page.locator("main").innerText();
       for (const term of avoidedTerms) {
-        expect(bodyText, `${slug} leaked avoided term "${term}"`).not.toContain(
-          term
-        );
+        expect(bodyText, `${slug} leaked avoided term "${term}"`).not.toContain(term);
       }
     }
 
@@ -380,9 +306,7 @@ test.describe("Electrical category E2E verification", () => {
   test("static export isolates electrical implementation chunks from non-electrical pages (0 B leak)", () => {
     const outDir = path.resolve(process.cwd(), "out");
     const chunksDir = path.join(outDir, "_next", "static", "chunks");
-    const chunkFiles = fs
-      .readdirSync(chunksDir)
-      .filter((file) => file.endsWith(".js"));
+    const chunkFiles = fs.readdirSync(chunksDir).filter((file) => file.endsWith(".js"));
 
     const electricalImplChunks = chunkFiles.filter((file) => {
       const content = fs.readFileSync(path.join(chunksDir, file), "utf8");
@@ -409,9 +333,7 @@ test.describe("Electrical category E2E verification", () => {
 
     for (const relPath of nonElectricalHtmlPages) {
       const html = fs.readFileSync(path.join(outDir, relPath), "utf8");
-      const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map(
-        (match) => match[1]
-      );
+      const scripts = [...html.matchAll(/src="([^"]+\.js)"/g)].map((match) => match[1]);
       for (const chunk of electricalImplChunks) {
         expect(
           scripts.some((src) => src.includes(chunk)),

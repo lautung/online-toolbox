@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  CheckCircle,
-  ShieldWarning,
-  Warning,
-} from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, ShieldWarning, Warning } from "@phosphor-icons/react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -26,18 +21,10 @@ interface EngineeringWorkspaceProps {
 }
 
 /** 工程工作区主题隔离根容器（电气工程 #0284c7，结构工程 #9a3412）。 */
-export function EngineeringWorkspace({
-  domain,
-  children,
-  className,
-}: EngineeringWorkspaceProps) {
+export function EngineeringWorkspace({ domain, children, className }: EngineeringWorkspaceProps) {
   const domainClass =
-    domain === "structural"
-      ? styles.workspaceStructural
-      : styles.workspaceElectrical;
-  const classes = [styles.workspaceRoot, domainClass, className]
-    .filter(Boolean)
-    .join(" ");
+    domain === "structural" ? styles.workspaceStructural : styles.workspaceElectrical;
+  const classes = [styles.workspaceRoot, domainClass, className].filter(Boolean).join(" ");
   return (
     <div className={classes} data-engineering-domain={domain}>
       {children}
@@ -85,11 +72,7 @@ export function PresetBar<T>({
 }
 
 /** 三级分级告警栈：danger 复用全站 <ToolError>，warn 琥珀提示，ok 绿色通过卡片。 */
-export function AlertStack({
-  alerts,
-}: {
-  alerts: readonly EngineeringAlert[];
-}) {
+export function AlertStack({ alerts }: { alerts: readonly EngineeringAlert[] }) {
   if (alerts.length === 0) return null;
   return (
     <div className={styles.alertStack}>
@@ -105,11 +88,7 @@ export function AlertStack({
         const cls = alert.level === "warn" ? styles.alertWarn : styles.alertOk;
         const Icon = alert.level === "warn" ? Warning : CheckCircle;
         return (
-          <div
-            className={`${styles.alertBox} ${cls}`}
-            key={alert.id}
-            role="status"
-          >
+          <div className={`${styles.alertBox} ${cls}`} key={alert.id} role="status">
             <Icon aria-hidden="true" className={styles.alertIcon} size={16} />
             <div>
               <strong>{alert.title}：</strong>
@@ -151,27 +130,17 @@ interface TierBComplianceBannerProps {
 }
 
 /** Tier B：可配置强条红线横幅（用于高压供配电安全与结构通用规范底线工具顶部）。 */
-export function TierBComplianceBanner({
-  domain,
-  title,
-  children,
-}: TierBComplianceBannerProps) {
-  const defaultTitle =
-    domain === "electrical" ? "强条与高压红线：" : "通用规范红线：";
+export function TierBComplianceBanner({ domain, title, children }: TierBComplianceBannerProps) {
+  const defaultTitle = domain === "electrical" ? "强条与高压红线：" : "通用规范红线：";
   return (
     <div className={styles.safetyBannerB} role="alert">
-      <ShieldWarning
-        aria-hidden="true"
-        className={styles.alertIcon}
-        size={20}
-      />
+      <ShieldWarning aria-hidden="true" className={styles.alertIcon} size={20} />
       <div>
         <strong>{title ?? defaultTitle}</strong>
         {children ??
           (domain === "electrical" ? (
             <>
-              严禁应急电源与备用电源并列运行；严禁借用或断开
-              PEN；共用接地电阻须取各系统最小值（
+              严禁应急电源与备用电源并列运行；严禁借用或断开 PEN；共用接地电阻须取各系统最小值（
               <code>GB 55024-2022</code>
               ），本工具仅作供配电系统方案估算，不覆盖高压输变电及全网仿真整定。
             </>
@@ -237,12 +206,7 @@ interface ResultMetricCardProps {
 }
 
 /** 统一主结论指标卡（大号主指标 + 3 格辅助指标）。 */
-export function ResultMetricCard({
-  label,
-  value,
-  badge,
-  subMetrics,
-}: ResultMetricCardProps) {
+export function ResultMetricCard({ label, value, badge, subMetrics }: ResultMetricCardProps) {
   return (
     <div className={styles.heroCard}>
       <div className={styles.heroMetricRow}>
@@ -265,11 +229,7 @@ export function ResultMetricCard({
 }
 
 /** 无参跨工具互链按钮组（严格剥离 query string 与 fragment）。 */
-export function RelatedToolLinks({
-  links,
-}: {
-  links: readonly RelatedToolLinkItem[];
-}) {
+export function RelatedToolLinks({ links }: { links: readonly RelatedToolLinkItem[] }) {
   if (links.length === 0) return null;
   return (
     <div className={styles.relatedRow}>

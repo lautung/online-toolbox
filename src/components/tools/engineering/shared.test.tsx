@@ -1,6 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import type { EngineeringAlert, PresetItem, RelatedToolLinkItem, StandardRef } from "@/lib/engineering/common";
+import type {
+  EngineeringAlert,
+  PresetItem,
+  RelatedToolLinkItem,
+  StandardRef,
+} from "@/lib/engineering/common";
 import {
   AlertStack,
   EngineeringWorkspace,
@@ -43,13 +48,13 @@ describe("engineering/shared components", () => {
         <TierBComplianceBanner domain="electrical" />
         <TierADisclaimer domain="electrical" />
         <TierCStandardDetails formulas={formulas} references={references} />
-      </EngineeringWorkspace>,
+      </EngineeringWorkspace>
     );
     const structuralHtml = renderToStaticMarkup(
       <EngineeringWorkspace domain="structural">
         <TierBComplianceBanner domain="structural" />
         <TierADisclaimer domain="structural" />
-      </EngineeringWorkspace>,
+      </EngineeringWorkspace>
     );
 
     expect(electricalHtml).toContain('data-engineering-domain="electrical"');
@@ -67,11 +72,11 @@ describe("engineering/shared components", () => {
           严禁超筋脆性破坏。
         </TierBComplianceBanner>
         <TierCStandardDetails defaultOpen formulas={formulas} references={references} />
-      </EngineeringWorkspace>,
+      </EngineeringWorkspace>
     );
     expect(customBannerHtml).toContain("自定义强条：");
     expect(customBannerHtml).toContain("严禁超筋脆性破坏。");
-    expect(customBannerHtml).toContain("open=\"\"");
+    expect(customBannerHtml).toContain('open=""');
 
     for (const html of [electricalHtml, structuralHtml]) {
       for (const term of AVOIDED_ENGINEERING_TERMS) {
@@ -110,7 +115,7 @@ describe("engineering/shared components", () => {
         />
         <AlertStack alerts={alerts} />
         <RelatedToolLinks links={links} />
-      </EngineeringWorkspace>,
+      </EngineeringWorkspace>
     );
 
     expect(html).toContain('aria-pressed="true"');

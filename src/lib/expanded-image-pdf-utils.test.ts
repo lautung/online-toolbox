@@ -45,13 +45,30 @@ describe("expanded image and PDF pure utilities", () => {
   it("creates evenly spaced grid cells", () => {
     const cells = createGridCells(900, 600, 3, 2, 10);
     expect(cells).toHaveLength(6);
-    expect(cells[0]).toMatchObject({ row: 0, column: 0, x: 0, y: 0, width: (900 - 20) / 3, height: (600 - 10) / 2 });
+    expect(cells[0]).toMatchObject({
+      row: 0,
+      column: 0,
+      x: 0,
+      y: 0,
+      width: (900 - 20) / 3,
+      height: (600 - 10) / 2,
+    });
     expect(cells[5]).toMatchObject({ row: 1, column: 2 });
     expect(() => createGridCells(100, 100, 3, 3, 50)).toThrow("网格间距过大");
   });
 
   it("calculates vertical and horizontal long-image placements", () => {
-    expect(calculateLongImageLayout([{ width: 100, height: 80 }, { width: 60, height: 120 }], "vertical", 10, "center")).toEqual({
+    expect(
+      calculateLongImageLayout(
+        [
+          { width: 100, height: 80 },
+          { width: 60, height: 120 },
+        ],
+        "vertical",
+        10,
+        "center"
+      )
+    ).toEqual({
       width: 100,
       height: 210,
       placements: [
@@ -59,11 +76,27 @@ describe("expanded image and PDF pure utilities", () => {
         { index: 1, x: 20, y: 90, width: 60, height: 120 },
       ],
     });
-    expect(calculateLongImageLayout([{ width: 100, height: 80 }, { width: 60, height: 120 }], "horizontal", 10, "end").height).toBe(120);
+    expect(
+      calculateLongImageLayout(
+        [
+          { width: 100, height: 80 },
+          { width: 60, height: 120 },
+        ],
+        "horizontal",
+        10,
+        "end"
+      ).height
+    ).toBe(120);
   });
 
   it("creates escaped SVG placeholders and data URIs", () => {
-    const svg = createPlaceholderSvg({ width: 320, height: 180, background: "#1266f5", foreground: "#fff", text: "<demo> & ready" });
+    const svg = createPlaceholderSvg({
+      width: 320,
+      height: 180,
+      background: "#1266f5",
+      foreground: "#fff",
+      text: "<demo> & ready",
+    });
     expect(svg).toContain('width="320"');
     expect(svg).toContain("&lt;demo&gt; &amp; ready");
     expect(textToDataUri(svg)).toMatch(/^data:image\/svg\+xml;charset=utf-8,/u);

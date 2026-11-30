@@ -72,7 +72,9 @@ describe("solveBreakerRcdSelection", () => {
     expect(trunk.breakerType).toBe("MCCB");
     expect(trunk.rcdRecommendation).toBe("selective-delayed");
     expect(trunk.overallSeverity).toBe("danger");
-    expect(trunk.alerts.some((a) => a.level === "danger" && a.id === "rcd-trunk-over-125")).toBe(true);
+    expect(trunk.alerts.some((a) => a.level === "danger" && a.id === "rcd-trunk-over-125")).toBe(
+      true
+    );
 
     const acb = solveBreakerRcdSelection({
       phase: "three",
@@ -183,7 +185,9 @@ describe("solveMotorStarDelta", () => {
 
     expect(heavy.valid).toBe(true);
     expect(heavy.overallSeverity).toBe("danger");
-    expect(heavy.alerts.some((a) => a.level === "danger" && a.id === "heavy-load-forbidden")).toBe(true);
+    expect(heavy.alerts.some((a) => a.level === "danger" && a.id === "heavy-load-forbidden")).toBe(
+      true
+    );
     expect(heavy.alerts.some((a) => a.id === "relay-phase-winding-note")).toBe(true);
   });
 
@@ -313,6 +317,8 @@ describe("evaluateSwitchWiring", () => {
     expect(fault.lampAHasLivePotential).toBe(true);
     expect(fault.lampBHasLivePotential).toBe(true);
     expect(fault.overallSeverity).toBe("danger");
-    expect(fault.alerts.some((a) => a.level === "danger" && a.id === "fault-neutral-switched")).toBe(true);
+    expect(
+      fault.alerts.some((a) => a.level === "danger" && a.id === "fault-neutral-switched")
+    ).toBe(true);
   });
 });

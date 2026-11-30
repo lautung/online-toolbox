@@ -48,9 +48,7 @@ function isValidIsoDate(value: string): boolean {
   const day = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
   return (
-    date.getUTCFullYear() === year &&
-    date.getUTCMonth() === month - 1 &&
-    date.getUTCDate() === day
+    date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
   );
 }
 
@@ -172,7 +170,9 @@ export function parseChangelog(markdown: string): ParsedChangelog {
 
       const match = RELEASE_HEADING_PATTERN.exec(trimmed);
       if (!match) {
-        errors.push(`第 ${lineNumber} 行版本标题格式无效（应为 "## [x.y.z] - YYYY-MM-DD"）：${trimmed}`);
+        errors.push(
+          `第 ${lineNumber} 行版本标题格式无效（应为 "## [x.y.z] - YYYY-MM-DD"）：${trimmed}`
+        );
         currentEntry = null;
         continue;
       }
@@ -204,7 +204,9 @@ export function parseChangelog(markdown: string): ParsedChangelog {
     if (trimmed.startsWith("### ")) {
       const kind = trimmed.slice(4).trim() as ChangelogSectionKind;
       if (!VALID_SECTIONS.has(kind)) {
-        errors.push(`版本 ${currentEntry.version} 包含不支持的分组标题「${kind}」（仅允许：新增 / 优化 / 修复）`);
+        errors.push(
+          `版本 ${currentEntry.version} 包含不支持的分组标题「${kind}」（仅允许：新增 / 优化 / 修复）`
+        );
         currentSection = null;
         continue;
       }
@@ -285,7 +287,7 @@ export function validateChangelog(markdown: string, expectedVersion: string): st
 
   if (entries[0].version !== expectedVersion) {
     allErrors.push(
-      `package.json 版本号 (${expectedVersion}) 与 CHANGELOG.md 最新条目 (${entries[0].version}) 不一致`,
+      `package.json 版本号 (${expectedVersion}) 与 CHANGELOG.md 最新条目 (${entries[0].version}) 不一致`
     );
   }
 

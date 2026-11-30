@@ -1,7 +1,4 @@
-import {
-  COPPER_PVC_B1_30C_OPTIONS,
-  type ConductorB1Entry,
-} from "./cable";
+import { COPPER_PVC_B1_30C_OPTIONS, type ConductorB1Entry } from "./cable";
 import {
   overallAlertSeverity,
   parsePositiveNumber,
@@ -20,12 +17,7 @@ import {
 // ============================================================================
 
 export type BreakerLoadScenario =
-  | "resistive"
-  | "lighting"
-  | "socket-wet"
-  | "direct-motor"
-  | "transformer-welder"
-  | "trunk-feeder";
+  "resistive" | "lighting" | "socket-wet" | "direct-motor" | "transformer-welder" | "trunk-feeder";
 
 export type BreakerDeviceType = "MCB" | "MCCB" | "ACB";
 export type RcdRecommendation = "30mA-instant" | "selective-delayed" | "optional";
@@ -226,10 +218,12 @@ function lookupQuickIz(sizeMm2: number, phase: PhaseMode): number | null {
   return phase === "single" ? row.singleIzA : row.threeIzA;
 }
 
-function resolvePreferredIn(ib: number, manualInA: number | null): { inA: number | null; type: BreakerDeviceType } {
+function resolvePreferredIn(
+  ib: number,
+  manualInA: number | null
+): { inA: number | null; type: BreakerDeviceType } {
   if (manualInA !== null && Number.isFinite(manualInA) && manualInA > 0) {
-    const type: BreakerDeviceType =
-      manualInA <= 125 ? "MCB" : manualInA <= 630 ? "MCCB" : "ACB";
+    const type: BreakerDeviceType = manualInA <= 125 ? "MCB" : manualInA <= 630 ? "MCCB" : "ACB";
     return { inA: manualInA, type };
   }
   for (const rating of ALL_PREFERRED_BREAKER_RATINGS) {
@@ -292,15 +286,15 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
 
   const { inA, type } = resolvePreferredIn(ib, input.manualInA);
   const magneticRangeLabel = magneticRangeForCurve(recommendedCurve, type);
-  const suggestMotorStarDelta =
-    input.loadScenario === "direct-motor" || recommendedCurve === "D";
+  const suggestMotorStarDelta = input.loadScenario === "direct-motor" || recommendedCurve === "D";
 
   if (type === "ACB" && inA === null) {
     alerts.push({
       id: "acb-over-630",
       level: "warn",
       title: `计算电流 Ib (${ib} A) > 630 A，需改用 ACB 框架断路器`,
-      detail: "常规 MCB（6–125 A）与 MCCB（160–630 A）已无法覆盖，应按 GB/T 14048.2-2020 选用 800–6300 A 框架断路器（ACB），并由设计院核算短路分断能力与母线排规格。",
+      detail:
+        "常规 MCB（6–125 A）与 MCCB（160–630 A）已无法覆盖，应按 GB/T 14048.2-2020 选用 800–6300 A 框架断路器（ACB），并由设计院核算短路分断能力与母线排规格。",
     });
   }
 
@@ -318,7 +312,8 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
         id: "in-gt-iz",
         level: "danger",
         title: `保护失配红线：In (${inA} A) > 导线载流量 Iz (${iz} A)`,
-        detail: "违反 GB 50054-2011 第 6.3.3 条 Ib ≤ In ≤ Iz：线路长期过载发热而断路器不脱扣，请增大导线标称截面或降低断路器整定电流。",
+        detail:
+          "违反 GB 50054-2011 第 6.3.3 条 Ib ≤ In ≤ Iz：线路长期过载发热而断路器不脱扣，请增大导线标称截面或降低断路器整定电流。",
       });
     } else {
       coexistsIbInIz = true;
@@ -337,14 +332,16 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
         id: "rcd-trunk-over-125",
         level: "danger",
         title: "大电流干线（> 125 A）禁止装设 30 mA 瞬时漏保",
-        detail: "GB/T 13955-2017 指出干线固有对地泄漏电流必然导致 30 mA 瞬时漏保误跳闸；干线应改用 100–300 mA（0.1–0.3 s 延时）选择型 RCD，在末端支路分设 ≤ 30 mA 瞬时型形成级差配合。",
+        detail:
+          "GB/T 13955-2017 指出干线固有对地泄漏电流必然导致 30 mA 瞬时漏保误跳闸；干线应改用 100–300 mA（0.1–0.3 s 延时）选择型 RCD，在末端支路分设 ≤ 30 mA 瞬时型形成级差配合。",
       });
     } else {
       alerts.push({
         id: "rcd-trunk-selective",
         level: "warn",
         title: "干线（> 125 A）漏保须采用分级延时配合",
-        detail: "若干线设置火灾或接地故障漏电保护，请选用 100–300 mA 且带 0.1–0.3 s 延时的选择型 RCD，严禁装设 30 mA 瞬时型。",
+        detail:
+          "若干线设置火灾或接地故障漏电保护，请选用 100–300 mA 且带 0.1–0.3 s 延时的选择型 RCD，严禁装设 30 mA 瞬时型。",
       });
     }
   } else if (input.requireRcd30mA) {
@@ -354,7 +351,8 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
       id: "rcd-30ma-ok",
       level: "ok",
       title: "末端电击附加防护：配置 ≤ 30 mA 瞬时型 RCD / RCBO",
-      detail: "符合 GB 51348-2019 第 7.5.5 条与 GB/T 16916.1/16917.1（IΔn0 = 15 mA 不动作，5 IΔn 下 ≤ 0.04 s 分断）；注意 RCD 仅作附加防护，不可替代 PE 保护接地（GB 50054-2011 第 5.1.12 条）。",
+      detail:
+        "符合 GB 51348-2019 第 7.5.5 条与 GB/T 16916.1/16917.1（IΔn0 = 15 mA 不动作，5 IΔn 下 ≤ 0.04 s 分断）；注意 RCD 仅作附加防护，不可替代 PE 保护接地（GB 50054-2011 第 5.1.12 条）。",
     });
   } else if (input.loadScenario === "socket-wet") {
     rcdRecommendation = "30mA-instant";
@@ -363,7 +361,8 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
       id: "rcd-socket-mandatory",
       level: "danger",
       title: "插座/潮湿/手持回路必须配置 ≤ 30 mA RCD",
-      detail: "依据 GB 51348-2019 第 7.5.5 条强制规定，家用电器及插座、手持/移动/室外设备末端回路须设置 ≤ 30 mA 剩余电流保护。",
+      detail:
+        "依据 GB 51348-2019 第 7.5.5 条强制规定，家用电器及插座、手持/移动/室外设备末端回路须设置 ≤ 30 mA 剩余电流保护。",
     });
   }
 
@@ -372,14 +371,16 @@ export function solveBreakerRcdSelection(input: BreakerRcdInput): BreakerRcdResu
       id: "direct-motor-thermal-relay",
       level: "warn",
       title: "直接起动电机请配合热继电器做过载保护",
-      detail: "D 型断路器仅承担短路与起动涌流避让，无法替代电机精确过载热保护；请配合热继电器整定，若功率较大需评估星三角降压起动（详见「三相电机与星三角起动」）。",
+      detail:
+        "D 型断路器仅承担短路与起动涌流避让，无法替代电机精确过载热保护；请配合热继电器整定，若功率较大需评估星三角降压起动（详见「三相电机与星三角起动」）。",
     });
   } else if (recommendedCurve === "D") {
     alerts.push({
       id: "d-curve-sensitivity",
       level: "warn",
       title: "D 型曲线瞬时脱扣门槛高（10–20 In），需核对末端短路灵敏度",
-      detail: "依据 GB 50054-2011 第 6.2.4 条，回路末端最小短路电流须 ≥ 1.3 倍瞬时脱扣上限电流；长距离配电务必核查短路阻抗，电机负荷应另配热继电器。",
+      detail:
+        "依据 GB 50054-2011 第 6.2.4 条，回路末端最小短路电流须 ≥ 1.3 倍瞬时脱扣上限电流；长距离配电务必核查短路阻抗，电机负荷应另配热继电器。",
     });
   }
 
@@ -454,7 +455,9 @@ export interface MotorStarDeltaResult {
   readonly overallSeverity: AlertLevel;
 }
 
-const CONTACTOR_AC3_FRAMES = [9, 12, 18, 25, 32, 38, 40, 50, 65, 80, 95, 115, 150, 170, 205, 245, 300, 400, 500, 630] as const;
+const CONTACTOR_AC3_FRAMES = [
+  9, 12, 18, 25, 32, 38, 40, 50, 65, 80, 95, 115, 150, 170, 205, 245, 300, 400, 500, 630,
+] as const;
 
 function pickContactorFrame(currentA: number): number | null {
   for (const frame of CONTACTOR_AC3_FRAMES) {
@@ -625,7 +628,8 @@ export function solveMotorStarDelta(input: MotorStarDeltaInput): MotorStarDeltaR
       id: "heavy-load-forbidden",
       level: "danger",
       title: "重载起动工况严禁采用星三角（Y-Δ）降压起动",
-      detail: "Y-Δ 起动转矩仅剩全压起动的 1/3（33.3%），带载或重载机械（如破碎机、满载输送机、活塞压缩机）极易堵转烧毁绕组；请改用软起动器或变频器。",
+      detail:
+        "Y-Δ 起动转矩仅剩全压起动的 1/3（33.3%），带载或重载机械（如破碎机、满载输送机、活塞压缩机）极易堵转烧毁绕组；请改用软起动器或变频器。",
     });
   }
 
@@ -633,7 +637,8 @@ export function solveMotorStarDelta(input: MotorStarDeltaInput): MotorStarDeltaR
     id: "star-delta-light-load-only",
     level: "warn",
     title: "仅适用于空载/轻载且额定 Δ 接法电机",
-    detail: "星三角起动要求电机铭牌在 380 V 下为三角形（Δ）接法且引出 6 根绕组端子；起动转矩同步降至全压的 1/3，仅适合离心泵、风机等空载或轻载起动。",
+    detail:
+      "星三角起动要求电机铭牌在 380 V 下为三角形（Δ）接法且引出 6 根绕组端子；起动转矩同步降至全压的 1/3，仅适合离心泵、风机等空载或轻载起动。",
   });
 
   if (input.relayPlacement === "phase-winding") {
@@ -657,7 +662,8 @@ export function solveMotorStarDelta(input: MotorStarDeltaInput): MotorStarDeltaR
       id: "dol-range-note",
       level: "warn",
       title: `当前全压起动倍数 ${dolMultiplier} IN 超出常见 5–7 IN 区间`,
-      detail: "常规鼠笼式三相异步电动机全压直接起动电流约为额定电流 IN 的 5–7 倍，具体以电机样本或实测堵转电流为准。",
+      detail:
+        "常规鼠笼式三相异步电动机全压直接起动电流约为额定电流 IN 的 5–7 倍，具体以电机样本或实测堵转电流为准。",
     });
   }
 
@@ -692,10 +698,7 @@ export function solveMotorStarDelta(input: MotorStarDeltaInput): MotorStarDeltaR
 // ============================================================================
 
 export type SwitchTopologyId =
-  | "single-1gang"
-  | "two-way-1gang"
-  | "multi-way-3loc"
-  | "two-way-2gang";
+  "single-1gang" | "two-way-1gang" | "multi-way-3loc" | "two-way-2gang";
 
 export interface SwitchTopologyMeta {
   readonly id: SwitchTopologyId;
@@ -938,5 +941,3 @@ export function evaluateSwitchWiring(input: SwitchWiringInput): SwitchWiringResu
     overallSeverity: overallAlertSeverity(alerts),
   };
 }
-
-

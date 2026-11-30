@@ -17,10 +17,7 @@ function firstInput(html: string): string {
 }
 
 function hasAttr(tag: string, name: string, value?: string): boolean {
-  const pattern = new RegExp(
-    "\\s" + name + '="' + (value ?? '[^"]*') + '"',
-    "i",
-  );
+  const pattern = new RegExp("\\s" + name + '="' + (value ?? '[^"]*') + '"', "i");
   return pattern.test(tag);
 }
 
@@ -35,7 +32,7 @@ describe("form control accessibility and input ergonomics", () => {
 
   it("applies the same input ergonomics to the labelled directory filter", () => {
     const html = renderToStaticMarkup(
-      <DirectoryClient description="图片工具" heading="图片工具" tools={[]} />,
+      <DirectoryClient description="图片工具" heading="图片工具" tools={[]} />
     );
     const input = firstInput(html);
 

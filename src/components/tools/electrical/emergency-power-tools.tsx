@@ -21,11 +21,7 @@ import {
   type UpsEpsSizingInput,
   type UpsEpsTopology,
 } from "@/lib/electrical/emergency-power";
-import {
-  formatEngineeringNumber,
-  parseField,
-  type PresetItem,
-} from "@/lib/engineering/common";
+import { formatEngineeringNumber, parseField, type PresetItem } from "@/lib/engineering/common";
 import styles from "../engineering/engineering.module.css";
 import {
   AlertStack,
@@ -81,7 +77,7 @@ export function UpsEpsSizingTool() {
       epsMotorKwRaw,
       epsMultRaw,
       epsOverloadRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveUpsEpsSizing(parsedInput), [parsedInput]);
@@ -102,7 +98,10 @@ export function UpsEpsSizingTool() {
 
   const meterRatioPct =
     systemType === "eps" && result.epsSurgeRatio !== null
-      ? Math.min(100, Math.max(0, (result.epsSurgeRatio / (parseField(epsOverloadRaw) || 1.2)) * 100))
+      ? Math.min(
+          100,
+          Math.max(0, (result.epsSurgeRatio / (parseField(epsOverloadRaw) || 1.2)) * 100)
+        )
       : Math.min(100, Math.max(0, result.faultLoadRatePct ?? 0));
   const meterToneClass =
     systemType === "eps"
@@ -211,7 +210,9 @@ export function UpsEpsSizingTool() {
             </div>
 
             <div>
-              <ToolLabel htmlFor="ups-pf">输出功率因数 cosφ（高频机 0.9–1.0 / 工频及 EPS 0.8）</ToolLabel>
+              <ToolLabel htmlFor="ups-pf">
+                输出功率因数 cosφ（高频机 0.9–1.0 / 工频及 EPS 0.8）
+              </ToolLabel>
               <input
                 className="tool-input"
                 id="ups-pf"
@@ -474,7 +475,9 @@ export function UpsEpsSizingTool() {
                       <td>{row.perUnitKva ?? "超限"}</td>
                       <td>{row.totalInstalledKva ?? "—"}</td>
                       <td>{formatEngineeringNumber(row.normalLoadRatePct ?? Number.NaN, 1)}%</td>
-                      <td>{formatEngineeringNumber(row.singleFaultLoadRatePct ?? Number.NaN, 1)}%</td>
+                      <td>
+                        {formatEngineeringNumber(row.singleFaultLoadRatePct ?? Number.NaN, 1)}%
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -525,9 +528,7 @@ export function UpsEpsSizingTool() {
 
 export function BatteryBackupSizingTool() {
   const initial = BATTERY_BACKUP_PRESETS[0].data;
-  const [activePresetId, setActivePresetId] = useState<string | null>(
-    BATTERY_BACKUP_PRESETS[0].id,
-  );
+  const [activePresetId, setActivePresetId] = useState<string | null>(BATTERY_BACKUP_PRESETS[0].id);
   const [loadPowerRaw, setLoadPowerRaw] = useState(String(initial.loadPowerKw));
   const [dcVoltageRaw, setDcVoltageRaw] = useState(String(initial.dcVoltageV));
   const [invEffRaw, setInvEffRaw] = useState(String(initial.inverterEfficiency));
@@ -537,7 +538,7 @@ export function BatteryBackupSizingTool() {
   const [ambientTempRaw, setAmbientTempRaw] = useState(String(initial.ambientTempC));
   const [agingFactorRaw, setAgingFactorRaw] = useState(String(initial.agingFactor));
   const [dischargeFactorRaw, setDischargeFactorRaw] = useState(
-    String(initial.dischargeCapacityFactor),
+    String(initial.dischargeCapacityFactor)
   );
   const [parallelRaw, setParallelRaw] = useState(String(initial.parallelStrings));
 
@@ -565,7 +566,7 @@ export function BatteryBackupSizingTool() {
       agingFactorRaw,
       dischargeFactorRaw,
       parallelRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveBatteryBackupSizing(parsedInput), [parsedInput]);
@@ -914,8 +915,8 @@ export function BatteryBackupSizingTool() {
                 <tr>
                   <td>每组串联只数 × 并联组数</td>
                   <td>
-                    {result.seriesCount ?? "—"} 只({cellVoltage}V) × {result.parallelStrings} 组 = 共{" "}
-                    {result.totalBatteryCount ?? "—"} 只
+                    {result.seriesCount ?? "—"} 只({cellVoltage}V) × {result.parallelStrings} 组 =
+                    共 {result.totalBatteryCount ?? "—"} 只
                   </td>
                 </tr>
                 <tr>
@@ -951,9 +952,7 @@ export function BatteryBackupSizingTool() {
           <div className="tool-actions">
             <CopyButton text={copyText} />
             <RelatedToolLinks
-              links={[
-                { href: "/tools/ups-eps-sizing", label: "UPS/EPS 容量选型与冗余" },
-              ]}
+              links={[{ href: "/tools/ups-eps-sizing", label: "UPS/EPS 容量选型与冗余" }]}
             />
           </div>
         </div>
@@ -989,7 +988,7 @@ export function BatteryBackupSizingTool() {
 export function DieselGeneratorSizingTool() {
   const initial = DIESEL_GENERATOR_PRESETS[0].data;
   const [activePresetId, setActivePresetId] = useState<string | null>(
-    DIESEL_GENERATOR_PRESETS[0].id,
+    DIESEL_GENERATOR_PRESETS[0].id
   );
   const [steadyKwRaw, setSteadyKwRaw] = useState(String(initial.steadyActiveKw));
   const [steadyPfRaw, setSteadyPfRaw] = useState(String(initial.steadyPowerFactor));
@@ -999,7 +998,7 @@ export function DieselGeneratorSizingTool() {
   const [tempRaw, setTempRaw] = useState(String(initial.ambientTempC));
   const [customDeratingRaw, setCustomDeratingRaw] = useState(String(initial.customDeratingFactor));
   const [capacityMode, setCapacityMode] = useState<GeneratorCapacityMode>(
-    initial.generatorCapacityMode,
+    initial.generatorCapacityMode
   );
   const [selectedKvaRaw, setSelectedKvaRaw] = useState(String(initial.selectedGeneratorKva));
   const [maxMotorKwRaw, setMaxMotorKwRaw] = useState(String(initial.maxMotorKw));
@@ -1040,7 +1039,7 @@ export function DieselGeneratorSizingTool() {
       startingMethod,
       hasElevator,
       xdPrimeRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveDieselGeneratorSizing(parsedInput), [parsedInput]);
@@ -1086,8 +1085,10 @@ export function DieselGeneratorSizingTool() {
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 51348-2019</code> 第 6.1.3 条与 <code>GB 55024-2022</code>：全电压启动最大笼型电机时，含电梯负荷母线瞬态压降{" "}
-        <code>Δu ≤ 20%</code>（电压 ≥ 80%），无电梯负荷 <code>Δu ≤ 25%</code>（电压 ≥ 75%）；消防与非消防共用柴发须分设消防专用回路且火灾时切除非消防负荷。
+        依据 <code>GB 51348-2019</code> 第 6.1.3 条与 <code>GB 55024-2022</code>
+        ：全电压启动最大笼型电机时，含电梯负荷母线瞬态压降 <code>Δu ≤ 20%</code>（电压 ≥
+        80%），无电梯负荷 <code>Δu ≤ 25%</code>（电压 ≥
+        75%）；消防与非消防共用柴发须分设消防专用回路且火灾时切除非消防负荷。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -1281,7 +1282,7 @@ export function DieselGeneratorSizingTool() {
                 />
                 <div className={styles.quickChipsRow}>
                   {STANDARD_DIESEL_GENERATOR_CAPACITIES_KVA.filter(
-                    (c) => c >= 200 && c <= 1250,
+                    (c) => c >= 200 && c <= 1250
                   ).map((cap) => (
                     <button
                       className={`${styles.quickChip} ${Number(selectedKvaRaw) === cap ? styles.quickChipActive : ""}`}
@@ -1437,9 +1438,7 @@ export function DieselGeneratorSizingTool() {
 
           <div className={styles.meterWrap}>
             <div className={styles.meterHeader}>
-              <span>
-                瞬态母线压降位置（强条红线 {result.allowedDropLimitPct}%）
-              </span>
+              <span>瞬态母线压降位置（强条红线 {result.allowedDropLimitPct}%）</span>
               <strong>{formatEngineeringNumber(result.transientDropPct ?? Number.NaN, 1)}%</strong>
             </div>
             <div className={styles.meterTrack}>

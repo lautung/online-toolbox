@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  ArrowRight,
-  CheckCircle,
-  ShieldWarning,
-  Warning,
-} from "@phosphor-icons/react";
+import { ArrowRight, CheckCircle, ShieldWarning, Warning } from "@phosphor-icons/react";
 import Link from "next/link";
 import type {
   ElectricianAlert,
@@ -52,11 +47,7 @@ export function PresetBar<T>({
 }
 
 /** 三级分级告警栈：danger 复用全站 <ToolError>，warn 琥珀提示，ok 绿色通过卡片。 */
-export function AlertStack({
-  alerts,
-}: {
-  alerts: readonly ElectricianAlert[];
-}) {
+export function AlertStack({ alerts }: { alerts: readonly ElectricianAlert[] }) {
   if (alerts.length === 0) return null;
   return (
     <div className={styles.alertStack}>
@@ -72,11 +63,7 @@ export function AlertStack({
         const cls = alert.level === "warn" ? styles.alertWarn : styles.alertOk;
         const Icon = alert.level === "warn" ? Warning : CheckCircle;
         return (
-          <div
-            className={`${styles.alertBox} ${cls}`}
-            key={alert.id}
-            role="status"
-          >
+          <div className={`${styles.alertBox} ${cls}`} key={alert.id} role="status">
             <Icon aria-hidden="true" className={styles.alertIcon} size={16} />
             <div>
               <strong>{alert.title}：</strong>
@@ -107,16 +94,12 @@ export function TierADisclaimer() {
 export function TierBHighVoltageBanner() {
   return (
     <div className={styles.safetyTemplateB} role="alert">
-      <ShieldWarning
-        aria-hidden="true"
-        className={styles.alertIcon}
-        size={20}
-      />
+      <ShieldWarning aria-hidden="true" className={styles.alertIcon} size={20} />
       <div>
         <strong>高压触电危险与作业边界：</strong>
         本工具结果与原理示意仅供技术校核与参考，严禁脱离设计施工图接线；强电作业须由
-        <strong>持证电工</strong>严格执行停电、验电、挂牌上锁规程，通电前须用
-        500V 兆欧表及接地电阻仪实测验收。
+        <strong>持证电工</strong>严格执行停电、验电、挂牌上锁规程，通电前须用 500V
+        兆欧表及接地电阻仪实测验收。
       </div>
     </div>
   );
@@ -157,19 +140,11 @@ export function TierCStandardDetails({
 }
 
 /** 无参跨页互链按钮组（严格不带 query string）。 */
-export function RelatedToolLinks({
-  links,
-}: {
-  links: readonly RelatedToolLinkItem[];
-}) {
+export function RelatedToolLinks({ links }: { links: readonly RelatedToolLinkItem[] }) {
   return (
     <>
       {links.map((item) => (
-        <Link
-          className={`secondary-button ${styles.relatedLink}`}
-          href={item.href}
-          key={item.href}
-        >
+        <Link className={`secondary-button ${styles.relatedLink}`} href={item.href} key={item.href}>
           <span>{item.label}</span>
           <ArrowRight aria-hidden="true" size={14} />
         </Link>
@@ -191,12 +166,7 @@ interface ResultMetricCardProps {
 }
 
 /** 统一主结论指标卡（大号主指标 + 3 格辅助指标）。 */
-export function ResultMetricCard({
-  label,
-  value,
-  badge,
-  subMetrics,
-}: ResultMetricCardProps) {
+export function ResultMetricCard({ label, value, badge, subMetrics }: ResultMetricCardProps) {
   return (
     <div className={styles.heroResultCard}>
       <div className={styles.heroMetricRow}>

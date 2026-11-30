@@ -197,7 +197,8 @@ export const LIGHTING_PRESETS: readonly PresetItem<LightingPresetMeta>[] = [
       lpdLimitWPerM2: 5.0,
       lpdRuleType: "residential-whole-unit",
       requiresFlickerNotice: true,
-      dampIpRequirement: "厨房灯具受油烟与水汽影响，建议防护等级 ≥ IP44（易擦洗密封罩，维护系数 K=0.6）。",
+      dampIpRequirement:
+        "厨房灯具受油烟与水汽影响，建议防护等级 ≥ IP44（易擦洗密封罩，维护系数 K=0.6）。",
       input: {
         presetId: "res-kitchen",
         lengthM: 3.5,
@@ -227,7 +228,8 @@ export const LIGHTING_PRESETS: readonly PresetItem<LightingPresetMeta>[] = [
       lpdLimitWPerM2: 5.0,
       lpdRuleType: "residential-whole-unit",
       requiresFlickerNotice: true,
-      dampIpRequirement: "卫生间潮湿/淋浴分区灯具须满足 ≥ IP44（近淋浴喷淋区宜 IPX5 或采用 SELV 安全电压灯具）。",
+      dampIpRequirement:
+        "卫生间潮湿/淋浴分区灯具须满足 ≥ IP44（近淋浴喷淋区宜 IPX5 或采用 SELV 安全电压灯具）。",
       input: {
         presetId: "res-bathroom",
         lengthM: 3,
@@ -629,10 +631,7 @@ export const LIGHTING_PRESETS: readonly PresetItem<LightingPresetMeta>[] = [
 ];
 
 export function findLightingPreset(presetId: string): LightingPresetMeta {
-  return (
-    LIGHTING_PRESETS.find((item) => item.id === presetId)?.data ??
-    LIGHTING_PRESETS[7].data
-  );
+  return LIGHTING_PRESETS.find((item) => item.id === presetId)?.data ?? LIGHTING_PRESETS[7].data;
 }
 
 function invalidLightingResult(alerts: readonly ElectricianAlert[]): LightingResult {
@@ -686,7 +685,8 @@ export function solveLightingIlluminance(input: LightingInput): LightingResult {
       id: "invalid-mounting-height",
       level: "danger",
       title: "灯具安装高度必须大于工作面高度",
-      detail: "有效计算高度 Hm = H安装 − H工作面 必须大于 0 m（常规办公/住宅工作面为 0.75 m，走廊地面为 0 m）。",
+      detail:
+        "有效计算高度 Hm = H安装 − H工作面 必须大于 0 m（常规办公/住宅工作面为 0.75 m，走廊地面为 0 m）。",
     });
   }
 
@@ -788,14 +788,16 @@ export function solveLightingIlluminance(input: LightingInput): LightingResult {
         id: "residential-lpd-note",
         level: "warn",
         title: `单室 LPD 偏高（${formatElectricianNumber(actualLpdWPerM2, 2)} W/m² > 整户基准 5.0 W/m²）`,
-        detail: "GB 55015-2021 表 3.3.7-1 按全装修住宅每户综合 ≤ 5.0 W/m² 考核（含驱动电源损耗）；若采无主灯密集射灯，请复核全屋总安装功率折算整户面积后 ≤ 5.0 W/m²。",
+        detail:
+          "GB 55015-2021 表 3.3.7-1 按全装修住宅每户综合 ≤ 5.0 W/m² 考核（含驱动电源损耗）；若采无主灯密集射灯，请复核全屋总安装功率折算整户面积后 ≤ 5.0 W/m²。",
       });
     } else {
       alerts.push({
         id: "residential-lpd-note",
         level: "ok",
         title: `单室 LPD ${formatElectricianNumber(actualLpdWPerM2, 2)} W/m²（住宅整户综合限值 ≤ 5.0 W/m²）`,
-        detail: "GB 55015-2021 表 3.3.7-1 规定居住建筑每户照明功率密度综合值 ≤ 5.0 W/m²（需计入 LED 驱动电源功耗）。",
+        detail:
+          "GB 55015-2021 表 3.3.7-1 规定居住建筑每户照明功率密度综合值 ≤ 5.0 W/m²（需计入 LED 驱动电源功耗）。",
       });
     }
   } else {
@@ -1026,7 +1028,8 @@ export const GROUNDING_SYSTEMS: readonly GroundingSystemSpec[] = [
   {
     id: "TN-C-S",
     title: "TN-C-S 系统（前合后分）",
-    structure: "进线前段 N 与 PE 合一为 PEN 线，在建筑入户总箱做总等电位联结后分开为 N 线与 PE 线。",
+    structure:
+      "进线前段 N 与 PE 合一为 PEN 线，在建筑入户总箱做总等电位联结后分开为 N 线与 PE 线。",
     resistanceLimit: "电源接地 ≤ 4 Ω（≤ 100 kVA 可 ≤ 10 Ω）；入户 PEN 分开点重复接地 ≤ 10 Ω",
     strictRule: "N 线与 PE 线在总箱分开后严禁再次合并！严禁将 PEN 线接入单相漏保负载侧后再次接地。",
     application: "城镇公网变压器四线制引入建筑总配电箱后的最常见工程制式。",
@@ -1034,9 +1037,11 @@ export const GROUNDING_SYSTEMS: readonly GroundingSystemSpec[] = [
   {
     id: "TT",
     title: "TT 系统（用户侧独立接地极）",
-    structure: "电源中性点直接接地，用电设备外露导电部分通过独立接地极 RA 直接接地，与电源接地无金属性连接。",
+    structure:
+      "电源中性点直接接地，用电设备外露导电部分通过独立接地极 RA 直接接地，与电源接地无金属性连接。",
     resistanceLimit: "必须满足 RA · Ia ≤ 50 V（GB 50054-2011）；工程常规控制常按 ≤ 4 Ω",
-    strictRule: "接地故障回路阻抗大，过流断路器难及时跳闸，TT 系统必须加装剩余电流保护器（RCD ≤ 30 mA 末端）。",
+    strictRule:
+      "接地故障回路阻抗大，过流断路器难及时跳闸，TT 系统必须加装剩余电流保护器（RCD ≤ 30 mA 末端）。",
     application: "农村/户外分散负荷、施工临时用电或未引来 PE 干线的独立室外箱变。",
   },
 ];
@@ -1106,7 +1111,8 @@ export function validateTtGrounding(input: TtGroundingInput): TtGroundingResult 
       id: "tt-invalid-input",
       level: "danger",
       title: "接地电阻 RA 与保护动作电流 Ia 必须大于 0",
-      detail: "请输入有效的接地极电阻 RA（Ω）及保护电器可靠动作电流 Ia（A，如 30 mA RCD 取 0.03 A）。",
+      detail:
+        "请输入有效的接地极电阻 RA（Ω）及保护电器可靠动作电流 Ia（A，如 30 mA RCD 取 0.03 A）。",
     });
     return {
       valid: false,
@@ -1143,7 +1149,8 @@ export function validateTtGrounding(input: TtGroundingInput): TtGroundingResult 
       id: "tt-ra-above-4-ohm",
       level: "warn",
       title: `接地极实测电阻 RA = ${formatElectricianNumber(ra, 1)} Ω 高于常规 4 Ω 控制值`,
-      detail: "虽然乘积满足 50 V 限值，但高阻接地易受季节土壤干燥波动影响，现场通常控制 ≤ 4 Ω～10 Ω 并定期校核 RCD 动作时间。",
+      detail:
+        "虽然乘积满足 50 V 限值，但高阻接地易受季节土壤干燥波动影响，现场通常控制 ≤ 4 Ω～10 Ω 并定期校核 RCD 动作时间。",
     });
   }
 
@@ -1152,7 +1159,8 @@ export function validateTtGrounding(input: TtGroundingInput): TtGroundingResult 
       id: "tt-rcd-30ma-reminder",
       level: "warn",
       title: "末端插座/手持设备回路须另配 ≤ 30 mA 瞬时 RCD",
-      detail: "300 mA 等级仅宜作总/干线选择性延时防接地火灾保护，人身防直接电击末端仍须 ≤ 30 mA（0.03 A）。",
+      detail:
+        "300 mA 等级仅宜作总/干线选择性延时防接地火灾保护，人身防直接电击末端仍须 ≤ 30 mA（0.03 A）。",
     });
   }
 
@@ -1216,26 +1224,79 @@ export interface ShockThresholdSpec {
 
 export const IP_FIRST_DIGITS: readonly IpDigitSpec<IpFirstDigit>[] = [
   { digit: 0, shortLabel: "0 无防护", description: "无防固体异物与防触及保护。" },
-  { digit: 1, shortLabel: "1 ≥50 mm", description: "防止 ≥ 50 mm 固体异物（如手掌意外触及危险部件）。" },
-  { digit: 2, shortLabel: "2 ≥12.5 mm", description: "防止 ≥ 12.5 mm 固体异物（防止手指或 ≤ 80 mm 物体触及）。" },
-  { digit: 3, shortLabel: "3 ≥2.5 mm", description: "防止 ≥ 2.5 mm 固体异物（工具、较粗金属线等）。" },
-  { digit: 4, shortLabel: "4 ≥1.0 mm", description: "防止 ≥ 1.0 mm 固体异物（细小金属丝、导线等）。" },
-  { digit: 5, shortLabel: "5 防尘", description: "防尘：不能完全阻止进尘，但进尘量不影响安全与正常运行。" },
+  {
+    digit: 1,
+    shortLabel: "1 ≥50 mm",
+    description: "防止 ≥ 50 mm 固体异物（如手掌意外触及危险部件）。",
+  },
+  {
+    digit: 2,
+    shortLabel: "2 ≥12.5 mm",
+    description: "防止 ≥ 12.5 mm 固体异物（防止手指或 ≤ 80 mm 物体触及）。",
+  },
+  {
+    digit: 3,
+    shortLabel: "3 ≥2.5 mm",
+    description: "防止 ≥ 2.5 mm 固体异物（工具、较粗金属线等）。",
+  },
+  {
+    digit: 4,
+    shortLabel: "4 ≥1.0 mm",
+    description: "防止 ≥ 1.0 mm 固体异物（细小金属丝、导线等）。",
+  },
+  {
+    digit: 5,
+    shortLabel: "5 防尘",
+    description: "防尘：不能完全阻止进尘，但进尘量不影响安全与正常运行。",
+  },
   { digit: 6, shortLabel: "6 尘密", description: "尘密：在规定负压条件下完全无灰尘进入。" },
-  { digit: "X", shortLabel: "X 未考核", description: "未对第一位防固体/防尘特征数字进行规定或考核。" },
+  {
+    digit: "X",
+    shortLabel: "X 未考核",
+    description: "未对第一位防固体/防尘特征数字进行规定或考核。",
+  },
 ];
 
 export const IP_SECOND_DIGITS: readonly IpDigitSpec<IpSecondDigit>[] = [
   { digit: 0, shortLabel: "0 无防护", description: "无防水保护。" },
   { digit: 1, shortLabel: "1 垂直滴水", description: "垂直滴水（如室内凝露）无有害影响。" },
-  { digit: 2, shortLabel: "2 15°滴水", description: "外壳向任何方向倾斜 ≤ 15° 时垂直滴水无有害影响。" },
-  { digit: 3, shortLabel: "3 防淋雨 ≤60°", description: "与垂直方向成 ≤ 60° 角喷洒淋水（防雨）无有害影响。" },
+  {
+    digit: 2,
+    shortLabel: "2 15°滴水",
+    description: "外壳向任何方向倾斜 ≤ 15° 时垂直滴水无有害影响。",
+  },
+  {
+    digit: 3,
+    shortLabel: "3 防淋雨 ≤60°",
+    description: "与垂直方向成 ≤ 60° 角喷洒淋水（防雨）无有害影响。",
+  },
   { digit: 4, shortLabel: "4 防溅水", description: "任何方向溅水无有害影响。" },
-  { digit: 5, shortLabel: "5 防喷水", description: "喷嘴从任何方向喷水无有害影响（向下兼容 1–4 级）。" },
-  { digit: 6, shortLabel: "6 强烈喷水", description: "大口径强力水枪喷水/防大浪无有害影响（向下兼容 1–5 级）。" },
-  { digit: 7, shortLabel: "7 短时浸水", description: "短时浸水（典型试验：顶面距水面 ≥ 0.15 m、底面 ≥ 1 m，持续 30 min）；不向下兼容 IPX5/6 喷水！" },
-  { digit: 8, shortLabel: "8 持续潜水", description: "持续潜水（严酷度高于 IPX7，按厂方与用户商定条件）；不向下兼容 IPX5/6 喷水！" },
-  { digit: 9, shortLabel: "9 高温高压喷水", description: "GB/T 4208-2017 新增：80±5°C、10000±500 kPa 多角度高压冲洗；不天然覆盖 IPX5/6/7！" },
+  {
+    digit: 5,
+    shortLabel: "5 防喷水",
+    description: "喷嘴从任何方向喷水无有害影响（向下兼容 1–4 级）。",
+  },
+  {
+    digit: 6,
+    shortLabel: "6 强烈喷水",
+    description: "大口径强力水枪喷水/防大浪无有害影响（向下兼容 1–5 级）。",
+  },
+  {
+    digit: 7,
+    shortLabel: "7 短时浸水",
+    description:
+      "短时浸水（典型试验：顶面距水面 ≥ 0.15 m、底面 ≥ 1 m，持续 30 min）；不向下兼容 IPX5/6 喷水！",
+  },
+  {
+    digit: 8,
+    shortLabel: "8 持续潜水",
+    description: "持续潜水（严酷度高于 IPX7，按厂方与用户商定条件）；不向下兼容 IPX5/6 喷水！",
+  },
+  {
+    digit: 9,
+    shortLabel: "9 高温高压喷水",
+    description: "GB/T 4208-2017 新增：80±5°C、10000±500 kPa 多角度高压冲洗；不天然覆盖 IPX5/6/7！",
+  },
   { digit: "X", shortLabel: "X 未考核", description: "未对第二位防水特征数字进行规定或考核。" },
 ];
 
@@ -1288,7 +1349,8 @@ function inferIpScene(first: IpFirstDigit, second: IpSecondDigit): string {
   const matched = IP_PRESETS.find((p) => p.data.first === first && p.data.second === second);
   if (matched) return matched.data.scene;
   if (second === "X" && first === "X") return "请至少选定第一位或第二位防护特征数字。";
-  if (second === 7 || second === 8) return "水下或易短时积水环境（若同时受喷淋/水柱冲击，应选用 IP65/IP67 多重认证外壳）。";
+  if (second === 7 || second === 8)
+    return "水下或易短时积水环境（若同时受喷淋/水柱冲击，应选用 IP65/IP67 多重认证外壳）。";
   if (second === 9) return "食品制药/洗车等高温高压蒸汽冲洗环境。";
   if (second === 5 || second === 6) return "户外露天雨水冲刷、港口或强力冲洗车间。";
   if (second === 3 || second === 4) return "厨卫潮湿区、遮雨棚下或车间防溅区。";
@@ -1296,9 +1358,13 @@ function inferIpScene(first: IpFirstDigit, second: IpSecondDigit): string {
   return "干燥室内常规低压电气外壳（防手指/工具误触）。";
 }
 
-export function decodeIpRating(firstDigit: IpFirstDigit, secondDigit: IpSecondDigit): IpDecodeResult {
+export function decodeIpRating(
+  firstDigit: IpFirstDigit,
+  secondDigit: IpSecondDigit
+): IpDecodeResult {
   const firstSpec = IP_FIRST_DIGITS.find((item) => item.digit === firstDigit) ?? IP_FIRST_DIGITS[7];
-  const secondSpec = IP_SECOND_DIGITS.find((item) => item.digit === secondDigit) ?? IP_SECOND_DIGITS[10];
+  const secondSpec =
+    IP_SECOND_DIGITS.find((item) => item.digit === secondDigit) ?? IP_SECOND_DIGITS[10];
   const code = `IP${firstDigit}${secondDigit}`;
   const nonBackwardCompatibleWater = secondDigit === 7 || secondDigit === 8 || secondDigit === 9;
   const alerts: ElectricianAlert[] = [];
@@ -1308,7 +1374,8 @@ export function decodeIpRating(firstDigit: IpFirstDigit, secondDigit: IpSecondDi
       id: "ip-both-x",
       level: "warn",
       title: "IPXX 未指定有效防护位",
-      detail: "依据 GB/T 4208-2017，X 仅用于单个未考核特征位的占位（如 IPX5），请至少选定一位有效数字。",
+      detail:
+        "依据 GB/T 4208-2017，X 仅用于单个未考核特征位的占位（如 IPX5），请至少选定一位有效数字。",
     });
   }
 
@@ -1357,23 +1424,28 @@ export const SELV_LIMITS: readonly SelvLimitSpec[] = [
     environment: "一般干燥室内环境（ELV / SELV 通用上限）",
     acLimit: "≤ 50 V（有效值）",
     dcLimit: "≤ 120 V（无纹波）",
-    directProtectionNote: "高于 AC 25 V 或 DC 60 V 时，仍须采取基本绝缘或外护物防止直接接触（特定干燥条件除外）。",
-    isolationRule: "必须由符合 GB 13028 的安全隔离变压器或同等独立电源供电，二次侧严禁保护接地（区别于 PELV）。",
+    directProtectionNote:
+      "高于 AC 25 V 或 DC 60 V 时，仍须采取基本绝缘或外护物防止直接接触（特定干燥条件除外）。",
+    isolationRule:
+      "必须由符合 GB 13028 的安全隔离变压器或同等独立电源供电，二次侧严禁保护接地（区别于 PELV）。",
   },
   {
     id: "selv-damp",
     environment: "潮湿场所 / 免设直接接触防护阈值",
     acLimit: "≤ 25 V（有效值）",
     dcLimit: "≤ 60 V（无纹波）",
-    directProtectionNote: "GB 50054-2011 第 5.3.8 条：不超过 AC 25 V / DC 60 V 时在常规场所可免设直接接触防护。",
-    isolationRule: "SELV 回路带电部分严禁接地，且不得与其他较高电压回路共用线管或线槽（除非双重绝缘）。",
+    directProtectionNote:
+      "GB 50054-2011 第 5.3.8 条：不超过 AC 25 V / DC 60 V 时在常规场所可免设直接接触防护。",
+    isolationRule:
+      "SELV 回路带电部分严禁接地，且不得与其他较高电压回路共用线管或线槽（除非双重绝缘）。",
   },
   {
     id: "selv-immersed",
     environment: "特别危险 / 金属容器内 / 人体浸水场所",
     acLimit: "≤ 12 V（极端水下可按 6 V）",
     dcLimit: "≤ 30 V（水下/导电良好容器按 12–24 V 从严）",
-    directProtectionNote: "人体浸水（如泳池水下灯、锅炉/金属罐内部检修照明）人体阻抗骤降，必须降至 12 V 安全特低电压。",
+    directProtectionNote:
+      "人体浸水（如泳池水下灯、锅炉/金属罐内部检修照明）人体阻抗骤降，必须降至 12 V 安全特低电压。",
     isolationRule: "安全隔离变压器必须置于水池/危险区域安全距离之外，二次侧严禁接地。",
   },
 ];
@@ -1391,15 +1463,15 @@ export const SHOCK_THRESHOLDS: readonly ShockThresholdSpec[] = [
     indicator: "末端人身电击附加防护 RCD 上限",
     threshold: "IΔn ≤ 30 mA（0.03 A）",
     standard: "GB 50054-2011 / GB 51348-2019",
-    engineeringMeaning: "插座、厨卫潮湿、手持电动工具及户外临时电源必须配置 ≤ 30 mA 瞬时漏电断路器。",
+    engineeringMeaning:
+      "插座、厨卫潮湿、手持电动工具及户外临时电源必须配置 ≤ 30 mA 瞬时漏电断路器。",
   },
   {
     id: "vf-risk",
     indicator: "心室纤维性颤动高风险阈",
     threshold: "≥ 30 mA 且持续时间 > 1 个心搏周期（约 0.2 s）",
     standard: "GB/T 13870.1-2022",
-    engineeringMeaning: "当电流达数十毫安且超过约 0.2 s 时，发生致死性室颤的风险急剧升高，因此 RCD 动作时间须快速可靠。",
+    engineeringMeaning:
+      "当电流达数十毫安且超过约 0.2 s 时，发生致死性室颤的风险急剧升高，因此 RCD 动作时间须快速可靠。",
   },
 ];
-
-

@@ -11,10 +11,7 @@ export function encodeBase64(input: string, urlSafe = false): string {
 
 export function decodeBase64(input: string): string {
   // ticket #19：容错解码——URL-safe 字符归一、自动补 = 填充（对齐本地版 b64ToUtf8 的宽容行为）。
-  const normalized = input
-    .replace(/\s/g, "")
-    .replace(/-/g, "+")
-    .replace(/_/g, "/");
+  const normalized = input.replace(/\s/g, "").replace(/-/g, "+").replace(/_/g, "/");
   const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
   const binary = atob(padded);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
@@ -40,7 +37,11 @@ function parseDateOnly(value: string): Date | null {
   const month = Number(match[2]);
   const day = Number(match[3]);
   const date = new Date(Date.UTC(year, month - 1, day));
-  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day ? date : null;
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+    ? date
+    : null;
 }
 
 export function differenceInDays(start: string, end: string): number {

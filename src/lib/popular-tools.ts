@@ -1,8 +1,4 @@
-import type {
-  StorageEventLike,
-  StorageEventTargetLike,
-  StorageLike,
-} from "./visitor-state";
+import type { StorageEventLike, StorageEventTargetLike, StorageLike } from "./visitor-state";
 
 /**
  * Aggregate popularity data: slug -> usage count inside the popularity window.
@@ -68,9 +64,7 @@ export interface PopularityStore {
   update(entries: readonly PopularityEntry[]): PopularityIndex | null;
 }
 
-function normalizeStatsBaseUrl(
-  statsUrl: string | null | undefined
-): string | null {
+function normalizeStatsBaseUrl(statsUrl: string | null | undefined): string | null {
   if (!statsUrl) return null;
   const normalized = statsUrl.trim().replace(/\/+$/u, "");
   return normalized || null;
@@ -107,10 +101,7 @@ function normalizeEntries(raw: unknown): PopularityEntry[] {
   return entries;
 }
 
-function popularityEqual(
-  a: PopularityIndex | null,
-  b: PopularityIndex | null
-): boolean {
+function popularityEqual(a: PopularityIndex | null, b: PopularityIndex | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
   const keysA = Object.keys(a);
@@ -132,9 +123,7 @@ function defaultEventTarget(): StorageEventTargetLike | null {
   return typeof window === "undefined" ? null : window;
 }
 
-export function buildPopularityIndex(
-  entries: readonly PopularityEntry[]
-): PopularityIndex {
+export function buildPopularityIndex(entries: readonly PopularityEntry[]): PopularityIndex {
   const popularity: Record<string, number> = {};
   for (const entry of entries) {
     if (
@@ -148,9 +137,7 @@ export function buildPopularityIndex(
   return popularity;
 }
 
-export function hasPopularityData(
-  popularity: PopularityIndex | null | undefined
-): boolean {
+export function hasPopularityData(popularity: PopularityIndex | null | undefined): boolean {
   return Boolean(popularity && Object.keys(popularity).length > 0);
 }
 
@@ -159,12 +146,9 @@ export function hasPopularityData(
  * getServerSnapshot always returns null so static HTML hydration stays deterministic;
  * cached popularity takes over immediately after hydration while /api/stats/top refreshes.
  */
-export function createPopularityStore(
-  options?: PopularityStoreOptions
-): PopularityStore {
+export function createPopularityStore(options?: PopularityStoreOptions): PopularityStore {
   const hasExplicitStorage = options !== undefined && "storage" in options;
-  const hasExplicitEventTarget =
-    options !== undefined && "eventTarget" in options;
+  const hasExplicitEventTarget = options !== undefined && "eventTarget" in options;
   const now = options?.now ?? (() => Date.now());
   const maxAgeMs = options?.maxAgeMs ?? POPULARITY_CACHE_TTL_MS;
 
@@ -177,9 +161,7 @@ export function createPopularityStore(
     hasExplicitStorage ? (options?.storage ?? null) : defaultStorage();
 
   const resolveEventTarget = (): StorageEventTargetLike | null =>
-    hasExplicitEventTarget
-      ? (options?.eventTarget ?? null)
-      : defaultEventTarget();
+    hasExplicitEventTarget ? (options?.eventTarget ?? null) : defaultEventTarget();
 
   const readCache = (): PopularityIndex | null => {
     const storage = resolveStorage();
@@ -190,13 +172,10 @@ export function createPopularityStore(
       const parsed: unknown = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return null;
       const { cachedAt, top } = parsed as { cachedAt?: unknown; top?: unknown };
-      if (typeof cachedAt !== "number" || !Number.isFinite(cachedAt))
-        return null;
+      if (typeof cachedAt !== "number" || !Number.isFinite(cachedAt)) return null;
       if (now() - cachedAt > maxAgeMs) return null;
       const entries = normalizeEntries(top);
-      return entries.length > 0
-        ? Object.freeze(buildPopularityIndex(entries))
-        : null;
+      return entries.length > 0 ? Object.freeze(buildPopularityIndex(entries)) : null;
     } catch {
       return null;
     }
@@ -243,14 +222,9 @@ export function createPopularityStore(
     };
   };
 
-  const update = (
-    entries: readonly PopularityEntry[]
-  ): PopularityIndex | null => {
+  const update = (entries: readonly PopularityEntry[]): PopularityIndex | null => {
     const validEntries = normalizeEntries(entries);
-    const next =
-      validEntries.length > 0
-        ? Object.freeze(buildPopularityIndex(validEntries))
-        : null;
+    const next = validEntries.length > 0 ? Object.freeze(buildPopularityIndex(validEntries)) : null;
     const changed = !hydrated || !popularityEqual(cached, next);
     cached = next;
     hydrated = true;
@@ -284,11 +258,7 @@ export const popularityStore = createPopularityStore();
 export async function fetchTopPopularity(
   options: FetchTopPopularityOptions = {}
 ): Promise<PopularityEntry[] | null> {
-  const endpoint = resolveStatsEndpoint(
-    STATS_TOP_PATH,
-    options.statsUrl,
-    "statsUrl" in options
-  );
+  const endpoint = resolveStatsEndpoint(STATS_TOP_PATH, options.statsUrl, "statsUrl" in options);
   const fetchImpl = options.fetchImpl ?? globalThis.fetch;
   if (!endpoint || !fetchImpl) return null;
 
@@ -327,31 +297,21 @@ export async function refreshPopularity(
  * Uses navigator.sendBeacon when available and falls back to keepalive POST fetch.
  * Never throws so reporting cannot interfere with local tool usage.
  */
-export function reportToolUsage(
-  slug: string,
-  options: ReportToolUsageOptions = {}
-): boolean {
-  const endpoint = resolveStatsEndpoint(
-    STATS_EVENTS_PATH,
-    options.statsUrl,
-    "statsUrl" in options
-  );
+export function reportToolUsage(slug: string, options: ReportToolUsageOptions = {}): boolean {
+  const endpoint = resolveStatsEndpoint(STATS_EVENTS_PATH, options.statsUrl, "statsUrl" in options);
   if (!endpoint || !STATS_SLUG_PATTERN.test(slug)) return false;
 
   const payload = JSON.stringify({ slug });
   const sendBeacon =
     "sendBeacon" in options
       ? (options.sendBeacon ?? null)
-      : typeof navigator !== "undefined" &&
-          typeof navigator.sendBeacon === "function"
+      : typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function"
         ? (url: string, data: BodyInit) => navigator.sendBeacon(url, data)
         : null;
 
   try {
     if (sendBeacon) {
-      return Boolean(
-        sendBeacon(endpoint, new Blob([payload], { type: "text/plain" }))
-      );
+      return Boolean(sendBeacon(endpoint, new Blob([payload], { type: "text/plain" })));
     }
     const fetchImpl = options.fetchImpl ?? globalThis.fetch;
     if (!fetchImpl) return false;
@@ -378,7 +338,5 @@ export function sortToolsByPopularity<T extends { slug: string }>(
   popularity: PopularityIndex | null
 ): T[] {
   if (!popularity) return [...tools];
-  return [...tools].sort(
-    (a, b) => (popularity[b.slug] ?? 0) - (popularity[a.slug] ?? 0)
-  );
+  return [...tools].sort((a, b) => (popularity[b.slug] ?? 0) - (popularity[a.slug] ?? 0));
 }

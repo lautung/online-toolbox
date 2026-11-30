@@ -78,7 +78,18 @@ export function CableAmpacityTool() {
         circuits,
         showLegacy25C,
       }),
-    [mode, phase, currentRaw, sizeMm2, material, insulation, method, ambientC, circuits, showLegacy25C],
+    [
+      mode,
+      phase,
+      currentRaw,
+      sizeMm2,
+      material,
+      insulation,
+      method,
+      ambientC,
+      circuits,
+      showLegacy25C,
+    ]
   );
 
   const handlePreset = (preset: PresetItem<CableAmpacityInput>) => {
@@ -116,7 +127,11 @@ export function CableAmpacityTool() {
 
   return (
     <div>
-      <PresetBar activeId={activePresetId} onSelect={handlePreset} presets={CABLE_AMPACITY_PRESETS} />
+      <PresetBar
+        activeId={activePresetId}
+        onSelect={handlePreset}
+        presets={CABLE_AMPACITY_PRESETS}
+      />
 
       <div className="tool-workspace-grid">
         <div className="tool-panel">
@@ -362,11 +377,17 @@ export function CableAmpacityTool() {
             subMetrics={[
               {
                 label: "30°C 基准载流量 Itab",
-                value: activeRow?.iTab !== null && activeRow?.iTab !== undefined ? `${activeRow.iTab} A` : "规范未列示",
+                value:
+                  activeRow?.iTab !== null && activeRow?.iTab !== undefined
+                    ? `${activeRow.iTab} A`
+                    : "规范未列示",
               },
               {
                 label: "修正参考载流量 Iz",
-                value: activeRow?.iZ !== null && activeRow?.iZ !== undefined ? `${activeRow.iZ} A` : "规范未列示",
+                value:
+                  activeRow?.iZ !== null && activeRow?.iZ !== undefined
+                    ? `${activeRow.iZ} A`
+                    : "规范未列示",
               },
               {
                 label: "综合校正系数 (k1×k2)",
@@ -405,11 +426,16 @@ export function CableAmpacityTool() {
                   {result.comparisonRows.map((row) => {
                     const isHighlighted = activeRow?.sizeMm2 === row.sizeMm2;
                     return (
-                      <tr className={isHighlighted ? styles.compareRowActive : ""} key={row.sizeMm2}>
+                      <tr
+                        className={isHighlighted ? styles.compareRowActive : ""}
+                        key={row.sizeMm2}
+                      >
                         <td>{row.sizeMm2} mm²</td>
                         <td>{row.iTab !== null ? `${row.iTab} A` : "未列示"}</td>
                         <td>{row.iZ !== null ? `${row.iZ} A` : "未列示"}</td>
-                        {showLegacy25C && <td>{row.legacy25C !== null ? `${row.legacy25C} A` : "—"}</td>}
+                        {showLegacy25C && (
+                          <td>{row.legacy25C !== null ? `${row.legacy25C} A` : "—"}</td>
+                        )}
                         <td>{row.awgApprox}</td>
                         <td>{row.statusLabel}</td>
                       </tr>
@@ -508,7 +534,7 @@ export function VoltageDropTool() {
       lengthRaw,
       sizeMm2,
       maxDropRaw,
-    ],
+    ]
   );
 
   const handlePreset = (preset: PresetItem<VoltageDropInput>) => {
@@ -848,10 +874,7 @@ export function VoltageDropTool() {
               },
               {
                 label: `电阻率 ρ (${tempMode === "70C" ? "70°C" : "20°C"})`,
-                value:
-                  result.resistivity !== null
-                    ? `${result.resistivity} Ω·mm²/m`
-                    : "—",
+                value: result.resistivity !== null ? `${result.resistivity} Ω·mm²/m` : "—",
               },
             ]}
             value={
@@ -958,7 +981,7 @@ export function ConduitTrayFillTool() {
           isSingleCoreOverride: row.isSingleCore,
         })),
       }),
-    [racewayKind, conduitMaterial, conduitId, trayService, trayId, isAcCircuit, rows],
+    [racewayKind, conduitMaterial, conduitId, trayService, trayId, isAcCircuit, rows]
   );
 
   const handlePreset = (preset: PresetItem<ConduitTrayFillInput>) => {
@@ -1023,7 +1046,7 @@ export function ConduitTrayFillTool() {
       `推荐最小规格：${result.recommendedRacewayLabel ?? "超出当前最大规格"}`,
       ...result.resolvedRows.map(
         (r) =>
-          `  - ${r.label} × ${r.quantity}（外径 ${r.effectiveOdMm} mm${r.isOverridden ? " 实测覆写" : ""}，面积 ${formatElectricianNumber(r.subtotalAreaMm2, 1)} mm²）`,
+          `  - ${r.label} × ${r.quantity}（外径 ${r.effectiveOdMm} mm${r.isOverridden ? " 实测覆写" : ""}，面积 ${formatElectricianNumber(r.subtotalAreaMm2, 1)} mm²）`
       ),
     ].join("\n");
   }, [result, racewayKind, conduitMaterial, conduitId, trayService, trayId]);
@@ -1241,16 +1264,16 @@ export function ConduitTrayFillTool() {
                       />
                     </div>
                     <div className={styles.compactField}>
-                      <label htmlFor={`ct-od-${row.id}`}>
-                        实测外径覆写 (mm)
-                      </label>
+                      <label htmlFor={`ct-od-${row.id}`}>实测外径覆写 (mm)</label>
                       <input
                         className={styles.compactInput}
                         id={`ct-od-${row.id}`}
                         inputMode="decimal"
                         min={0.5}
                         onChange={(e) => updateRow(row.id, { customOdRaw: e.target.value })}
-                        placeholder={catalogItem ? `默认 ${catalogItem.outerDiameterMm}` : "必填外径"}
+                        placeholder={
+                          catalogItem ? `默认 ${catalogItem.outerDiameterMm}` : "必填外径"
+                        }
                         step="0.1"
                         type="number"
                         value={row.customOdRaw}
@@ -1271,8 +1294,9 @@ export function ConduitTrayFillTool() {
 
                   {resolved && (
                     <div className={styles.circuitMetaLine}>
-                      有效外径 {resolved.effectiveOdMm} mm{resolved.isOverridden ? "（已手动覆写）" : ""} ·
-                      小计截面积 {formatElectricianNumber(resolved.subtotalAreaMm2, 1)} mm²
+                      有效外径 {resolved.effectiveOdMm} mm
+                      {resolved.isOverridden ? "（已手动覆写）" : ""} · 小计截面积{" "}
+                      {formatElectricianNumber(resolved.subtotalAreaMm2, 1)} mm²
                     </div>
                   )}
                 </div>
@@ -1306,22 +1330,24 @@ export function ConduitTrayFillTool() {
                 value: result.recommendedRacewayLabel ?? "超出列表最大规格",
               },
             ]}
-            value={
-              result.fillPct !== null
-                ? `${formatElectricianNumber(result.fillPct, 1)}%`
-                : "—"
-            }
+            value={result.fillPct !== null ? `${formatElectricianNumber(result.fillPct, 1)}%` : "—"}
           />
 
           <div className={styles.fillMeterWrap}>
             <div className={styles.fillMeterHeader}>
-              <span>填充率进度条（共 {result.totalCableCount} 根 / {result.totalLiveConductors} 根载流）</span>
+              <span>
+                填充率进度条（共 {result.totalCableCount} 根 / {result.totalLiveConductors} 根载流）
+              </span>
               <strong>
-                {result.fillPct !== null ? `${formatElectricianNumber(result.fillPct, 1)}%` : "—"} / {result.maxFillPct}%
+                {result.fillPct !== null ? `${formatElectricianNumber(result.fillPct, 1)}%` : "—"} /{" "}
+                {result.maxFillPct}%
               </strong>
             </div>
             <div className={styles.fillTrack}>
-              <div className={`${styles.fillBar} ${fillBarClass}`} style={{ width: `${fillBarWidth}%` }} />
+              <div
+                className={`${styles.fillBar} ${fillBarClass}`}
+                style={{ width: `${fillBarWidth}%` }}
+              />
               <div
                 className={styles.fillLimitMarker}
                 style={{ left: `${result.maxFillPct}%` }}

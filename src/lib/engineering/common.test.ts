@@ -83,7 +83,9 @@ describe("engineering/common", () => {
   });
 
   it("derives overall severity from alert stack and strips query strings from tool hrefs", () => {
-    const okOnly: EngineeringAlert[] = [{ id: "1", level: "ok", title: "合规", detail: "满足要求" }];
+    const okOnly: EngineeringAlert[] = [
+      { id: "1", level: "ok", title: "合规", detail: "满足要求" },
+    ];
     const withWarn: EngineeringAlert[] = [
       ...okOnly,
       { id: "2", level: "warn", title: "复核", detail: "建议校验压降" },
@@ -100,7 +102,7 @@ describe("engineering/common", () => {
 
     expect(stripHrefQuery("/tools/transformer-sizing-loss")).toBe("/tools/transformer-sizing-loss");
     expect(stripHrefQuery("/tools/transformer-sizing-loss?kva=1000#top")).toBe(
-      "/tools/transformer-sizing-loss",
+      "/tools/transformer-sizing-loss"
     );
   });
 });

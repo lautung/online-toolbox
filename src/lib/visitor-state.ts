@@ -19,14 +19,8 @@ export interface StorageEventLike {
 }
 
 export interface StorageEventTargetLike {
-  addEventListener(
-    type: "storage",
-    listener: (event: StorageEventLike) => void
-  ): void;
-  removeEventListener(
-    type: "storage",
-    listener: (event: StorageEventLike) => void
-  ): void;
+  addEventListener(type: "storage", listener: (event: StorageEventLike) => void): void;
+  removeEventListener(type: "storage", listener: (event: StorageEventLike) => void): void;
 }
 
 export interface VisitorStoreOptions {
@@ -60,11 +54,7 @@ function normalizeIdList(raw: unknown, maxLength?: number): string[] {
   return normalized;
 }
 
-function readIdList(
-  storage: StorageLike | null,
-  key: string,
-  maxLength?: number
-): string[] {
+function readIdList(storage: StorageLike | null, key: string, maxLength?: number): string[] {
   if (!storage) return [];
   try {
     const raw = storage.getItem(key);
@@ -76,11 +66,7 @@ function readIdList(
   }
 }
 
-function writeIdList(
-  storage: StorageLike | null,
-  key: string,
-  ids: readonly string[]
-): boolean {
+function writeIdList(storage: StorageLike | null, key: string, ids: readonly string[]): boolean {
   if (!storage) return false;
   try {
     storage.setItem(key, JSON.stringify(ids));
@@ -107,12 +93,9 @@ function defaultEventTarget(): StorageEventTargetLike | null {
   return typeof window === "undefined" ? null : window;
 }
 
-export function createVisitorStore(
-  options?: VisitorStoreOptions
-): VisitorStore {
+export function createVisitorStore(options?: VisitorStoreOptions): VisitorStore {
   const hasExplicitStorage = options !== undefined && "storage" in options;
-  const hasExplicitEventTarget =
-    options !== undefined && "eventTarget" in options;
+  const hasExplicitEventTarget = options !== undefined && "eventTarget" in options;
 
   let cached: VisitorState | null = null;
   const listeners = new Set<() => void>();
@@ -122,17 +105,13 @@ export function createVisitorStore(
     hasExplicitStorage ? (options?.storage ?? null) : defaultStorage();
 
   const resolveEventTarget = (): StorageEventTargetLike | null =>
-    hasExplicitEventTarget
-      ? (options?.eventTarget ?? null)
-      : defaultEventTarget();
+    hasExplicitEventTarget ? (options?.eventTarget ?? null) : defaultEventTarget();
 
   const readState = (): VisitorState => {
     const storage = resolveStorage();
     return Object.freeze({
       favoriteIds: Object.freeze(readIdList(storage, FAVORITES_STORAGE_KEY)),
-      recentIds: Object.freeze(
-        readIdList(storage, RECENT_STORAGE_KEY, MAX_RECENT_TOOLS)
-      ),
+      recentIds: Object.freeze(readIdList(storage, RECENT_STORAGE_KEY, MAX_RECENT_TOOLS)),
     });
   };
 
@@ -161,8 +140,7 @@ export function createVisitorStore(
 
   const getSnapshot = (): VisitorState => {
     if (cached !== null) return cached;
-    if (!hasExplicitStorage && typeof window === "undefined")
-      return EMPTY_STATE;
+    if (!hasExplicitStorage && typeof window === "undefined") return EMPTY_STATE;
     cached = readState();
     return cached;
   };
@@ -191,9 +169,7 @@ export function createVisitorStore(
     const current = getSnapshot();
     const exists = current.favoriteIds.includes(id);
     const nextFavoriteIds = Object.freeze(
-      exists
-        ? current.favoriteIds.filter((item) => item !== id)
-        : [...current.favoriteIds, id]
+      exists ? current.favoriteIds.filter((item) => item !== id) : [...current.favoriteIds, id]
     );
     cached = Object.freeze({
       favoriteIds: nextFavoriteIds,
@@ -208,10 +184,7 @@ export function createVisitorStore(
     if (!id) return;
     const current = getSnapshot();
     const nextRecentIds = Object.freeze(
-      [id, ...current.recentIds.filter((item) => item !== id)].slice(
-        0,
-        MAX_RECENT_TOOLS
-      )
+      [id, ...current.recentIds.filter((item) => item !== id)].slice(0, MAX_RECENT_TOOLS)
     );
     if (arraysEqual(current.recentIds, nextRecentIds)) return;
     cached = Object.freeze({
@@ -233,10 +206,7 @@ export function createVisitorStore(
 
 export const visitorStore = createVisitorStore();
 
-export function resolveOrderedTools<T>(
-  ids: readonly string[],
-  byId: ReadonlyMap<string, T>
-): T[] {
+export function resolveOrderedTools<T>(ids: readonly string[], byId: ReadonlyMap<string, T>): T[] {
   const seen = new Set<string>();
   const resolved: T[] = [];
   for (const id of ids) {

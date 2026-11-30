@@ -24,7 +24,7 @@ function calcCurrentFromActivePower(
   phase: PhaseMode,
   voltageV: number,
   activePowerKw: number,
-  cosPhi: number,
+  cosPhi: number
 ): number {
   return (activePowerKw * 1000) / (phaseMultiplier(phase) * voltageV * cosPhi);
 }
@@ -162,7 +162,8 @@ export function solveAcPowerCurrent(input: AcPowerInput): AcPowerResult {
     alerts.push({
       id: "invalid-primary",
       level: "danger",
-      title: input.direction === "power-to-current" ? "有功功率必须大于 0 kW" : "计算电流必须大于 0 A",
+      title:
+        input.direction === "power-to-current" ? "有功功率必须大于 0 kW" : "计算电流必须大于 0 A",
       detail: "请输入有效的正值功率或电流以完成交流配电换算。",
     });
   }
@@ -200,7 +201,8 @@ export function solveAcPowerCurrent(input: AcPowerInput): AcPowerResult {
       id: "low-power-factor",
       level: "warn",
       title: `功率因数偏低（cosφ = ${formatElectricianNumber(pf, 2)} < 0.70）`,
-      detail: "无功电流占比较大、线路损耗与设备视在容量占用偏高，建议前往「功率因数与无功补偿」核算电容补偿容量。",
+      detail:
+        "无功电流占比较大、线路损耗与设备视在容量占用偏高，建议前往「功率因数与无功补偿」核算电容补偿容量。",
     });
   }
 
@@ -209,7 +211,8 @@ export function solveAcPowerCurrent(input: AcPowerInput): AcPowerResult {
       id: "single-over-63a",
       level: "warn",
       title: `单相计算电流超过 63 A（Ib = ${formatElectricianNumber(currentA, 2)} A）`,
-      detail: "大容量单相回路易引起中性线偏载与电压跌落，建议改用三相 380V 均衡供电并核对进线条件。",
+      detail:
+        "大容量单相回路易引起中性线偏载与电压跌落，建议改用三相 380V 均衡供电并核对进线条件。",
     });
   }
 
@@ -294,9 +297,27 @@ export const LOAD_DEMAND_PRESETS: readonly PresetItem<LoadDemandInput>[] = [
       circuits: [
         { id: "r-light", name: "全屋照明", powerKw: 1.2, demandFactor: 0.8, powerFactor: 0.9 },
         { id: "r-socket", name: "普通插座", powerKw: 3, demandFactor: 0.5, powerFactor: 0.95 },
-        { id: "r-kitchen", name: "厨房专用插座", powerKw: 4.5, demandFactor: 0.7, powerFactor: 0.98 },
-        { id: "r-bath", name: "卫生间浴霸/热水器", powerKw: 3.5, demandFactor: 0.8, powerFactor: 0.98 },
-        { id: "r-ac", name: "客厅柜机与卧室空调", powerKw: 5.5, demandFactor: 0.75, powerFactor: 0.85 },
+        {
+          id: "r-kitchen",
+          name: "厨房专用插座",
+          powerKw: 4.5,
+          demandFactor: 0.7,
+          powerFactor: 0.98,
+        },
+        {
+          id: "r-bath",
+          name: "卫生间浴霸/热水器",
+          powerKw: 3.5,
+          demandFactor: 0.8,
+          powerFactor: 0.98,
+        },
+        {
+          id: "r-ac",
+          name: "客厅柜机与卧室空调",
+          powerKw: 5.5,
+          demandFactor: 0.75,
+          powerFactor: 0.85,
+        },
       ],
     },
   },
@@ -310,7 +331,13 @@ export const LOAD_DEMAND_PRESETS: readonly PresetItem<LoadDemandInput>[] = [
       voltageV: 380,
       simultaneityFactor: 0.85,
       circuits: [
-        { id: "s-light", name: "门店照明与招牌", powerKw: 3.6, demandFactor: 0.9, powerFactor: 0.92 },
+        {
+          id: "s-light",
+          name: "门店照明与招牌",
+          powerKw: 3.6,
+          demandFactor: 0.9,
+          powerFactor: 0.92,
+        },
         { id: "s-it", name: "办公电脑与网络", powerKw: 6, demandFactor: 0.75, powerFactor: 0.9 },
         { id: "s-hvac", name: "商用空调机组", powerKw: 14, demandFactor: 0.8, powerFactor: 0.85 },
         { id: "s-pantry", name: "茶水间电器", powerKw: 4.5, demandFactor: 0.65, powerFactor: 0.98 },
@@ -346,9 +373,21 @@ export const LOAD_DEMAND_PRESETS: readonly PresetItem<LoadDemandInput>[] = [
       voltageV: 220,
       simultaneityFactor: 0.85,
       circuits: [
-        { id: "d-kitchen", name: "全电厨房（电磁炉+蒸烤箱）", powerKw: 9.5, demandFactor: 0.8, powerFactor: 0.98 },
+        {
+          id: "d-kitchen",
+          name: "全电厨房（电磁炉+蒸烤箱）",
+          powerKw: 9.5,
+          demandFactor: 0.8,
+          powerFactor: 0.98,
+        },
         { id: "d-heater", name: "即热电热水器", powerKw: 6.5, demandFactor: 0.85, powerFactor: 1 },
-        { id: "d-ac", name: "全屋风管机与分体空调", powerKw: 7.5, demandFactor: 0.8, powerFactor: 0.85 },
+        {
+          id: "d-ac",
+          name: "全屋风管机与分体空调",
+          powerKw: 7.5,
+          demandFactor: 0.8,
+          powerFactor: 0.85,
+        },
       ],
     },
   },
@@ -442,7 +481,13 @@ export function solveLoadDemandSummary(input: LoadDemandInput): LoadDemandResult
     });
   }
 
-  if (voltage === null || kSigma === null || input.circuits.length === 0 || hasRowError || sumInstalledKw <= 0) {
+  if (
+    voltage === null ||
+    kSigma === null ||
+    input.circuits.length === 0 ||
+    hasRowError ||
+    sumInstalledKw <= 0
+  ) {
     return {
       valid: false,
       installedPowerKw: null,
@@ -465,15 +510,15 @@ export function solveLoadDemandSummary(input: LoadDemandInput): LoadDemandResult
   const equivalentPowerFactor =
     calculatedApparentKva > 0 ? calculatedActiveKw / calculatedApparentKva : 1;
   const overallDemandFactor = calculatedActiveKw / sumInstalledKw;
-  const totalCurrentA =
-    (calculatedApparentKva * 1000) / (phaseMultiplier(input.phase) * voltage);
+  const totalCurrentA = (calculatedApparentKva * 1000) / (phaseMultiplier(input.phase) * voltage);
 
   if (input.phase === "single" && totalCurrentA > 63) {
     alerts.push({
       id: "single-over-63a",
       level: "warn",
       title: `单相总进线计算电流超过 63 A（Ib = ${formatElectricianNumber(totalCurrentA, 2)} A）`,
-      detail: "依据住宅与民用配电惯例，单相进线超过 63 A 易造成严重电网偏相与压降，建议申请改用三相 380V 进线并分相均衡分配。",
+      detail:
+        "依据住宅与民用配电惯例，单相进线超过 63 A 易造成严重电网偏相与压降，建议申请改用三相 380V 进线并分相均衡分配。",
     });
   }
 
@@ -655,15 +700,14 @@ export function solvePowerFactorCompensation(input: PowerFactorInput): PowerFact
   const beforeCurrentA = calcCurrentFromActivePower(input.phase, voltage, activePowerKw, pf1);
 
   const effectiveTargetPf = pf2 > pf1 ? pf2 : pf1;
-  const requiredQcKvar =
-    pf2 > pf1 ? activePowerKw * (tanPhiFromCos(pf1) - tanPhiFromCos(pf2)) : 0;
+  const requiredQcKvar = pf2 > pf1 ? activePowerKw * (tanPhiFromCos(pf1) - tanPhiFromCos(pf2)) : 0;
   const suggestedStepKvar = requiredQcKvar > 0 ? Math.ceil(requiredQcKvar / 5) * 5 : 0;
   const afterApparentKva = activePowerKw / effectiveTargetPf;
   const afterCurrentA = calcCurrentFromActivePower(
     input.phase,
     voltage,
     activePowerKw,
-    effectiveTargetPf,
+    effectiveTargetPf
   );
 
   const ratio = pf1 / effectiveTargetPf;
@@ -684,7 +728,8 @@ export function solvePowerFactorCompensation(input: PowerFactorInput): PowerFact
       id: "overcompensation-risk",
       level: "warn",
       title: `目标 cosφ2 = ${formatElectricianNumber(pf2, 2)} > 0.98，存在过补偿与端电压抬升风险`,
-      detail: "轻载或负荷切除时易呈容性过补偿，引发电网电压升高及无功倒送考核；工程一般按 0.90–0.95 整定。",
+      detail:
+        "轻载或负荷切除时易呈容性过补偿，引发电网电压升高及无功倒送考核；工程一般按 0.90–0.95 整定。",
     });
   }
 
@@ -702,7 +747,8 @@ export function solvePowerFactorCompensation(input: PowerFactorInput): PowerFact
       id: "harmonic-reactor-required",
       level: "warn",
       title: "含变频器/整流谐波源：须串接调谐电抗器",
-      detail: "纯电力电容器直接并网易与系统感抗发生谐波谐振放大，须按谐波次数选配 7% 或 14% 串联电抗器，并核实电容器耐压等级。",
+      detail:
+        "纯电力电容器直接并网易与系统感抗发生谐波谐振放大，须按谐波次数选配 7% 或 14% 串联电抗器，并核实电容器耐压等级。",
     });
   }
 

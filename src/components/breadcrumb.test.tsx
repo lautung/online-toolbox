@@ -19,7 +19,7 @@ describe("breadcrumb navigation semantics", () => {
         description="图片工具"
         heading="图片工具"
         tools={toDirectorySummaries(toolRegistry.all())}
-      />,
+      />
     );
 
     const nav = /<nav\b[^>]*>/.exec(html)?.[0];
@@ -33,9 +33,7 @@ describe("breadcrumb navigation semantics", () => {
     const tool = toolRegistry.all().find((entry) => entry.slug === "base64");
     if (!tool) throw new Error("base64 tool missing");
 
-    const html = renderToStaticMarkup(
-      <ToolPage relatedTools={[]} tool={tool} />,
-    );
+    const html = renderToStaticMarkup(<ToolPage relatedTools={[]} tool={tool} />);
 
     const nav = /<nav\b[^>]*>/.exec(html)?.[0];
     expect(nav).toBeDefined();

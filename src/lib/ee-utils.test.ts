@@ -250,11 +250,11 @@ describe("ee-utils solveOhm：欧姆定律", () => {
 
   it("除以零或无效输入时对应量给 warn（V=5、I=0 → R 无法计算）", () => {
     const result = solveOhm({ v: "5", i: "0", r: "", p: "" });
-    expect(result.notes).toEqual([
-      { text: "电阻 R 无法计算（除以零或输入无效）。", warn: true },
-    ]);
+    expect(result.notes).toEqual([{ text: "电阻 R 无法计算（除以零或输入无效）。", warn: true }]);
     expect(result.rows.map((row) => row.label)).toEqual([
-      "电压 V（输入）", "电流 I（输入）", "功率 P（计算）",
+      "电压 V（输入）",
+      "电流 I（输入）",
+      "功率 P（计算）",
     ]);
     expect(result.rows.find((row) => row.label === "功率 P（计算）")?.value).toBe("0 W");
   });
@@ -262,7 +262,10 @@ describe("ee-utils solveOhm：欧姆定律", () => {
   it("非法输入字符串被忽略而非报错", () => {
     const result = solveOhm({ v: "5", i: "abc", r: "250", p: "" });
     expect(result.rows.map((row) => row.label)).toEqual([
-      "电压 V（输入）", "电流 I（计算）", "电阻 R（输入）", "功率 P（计算）",
+      "电压 V（输入）",
+      "电流 I（计算）",
+      "电阻 R（输入）",
+      "功率 P（计算）",
     ]);
     expect(result.notes).toEqual([]);
   });
@@ -285,8 +288,10 @@ describe("ee-utils E 系列辅助（分压建议与后续 eseries 工具共用�
   it("E6/E12/E24 基准值与本地一致", () => {
     expect(E6).toEqual([1.0, 1.5, 2.2, 3.3, 4.7, 6.8]);
     expect(E12).toEqual([1.0, 1.2, 1.5, 1.8, 2.2, 2.7, 3.3, 3.9, 4.7, 5.6, 6.8, 8.2]);
-    expect(E24).toEqual([1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0,
-      3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6, 6.2, 6.8, 7.5, 8.2, 9.1]);
+    expect(E24).toEqual([
+      1.0, 1.1, 1.2, 1.3, 1.5, 1.6, 1.8, 2.0, 2.2, 2.4, 2.7, 3.0, 3.3, 3.6, 3.9, 4.3, 4.7, 5.1, 5.6,
+      6.2, 6.8, 7.5, 8.2, 9.1,
+    ]);
     expect(SERIES_TOLERANCE[24]).toBe("±5%");
     expect(SERIES_TOLERANCE[96]).toBe("±1%");
   });
@@ -306,7 +311,8 @@ describe("ee-utils E 系列辅助（分压建议与后续 eseries 工具共用�
     expect(expanded).toContain(4700);
     expect(expanded).toContain(470);
     expect(expanded[expanded.length - 1]).toBe(1e7);
-    for (let i = 1; i < expanded.length; i += 1) expect(expanded[i]).toBeGreaterThan(expanded[i - 1]);
+    for (let i = 1; i < expanded.length; i += 1)
+      expect(expanded[i]).toBeGreaterThan(expanded[i - 1]);
   });
 
   it("nearestAbove：找 ≥ 目标的最近标称值，越界回落末位", () => {
@@ -318,7 +324,14 @@ describe("ee-utils E 系列辅助（分压建议与后续 eseries 工具共用�
 
 describe("ee-utils solveDivider：分压/反馈", () => {
   it("out 模式：Vin=5、R1=10k、R2=10k → Vout=2.5（5 位）+ 分压比/电流/功耗", () => {
-    const result = solveDivider("out", { vin: "5", r1: "10k", r2: "10k", vout: "3.3", vref: "1.25", r2b: "10k" });
+    const result = solveDivider("out", {
+      vin: "5",
+      r1: "10k",
+      r2: "10k",
+      vout: "3.3",
+      vref: "1.25",
+      r2b: "10k",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "输出电压 Vout=2.5 V",
       "分压比 Vout/Vin=50.00%",
@@ -331,13 +344,27 @@ describe("ee-utils solveDivider：分压/反馈", () => {
   });
 
   it("out 模式缺输入时提示", () => {
-    const result = solveDivider("out", { vin: "", r1: "10k", r2: "10k", vout: "", vref: "", r2b: "" });
+    const result = solveDivider("out", {
+      vin: "",
+      r1: "10k",
+      r2: "10k",
+      vout: "",
+      vref: "",
+      r2b: "",
+    });
     expect(result.rows).toEqual([]);
     expect(result.notes).toEqual([{ text: "请输入 Vin、R1、R2。", warn: false }]);
   });
 
   it("r2 模式：Vin=5、R1=10k、Vout=3.3 → R2 精确值 19.412 kΩ + 最近 E24 20 kΩ", () => {
-    const result = solveDivider("r2", { vin: "5", r1: "10k", r2: "10k", vout: "3.3", vref: "1.25", r2b: "10k" });
+    const result = solveDivider("r2", {
+      vin: "5",
+      r1: "10k",
+      r2: "10k",
+      vout: "3.3",
+      vref: "1.25",
+      r2b: "10k",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "R2 精确值=19.412 kΩ",
       "≥ 精确值的最近 E24=20 kΩ",
@@ -348,20 +375,48 @@ describe("ee-utils solveDivider：分压/反馈", () => {
   });
 
   it("r2 模式：Vout ≥ Vin → warn；Vout ≤ 0 → warn", () => {
-    const atOrAbove = solveDivider("r2", { vin: "5", r1: "10k", r2: "", vout: "5", vref: "", r2b: "" });
+    const atOrAbove = solveDivider("r2", {
+      vin: "5",
+      r1: "10k",
+      r2: "",
+      vout: "5",
+      vref: "",
+      r2b: "",
+    });
     expect(atOrAbove.rows).toEqual([]);
     expect(atOrAbove.notes).toEqual([{ text: "⚠ 目标输出需低于输入电压。", warn: true }]);
-    const nonPositive = solveDivider("r2", { vin: "5", r1: "10k", r2: "", vout: "0", vref: "", r2b: "" });
+    const nonPositive = solveDivider("r2", {
+      vin: "5",
+      r1: "10k",
+      r2: "",
+      vout: "0",
+      vref: "",
+      r2b: "",
+    });
     expect(nonPositive.notes).toEqual([{ text: "目标输出需大于 0。", warn: true }]);
   });
 
   it("r2 模式缺输入时提示", () => {
-    const result = solveDivider("r2", { vin: "", r1: "10k", r2: "", vout: "3.3", vref: "", r2b: "" });
+    const result = solveDivider("r2", {
+      vin: "",
+      r1: "10k",
+      r2: "",
+      vout: "3.3",
+      vref: "",
+      r2b: "",
+    });
     expect(result.notes).toEqual([{ text: "请输入 Vin、R1 与目标 Vout。", warn: false }]);
   });
 
   it("ldo 模式：Vout=3.3、Vref=1.25、R2=10k → R1 精确值 16.4 kΩ + E96 上下取", () => {
-    const result = solveDivider("ldo", { vin: "5", r1: "10k", r2: "", vout: "3.3", vref: "1.25", r2b: "10k" });
+    const result = solveDivider("ldo", {
+      vin: "5",
+      r1: "10k",
+      r2: "",
+      vout: "3.3",
+      vref: "1.25",
+      r2b: "10k",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "R1（上臂）精确值=16.4 kΩ",
       "分压比 R1/R2=1.640",
@@ -374,7 +429,14 @@ describe("ee-utils solveDivider：分压/反馈", () => {
   });
 
   it("ldo 模式：Vout ≤ Vref 或 Vref ≤ 0 时提示", () => {
-    const invalid = solveDivider("ldo", { vin: "", r1: "", r2: "", vout: "1.25", vref: "1.25", r2b: "10k" });
+    const invalid = solveDivider("ldo", {
+      vin: "",
+      r1: "",
+      r2: "",
+      vout: "1.25",
+      vref: "1.25",
+      r2b: "10k",
+    });
     expect(invalid.rows).toEqual([]);
     expect(invalid.notes).toEqual([
       { text: "请输入目标 Vout、Vref（Vout > Vref）与反馈下臂 R2。", warn: false },
@@ -404,7 +466,13 @@ describe("ee-utils solveDivider：分压/反馈", () => {
 
 describe("ee-utils solveLed：LED 限流电阻", () => {
   it("Vs=5、Vf=2.0（黄/橙预设）、N=1、If=20m → 精确 150Ω、推荐 E24 150Ω、实际 20 mA", () => {
-    const result = solveLed({ vs: "5", vfPreset: "2.0", vfCustom: "2.5", count: "1", current: "20m" });
+    const result = solveLed({
+      vs: "5",
+      vfPreset: "2.0",
+      vfCustom: "2.5",
+      count: "1",
+      current: "20m",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "限流电阻精确值=150 Ω",
       "推荐标称（E24，电流不超）=150 Ω",
@@ -433,7 +501,13 @@ describe("ee-utils solveLed：LED 限流电阻", () => {
   });
 
   it("Vf=custom 时用自定义压降解析；2.5V/10mA → 精确 250Ω，E24 无 2.5 → 推荐 270Ω", () => {
-    const result = solveLed({ vs: "5", vfPreset: "custom", vfCustom: "2.5", count: "1", current: "10m" });
+    const result = solveLed({
+      vs: "5",
+      vfPreset: "custom",
+      vfCustom: "2.5",
+      count: "1",
+      current: "10m",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "限流电阻精确值=250 Ω",
       "推荐标称（E24，电流不超）=270 Ω",
@@ -446,12 +520,24 @@ describe("ee-utils solveLed：LED 限流电阻", () => {
   });
 
   it("Vs ≤ N·Vf → warn（含恰好相等边界）", () => {
-    const insufficient = solveLed({ vs: "5", vfPreset: "2.0", vfCustom: "", count: "3", current: "20m" });
+    const insufficient = solveLed({
+      vs: "5",
+      vfPreset: "2.0",
+      vfCustom: "",
+      count: "3",
+      current: "20m",
+    });
     expect(insufficient.rows).toEqual([]);
     expect(insufficient.notes).toEqual([
       { text: "⚠ 电源电压不足：3 颗 LED 串联需 Vs ≥ 6 V，当前 Vs = 5 V。", warn: true },
     ]);
-    const boundary = solveLed({ vs: "6", vfPreset: "2.0", vfCustom: "", count: "3", current: "20m" });
+    const boundary = solveLed({
+      vs: "6",
+      vfPreset: "2.0",
+      vfCustom: "",
+      count: "3",
+      current: "20m",
+    });
     expect(boundary.rows).toEqual([]);
     expect(boundary.notes[0].warn).toBe(true);
   });
@@ -466,19 +552,43 @@ describe("ee-utils solveLed：LED 限流电阻", () => {
   });
 
   it("串联数量非法时按 1 颗处理（parseInt || 1）", () => {
-    const result = solveLed({ vs: "5", vfPreset: "2.0", vfCustom: "", count: "abc", current: "20m" });
+    const result = solveLed({
+      vs: "5",
+      vfPreset: "2.0",
+      vfCustom: "",
+      count: "abc",
+      current: "20m",
+    });
     expect(result.rows.find((row) => row.label === "LED 总压降")?.value).toBe("2 V");
   });
 });
 
 describe("ee-utils 色环颜色表（对齐本地 app.js:94-109）", () => {
   it("DIGIT_COLORS 10 色标签与色值与本地一致", () => {
-    expect(DIGIT_COLORS.map((color) => color.label)).toEqual(
-      ["黑", "棕", "红", "橙", "黄", "绿", "蓝", "紫", "灰", "白"],
-    );
-    expect(DIGIT_COLORS.map((color) => color.hex)).toEqual(
-      ["#181818", "#6d4c41", "#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#9e9e9e", "#eeeeee"],
-    );
+    expect(DIGIT_COLORS.map((color) => color.label)).toEqual([
+      "黑",
+      "棕",
+      "红",
+      "橙",
+      "黄",
+      "绿",
+      "蓝",
+      "紫",
+      "灰",
+      "白",
+    ]);
+    expect(DIGIT_COLORS.map((color) => color.hex)).toEqual([
+      "#181818",
+      "#6d4c41",
+      "#e53935",
+      "#fb8c00",
+      "#fdd835",
+      "#43a047",
+      "#1e88e5",
+      "#8e24aa",
+      "#9e9e9e",
+      "#eeeeee",
+    ]);
     expect(GOLD).toEqual({ label: "金", hex: "#c9a227" });
     expect(SILVER).toEqual({ label: "银", hex: "#c8c8c8" });
   });
@@ -519,16 +629,40 @@ describe("ee-utils 色环颜色表（对齐本地 app.js:94-109）", () => {
 
 describe("ee-utils valueToBands：阻值反推色环（对齐本地 app.js:326-339）", () => {
   it("4 环 4.7k → 数字 [4,7] 倍率 2", () => {
-    expect(valueToBands(4700, 4, 5)).toEqual({ digits: [4, 7], mult: 2, tol: 5, fellBack: false, exact: 4700 });
+    expect(valueToBands(4700, 4, 5)).toEqual({
+      digits: [4, 7],
+      mult: 2,
+      tol: 5,
+      fellBack: false,
+      exact: 4700,
+    });
   });
 
   it("5 环 4.7k → 数字 [4,7,0] 倍率 1", () => {
-    expect(valueToBands(4700, 5, 5)).toEqual({ digits: [4, 7, 0], mult: 1, tol: 5, fellBack: false, exact: 4700 });
+    expect(valueToBands(4700, 5, 5)).toEqual({
+      digits: [4, 7, 0],
+      mult: 1,
+      tol: 5,
+      fellBack: false,
+      exact: 4700,
+    });
   });
 
   it("0.1Ω：4 环直接表示，5 环回落 4 环（fellBack）", () => {
-    expect(valueToBands(0.1, 4, 5)).toEqual({ digits: [1, 0], mult: -2, tol: 5, fellBack: false, exact: 0.1 });
-    expect(valueToBands(0.1, 5, 5)).toEqual({ digits: [1, 0], mult: -2, tol: 5, fellBack: true, exact: 0.1 });
+    expect(valueToBands(0.1, 4, 5)).toEqual({
+      digits: [1, 0],
+      mult: -2,
+      tol: 5,
+      fellBack: false,
+      exact: 0.1,
+    });
+    expect(valueToBands(0.1, 5, 5)).toEqual({
+      digits: [1, 0],
+      mult: -2,
+      tol: 5,
+      fellBack: true,
+      exact: 0.1,
+    });
   });
 
   it("0.05Ω：5 环回落 4 环后仍越界 → underflow", () => {
@@ -537,13 +671,31 @@ describe("ee-utils valueToBands：阻值反推色环（对齐本地 app.js:326-3
   });
 
   it("99G 恰好可表示，1e11 → overflow", () => {
-    expect(valueToBands(99e9, 4, 5)).toEqual({ digits: [9, 9], mult: 9, tol: 5, fellBack: false, exact: 99e9 });
+    expect(valueToBands(99e9, 4, 5)).toEqual({
+      digits: [9, 9],
+      mult: 9,
+      tol: 5,
+      fellBack: false,
+      exact: 99e9,
+    });
     expect(valueToBands(1e11, 4, 5)).toEqual({ overflow: true });
   });
 
   it("尾数四舍五入：4.75k/4 环 → 48×10² = 4.8k；9960/4 环进位 → 10×10³", () => {
-    expect(valueToBands(4750, 4, 5)).toEqual({ digits: [4, 8], mult: 2, tol: 5, fellBack: false, exact: 4800 });
-    expect(valueToBands(9960, 4, 5)).toEqual({ digits: [1, 0], mult: 3, tol: 5, fellBack: false, exact: 10000 });
+    expect(valueToBands(4750, 4, 5)).toEqual({
+      digits: [4, 8],
+      mult: 2,
+      tol: 5,
+      fellBack: false,
+      exact: 4800,
+    });
+    expect(valueToBands(9960, 4, 5)).toEqual({
+      digits: [1, 0],
+      mult: 3,
+      tol: 5,
+      fellBack: false,
+      exact: 10000,
+    });
   });
 
   it("非正数或无法解析 → null", () => {
@@ -553,7 +705,13 @@ describe("ee-utils valueToBands：阻值反推色环（对齐本地 app.js:326-3
   });
 
   it("2.2M/5 环/±1% → [2,2,0] ×10^4", () => {
-    expect(valueToBands(2.2e6, 5, 1)).toEqual({ digits: [2, 2, 0], mult: 4, tol: 1, fellBack: false, exact: 2.2e6 });
+    expect(valueToBands(2.2e6, 5, 1)).toEqual({
+      digits: [2, 2, 0],
+      mult: 4,
+      tol: 1,
+      fellBack: false,
+      exact: 2.2e6,
+    });
   });
 });
 
@@ -596,7 +754,15 @@ describe("ee-utils bandListForward：正向色环条（对齐本地 app.js:307-3
 
 describe("ee-utils solveResistorForward：色环 → 阻值", () => {
   it("4 环 黄紫红金 → 4.7 kΩ ±5%，范围与色环组成文字与本地一致", () => {
-    const result = solveResistorForward({ bandCount: "4", d1: "4", d2: "7", d3: "0", multExp: "2", tol: "5", tc: "100" });
+    const result = solveResistorForward({
+      bandCount: "4",
+      d1: "4",
+      d2: "7",
+      d3: "0",
+      multExp: "2",
+      tol: "5",
+      tc: "100",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "阻值=4.7 kΩ",
       "标称范围=4.46 kΩ ~ 4.93 kΩ",
@@ -608,7 +774,15 @@ describe("ee-utils solveResistorForward：色环 → 阻值", () => {
   });
 
   it("5 环 黄紫黑棕棕 → 4.7 kΩ ±1%", () => {
-    const result = solveResistorForward({ bandCount: "5", d1: "4", d2: "7", d3: "0", multExp: "1", tol: "1", tc: "100" });
+    const result = solveResistorForward({
+      bandCount: "5",
+      d1: "4",
+      d2: "7",
+      d3: "0",
+      multExp: "1",
+      tol: "1",
+      tc: "100",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "阻值=4.7 kΩ",
       "标称范围=4.65 kΩ ~ 4.75 kΩ",
@@ -619,7 +793,15 @@ describe("ee-utils solveResistorForward：色环 → 阻值", () => {
   });
 
   it("6 环：额外输出温度系数与温漂环", () => {
-    const result = solveResistorForward({ bandCount: "6", d1: "4", d2: "7", d3: "0", multExp: "1", tol: "5", tc: "50" });
+    const result = solveResistorForward({
+      bandCount: "6",
+      d1: "4",
+      d2: "7",
+      d3: "0",
+      multExp: "1",
+      tol: "5",
+      tc: "50",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "阻值=4.7 kΩ",
       "标称范围=4.46 kΩ ~ 4.93 kΩ",
@@ -631,7 +813,15 @@ describe("ee-utils solveResistorForward：色环 → 阻值", () => {
   });
 
   it("数字环全 0 → 阻值 0 warn，倍率/公差仍渲染", () => {
-    const result = solveResistorForward({ bandCount: "4", d1: "0", d2: "0", d3: "0", multExp: "0", tol: "20", tc: "100" });
+    const result = solveResistorForward({
+      bandCount: "4",
+      d1: "0",
+      d2: "0",
+      d3: "0",
+      multExp: "0",
+      tol: "20",
+      tc: "100",
+    });
     expect(result.rows.map((row) => `${row.label}=${row.value}`)).toEqual([
       "阻值=0 Ω",
       "标称范围=0 Ω ~ 0 Ω",
@@ -727,12 +917,22 @@ describe("ee-utils solveEseries：E 系列查询（对齐本地 app.js:400-447�
 
   it("两只 E24 串/并联逼近（10Ω–1MΩ，i≤j 穷举各取前 3）：4.7k 的表与本地一致", () => {
     const result = solveEseries("4.7k", 24);
-    expect(result.seriesPairs.map((pair) => `${formatSI(pair.a, "Ω")}+${formatSI(pair.b, "Ω")}=${formatSI(pair.v, "Ω", 5)}（${formatPercent(pair.error)}）`)).toEqual([
+    expect(
+      result.seriesPairs.map(
+        (pair) =>
+          `${formatSI(pair.a, "Ω")}+${formatSI(pair.b, "Ω")}=${formatSI(pair.v, "Ω", 5)}（${formatPercent(pair.error)}）`
+      )
+    ).toEqual([
       "1.1 kΩ+3.6 kΩ=4.7 kΩ（0.00%）",
       "2 kΩ+2.7 kΩ=4.7 kΩ（0.00%）",
       "10 Ω+4.7 kΩ=4.71 kΩ（0.21%）",
     ]);
-    expect(result.parallelPairs.map((pair) => `${formatSI(pair.a, "Ω")}∥${formatSI(pair.b, "Ω")}=${formatSI(pair.v, "Ω", 5)}（${formatPercent(pair.error)}）`)).toEqual([
+    expect(
+      result.parallelPairs.map(
+        (pair) =>
+          `${formatSI(pair.a, "Ω")}∥${formatSI(pair.b, "Ω")}=${formatSI(pair.v, "Ω", 5)}（${formatPercent(pair.error)}）`
+      )
+    ).toEqual([
       "8.2 kΩ∥11 kΩ=4.6979 kΩ（-0.04%）",
       "5.1 kΩ∥62 kΩ=4.7124 kΩ（0.26%）",
       "5.6 kΩ∥30 kΩ=4.7191 kΩ（0.41%）",
@@ -856,10 +1056,14 @@ describe("ee-utils solveReactance：阻抗/谐振", () => {
   it("无 f 或全空 → 提示「请输入频率 f，以及 C / L（可再加串联 R）。」", () => {
     const noF = solveReactance({ f: "", c: "100n", l: "10m", r: "100" });
     expect(noF.rows).toEqual([]);
-    expect(noF.notes).toEqual([{ text: "请输入频率 f，以及 C / L（可再加串联 R）。", warn: false }]);
+    expect(noF.notes).toEqual([
+      { text: "请输入频率 f，以及 C / L（可再加串联 R）。", warn: false },
+    ]);
     const allEmpty = solveReactance({ f: "", c: "", l: "", r: "" });
     expect(allEmpty.rows).toEqual([]);
-    expect(allEmpty.notes).toEqual([{ text: "请输入频率 f，以及 C / L（可再加串联 R）。", warn: false }]);
+    expect(allEmpty.notes).toEqual([
+      { text: "请输入频率 f，以及 C / L（可再加串联 R）。", warn: false },
+    ]);
   });
 
   it("f=5032.921210448703（恰为 LC 谐振点）→ φ=0.0°、Q=0.00、|Z|=R、note 谐振", () => {
@@ -878,7 +1082,12 @@ describe("ee-utils solveReactance：阻抗/谐振", () => {
   it("f=20k → 感性（XL > Xc），|Z|=1.181 kΩ、φ=85.1°、Q=11.77", () => {
     const result = solveReactance({ f: "20k", c: "100n", l: "10m", r: "100" });
     expect(result.rows.map((row) => row.value)).toEqual([
-      "79.58 Ω", "1.257 kΩ", "5.033 kHz", "1.181 kΩ", "85.1°", "11.77",
+      "79.58 Ω",
+      "1.257 kΩ",
+      "5.033 kHz",
+      "1.181 kΩ",
+      "85.1°",
+      "11.77",
     ]);
     expect(result.notes).toEqual([{ text: "当前频率下电路呈感性（XL > Xc）。", warn: false }]);
   });
@@ -900,7 +1109,11 @@ describe("ee-utils solveTimer555：555 定时器", () => {
   it("astable R1=R2=10k C=1u → 48.1 Hz / 占空比 66.7%", () => {
     const result = solveTimer555("astable", { c: "1u", r1: "10k", r2: "10k", rm: "10k" });
     expect(result.rows.map((row) => row.value)).toEqual([
-      "48.1 Hz", "20.79 ms", "66.7%", "13.86 ms", "6.93 ms",
+      "48.1 Hz",
+      "20.79 ms",
+      "66.7%",
+      "13.86 ms",
+      "6.93 ms",
     ]);
     expect(result.notes).toEqual([]);
   });
@@ -908,10 +1121,17 @@ describe("ee-utils solveTimer555：555 定时器", () => {
   it("astable R1=0（占空比恰 50%）→ 触发标准接法 warn", () => {
     const result = solveTimer555("astable", { c: "1u", r1: "0", r2: "10k", rm: "10k" });
     expect(result.rows.map((row) => row.value)).toEqual([
-      "72.15 Hz", "13.86 ms", "50.0%", "6.93 ms", "6.93 ms",
+      "72.15 Hz",
+      "13.86 ms",
+      "50.0%",
+      "6.93 ms",
+      "6.93 ms",
     ]);
     expect(result.notes).toEqual([
-      { warn: true, text: "⚠ 标准接法占空比恒 > 50%；需要 < 50% 时用二极管旁路 R2（充电仅经 R1）。" },
+      {
+        warn: true,
+        text: "⚠ 标准接法占空比恒 > 50%；需要 < 50% 时用二极管旁路 R2（充电仅经 R1）。",
+      },
     ]);
   });
 
@@ -956,7 +1176,10 @@ describe("ee-utils solvePcbTrace：PCB 走线宽度（IPC-2221）", () => {
       { label: "功耗", value: "82.46 mW" },
     ]);
     expect(result.notes).toEqual([
-      { warn: false, text: "IPC-2221 经验公式（外层 k=0.048，内层 k=0.024），结果偏保守；大电流请再核对 IPC-2152。" },
+      {
+        warn: false,
+        text: "IPC-2221 经验公式（外层 k=0.048，内层 k=0.024），结果偏保守；大电流请再核对 IPC-2152。",
+      },
     ]);
   });
 
@@ -968,15 +1191,22 @@ describe("ee-utils solvePcbTrace：PCB 走线宽度（IPC-2221）", () => {
       { label: "铜厚", value: "0.070 mm（2 oz）" },
     ]);
     expect(result.notes).toEqual([
-      { warn: false, text: "IPC-2221 经验公式（外层 k=0.048，内层 k=0.024），结果偏保守；大电流请再核对 IPC-2152。" },
+      {
+        warn: false,
+        text: "IPC-2221 经验公式（外层 k=0.048，内层 k=0.024），结果偏保守；大电流请再核对 IPC-2152。",
+      },
     ]);
   });
 
   it("3oz 内层 5A ΔT30 长度 100mm → 48.5 mil、电阻 13.41 mΩ", () => {
     const result = solvePcbTrace({ i: "5", dt: "30", oz: "3", layer: "int", len: "100" });
     expect(result.rows.map((row) => row.value)).toEqual([
-      "48.5 mil（1.231 mm）", "200.4 mil²（0.1293 mm²）", "0.104 mm（3 oz）",
-      "13.41 mΩ", "67.07 mV", "335.3 mW",
+      "48.5 mil（1.231 mm）",
+      "200.4 mil²（0.1293 mm²）",
+      "0.104 mm（3 oz）",
+      "13.41 mΩ",
+      "67.07 mV",
+      "335.3 mW",
     ]);
   });
 
@@ -985,7 +1215,10 @@ describe("ee-utils solvePcbTrace：PCB 走线宽度（IPC-2221）", () => {
     expect(result.rows[0]).toEqual({ label: "建议线宽", value: "1.3 mil（0.033 mm）" });
     expect(result.notes).toEqual([
       { warn: true, text: "⚠ 计算线宽 1.3 mil 低于常见工艺下限（6 mil），请确认板厂能力。" },
-      { warn: false, text: "IPC-2221 经验公式（外层 k=0.048，内层 k=0.024），结果偏保守；大电流请再核对 IPC-2152。" },
+      {
+        warn: false,
+        text: "IPC-2221 经验公式（外层 k=0.048，内层 k=0.024），结果偏保守；大电流请再核对 IPC-2152。",
+      },
     ]);
   });
 
@@ -998,8 +1231,12 @@ describe("ee-utils solvePcbTrace：PCB 走线宽度（IPC-2221）", () => {
   it("0.5oz 外层 0.5A 长度 50.8mm → 9.1 mil、电阻 218 mΩ", () => {
     const result = solvePcbTrace({ i: "0.5", dt: "10", oz: "0.5", layer: "ext", len: "50.8" });
     expect(result.rows.map((row) => row.value)).toEqual([
-      "9.1 mil（0.231 mm）", "6.3 mil²（0.0040 mm²）", "0.017 mm（0.5 oz）",
-      "218 mΩ", "109 mV", "54.49 mW",
+      "9.1 mil（0.231 mm）",
+      "6.3 mil²（0.0040 mm²）",
+      "0.017 mm（0.5 oz）",
+      "218 mΩ",
+      "109 mV",
+      "54.49 mW",
     ]);
   });
 });
@@ -1014,14 +1251,20 @@ describe("ee-utils solveAwg：AWG 线规", () => {
       { label: "铜重", value: "4.64 kg/km" },
     ]);
     expect(result.notes).toEqual([
-      { warn: false, text: "AWG 20：载流量与绝缘、散热强相关，经验值约 3–8 A/mm²（短时可更高），请按场景降额。" },
+      {
+        warn: false,
+        text: "AWG 20：载流量与绝缘、散热强相关，经验值约 3–8 A/mm²（短时可更高），请按场景降额。",
+      },
     ]);
   });
 
   it("n=0 → 8.251 mm / 53.475 mm² / 479.14 kg/km", () => {
     const result = solveAwg("0");
     expect(result.rows.map((row) => row.value)).toEqual([
-      "8.251 mm（0.3249 in）", "53.475 mm²", "0.32 Ω/km", "479.14 kg/km",
+      "8.251 mm（0.3249 in）",
+      "53.475 mm²",
+      "0.32 Ω/km",
+      "479.14 kg/km",
     ]);
     expect(result.notes[0].text.startsWith("AWG 0：")).toBe(true);
     expect(result.notes).toHaveLength(1);
@@ -1030,10 +1273,16 @@ describe("ee-utils solveAwg：AWG 线规", () => {
   it("n=-1（00/2/0）→ 名称 2/0 AWG + 编号解释 note", () => {
     const result = solveAwg("-1");
     expect(result.rows.map((row) => row.value)).toEqual([
-      "9.266 mm（0.3648 in）", "67.431 mm²", "0.26 Ω/km", "604.18 kg/km",
+      "9.266 mm（0.3648 in）",
+      "67.431 mm²",
+      "0.26 Ω/km",
+      "604.18 kg/km",
     ]);
     expect(result.notes).toEqual([
-      { warn: false, text: "2/0 AWG：载流量与绝缘、散热强相关，经验值约 3–8 A/mm²（短时可更高），请按场景降额。" },
+      {
+        warn: false,
+        text: "2/0 AWG：载流量与绝缘、散热强相关，经验值约 3–8 A/mm²（短时可更高），请按场景降额。",
+      },
       { warn: false, text: "编号 −1 / −2 / −3 对应 00（2/0）、000（3/0）、0000（4/0）。" },
     ]);
   });
@@ -1047,14 +1296,20 @@ describe("ee-utils solveAwg：AWG 线规", () => {
   it("n=40 → 0.080 mm / 3441.07 Ω/km", () => {
     const result = solveAwg("40");
     expect(result.rows.map((row) => row.value)).toEqual([
-      "0.080 mm（0.0031 in）", "0.005 mm²", "3441.07 Ω/km", "0.04 kg/km",
+      "0.080 mm（0.0031 in）",
+      "0.005 mm²",
+      "3441.07 Ω/km",
+      "0.04 kg/km",
     ]);
   });
 
   it("n=10 → 2.588 mm / 5.261 mm² / 3.28 Ω/km / 47.14 kg/km", () => {
     const result = solveAwg("10");
     expect(result.rows.map((row) => row.value)).toEqual([
-      "2.588 mm（0.1019 in）", "5.261 mm²", "3.28 Ω/km", "47.14 kg/km",
+      "2.588 mm（0.1019 in）",
+      "5.261 mm²",
+      "3.28 Ω/km",
+      "47.14 kg/km",
     ]);
   });
 
@@ -1062,7 +1317,9 @@ describe("ee-utils solveAwg：AWG 线规", () => {
     for (const n of ["41", "-4", ""]) {
       const result = solveAwg(n);
       expect(result.rows).toEqual([]);
-      expect(result.notes).toEqual([{ warn: false, text: "请输入 −3 ~ 40 的 AWG 编号（00 = −1）。" }]);
+      expect(result.notes).toEqual([
+        { warn: false, text: "请输入 −3 ~ 40 的 AWG 编号（00 = −1）。" },
+      ]);
     }
   });
 });
@@ -1144,7 +1401,9 @@ describe("ee-utils 大整数运算：solveBigint", () => {
     expect(ok.rows[0].value.startsWith("1 044 388 881")).toBe(true);
     expect(ok.rows[1].value.startsWith("0x1 0000")).toBe(true);
     expect(ok.rows[2].value).toBe("1234 位");
-    expect(solveBigint("2", "pow", "4097").notes).toEqual([{ text: "✗ 指数过大（≤ 4096）。", warn: true }]);
+    expect(solveBigint("2", "pow", "4097").notes).toEqual([
+      { text: "✗ 指数过大（≤ 4096）。", warn: true },
+    ]);
   });
 
   it("pow：负指数与结果位数过大 → 各自提示", () => {
@@ -1188,7 +1447,14 @@ describe("ee-utils 位运算：parseBigIntRadix", () => {
 });
 
 describe("ee-utils 位运算：solveBitops", () => {
-  const defaultInputs: BitopsInputs = { a: "0xF0", aBase: 16, b: "0x3C", bBase: 16, width: 8, shift: "2" };
+  const defaultInputs: BitopsInputs = {
+    a: "0xF0",
+    aBase: 16,
+    b: "0x3C",
+    bBase: 16,
+    width: 8,
+    shift: "2",
+  };
   const rowsText = (rows: ToolRow[]) => rows.map((row) => `${row.label} = ${row.value}`);
 
   it("8 位默认向量：AND/OR/XOR/NOT/移位七行 + 掩码 note", () => {
@@ -1202,11 +1468,20 @@ describe("ee-utils 位运算：solveBitops", () => {
       "A >> 2（算术） = 0xFC · -4 · 1111 1100B",
       "A >>> 2（逻辑） = 0x3C · 60 · 0011 1100B",
     ]);
-    expect(result.notes).toEqual([{ text: "输入已按 8 位掩码截断；十进制列为补码（有符号）解释。", warn: false }]);
+    expect(result.notes).toEqual([
+      { text: "输入已按 8 位掩码截断；十进制列为补码（有符号）解释。", warn: false },
+    ]);
   });
 
   it("16 位：NOT 全零、算术/逻辑移位差异", () => {
-    const result = solveBitops({ a: "0xFFFF", aBase: 16, b: "1", bBase: 10, width: 16, shift: "4" });
+    const result = solveBitops({
+      a: "0xFFFF",
+      aBase: 16,
+      b: "1",
+      bBase: 10,
+      width: 16,
+      shift: "4",
+    });
     expect(rowsText(result.rows)).toEqual([
       "A AND B = 0x0001 · 1 · 0000 0000 0000 0001B",
       "A OR B = 0xFFFF · -1 · 1111 1111 1111 1111B",
@@ -1219,7 +1494,14 @@ describe("ee-utils 位运算：solveBitops", () => {
   });
 
   it("32 位：最高位为 1 时算术移位补 1、逻辑移位补 0", () => {
-    const result = solveBitops({ a: "0x80000000", aBase: 16, b: "1", bBase: 10, width: 32, shift: "1" });
+    const result = solveBitops({
+      a: "0x80000000",
+      aBase: 16,
+      b: "1",
+      bBase: 10,
+      width: 32,
+      shift: "1",
+    });
     expect(rowsText(result.rows)).toEqual([
       "A AND B = 0x00000000 · 0 · 0000 0000 0000 0000 0000 0000 0000 0000B",
       "A OR B = 0x80000001 · -2147483647 · 1000 0000 0000 0000 0000 0000 0000 0001B",
@@ -1232,7 +1514,14 @@ describe("ee-utils 位运算：solveBitops", () => {
   });
 
   it("64 位：0x8000000000000000 与补码十进制", () => {
-    const result = solveBitops({ a: "0x8000000000000000", aBase: 16, b: "1", bBase: 10, width: 64, shift: "1" });
+    const result = solveBitops({
+      a: "0x8000000000000000",
+      aBase: 16,
+      b: "1",
+      bBase: 10,
+      width: 64,
+      shift: "1",
+    });
     expect(rowsText(result.rows)).toEqual([
       "A AND B = 0x0000000000000000 · 0 · 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000B",
       "A OR B = 0x8000000000000001 · -9223372036854775807 · 1000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0000 0001B",
@@ -1451,11 +1740,11 @@ describe("ee-utils IEEE 754：solveFloat754", () => {
 describe("HTML 实体转义/还原", () => {
   it("转义默认样例：五个特殊字符全部处理，单引号用数字实体 &#39;", () => {
     expect(escapeHtmlEntities('a < b && c > d "quoted"')).toBe(
-      "a &lt; b &amp;&amp; c &gt; d &quot;quoted&quot;",
+      "a &lt; b &amp;&amp; c &gt; d &quot;quoted&quot;"
     );
     expect(escapeHtmlEntities("it's")).toBe("it&#39;s");
     expect(escapeHtmlEntities('<div class="x">&</div>')).toBe(
-      "&lt;div class=&quot;x&quot;&gt;&amp;&lt;/div&gt;",
+      "&lt;div class=&quot;x&quot;&gt;&amp;&lt;/div&gt;"
     );
     // 其余字符（含中文、emoji）原样不动
     expect(escapeHtmlEntities("你好 EE 🙂")).toBe("你好 EE 🙂");
@@ -1526,7 +1815,9 @@ describe("公式速查数据", () => {
   });
 
   it("关键公式与数据内容存在", () => {
-    const all = EE_FORMULA_ROWS.map((row) => row.segments.map((segment) => segment.text).join("")).join("\n");
+    const all = EE_FORMULA_ROWS.map((row) =>
+      row.segments.map((segment) => segment.text).join("")
+    ).join("\n");
     expect(all).toContain("V = I·R");
     expect(all).toContain("P = V·I = I²R = V²/R");
     expect(all).toContain("Vout = Vin·R2/(R1+R2)");
@@ -1542,11 +1833,15 @@ describe("公式速查数据", () => {
 
   it("三条 note：封装功率 / 逻辑电平 / 小阻值采样电阻（R050 为代码段）", () => {
     expect(EE_FORMULA_NOTES).toHaveLength(3);
-    const notes = EE_FORMULA_NOTES.map((segments) => segments.map((segment) => segment.text).join(""));
+    const notes = EE_FORMULA_NOTES.map((segments) =>
+      segments.map((segment) => segment.text).join("")
+    );
     expect(notes[0]).toContain("0201 1/20W");
     expect(notes[0]).toContain("2512 1W");
     expect(notes[1]).toContain("74HC");
     expect(notes[2]).toContain("R050");
-    expect(EE_FORMULA_NOTES[2].some((segment) => segment.code && segment.text === "R050")).toBe(true);
+    expect(EE_FORMULA_NOTES[2].some((segment) => segment.code && segment.text === "R050")).toBe(
+      true
+    );
   });
 });

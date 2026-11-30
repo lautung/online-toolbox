@@ -30,7 +30,10 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     expect(errorBody.error).toBe("origin_not_allowed");
   });
 
-  test("search navigation, popular-tools ranking, and representative browser-local tools work end-to-end", async ({ page, browser }) => {
+  test("search navigation, popular-tools ranking, and representative browser-local tools work end-to-end", async ({
+    page,
+    browser,
+  }) => {
     await page.goto("/");
 
     const searchInput = page.getByLabel("搜索工具");
@@ -42,7 +45,7 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     await expect(base64Result).toBeVisible();
 
     const statsEventPromise = page.waitForResponse(
-      (res) => res.url().includes("/api/stats/events") && res.request().method() === "POST",
+      (res) => res.url().includes("/api/stats/events") && res.request().method() === "POST"
     );
     await base64Result.click();
 
@@ -60,13 +63,18 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     try {
       const freshPage = await freshContext.newPage();
       const topResponsePromise = freshPage.waitForResponse(
-        (res) => res.url().includes("/api/stats/top") && res.request().method() === "GET",
+        (res) => res.url().includes("/api/stats/top") && res.request().method() === "GET"
       );
       await freshPage.goto("/");
       const topResponse = await topResponsePromise;
       expect(topResponse.status()).toBe(200);
-      await expect(freshPage.locator(".popularity-hint")).toContainText("热门 · 按最近 30 天使用量排序");
-      await expect(freshPage.locator(".tool-list .tool-row-main").first()).toHaveAttribute("href", "/tools/base64");
+      await expect(freshPage.locator(".popularity-hint")).toContainText(
+        "热门 · 按最近 30 天使用量排序"
+      );
+      await expect(freshPage.locator(".tool-list .tool-row-main").first()).toHaveAttribute(
+        "href",
+        "/tools/base64"
+      );
     } finally {
       await freshContext.close();
     }
@@ -76,7 +84,9 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     await expect(page.locator(".result-box")).toHaveText("80");
   });
 
-  test("mobile viewport opens and closes sidebar drawer with zero horizontal overflow", async ({ page }) => {
+  test("mobile viewport opens and closes sidebar drawer with zero horizontal overflow", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/");
 
@@ -96,15 +106,19 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     await expect(page.locator("main")).not.toHaveAttribute("inert", "");
 
     const hasHorizontalOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
+      () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(hasHorizontalOverflow).toBe(false);
   });
 
-  test("sidebar displays version link and navigates to /changelog on desktop and mobile", async ({ page }) => {
+  test("sidebar displays version link and navigates to /changelog on desktop and mobile", async ({
+    page,
+  }) => {
     await page.goto("/");
 
-    const versionLink = page.locator("#sidebar-nav").getByRole("link", { name: /更新日志.*v0\.2\.0/ });
+    const versionLink = page
+      .locator("#sidebar-nav")
+      .getByRole("link", { name: /更新日志.*v0\.2\.0/ });
     await expect(versionLink).toBeVisible();
     await versionLink.click();
 
@@ -124,7 +138,7 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     await expect(page).toHaveURL(/\/changelog$/);
     await expect(menuButton).toHaveAttribute("aria-expanded", "false");
     const hasHorizontalOverflow = await page.evaluate(
-      () => document.documentElement.scrollWidth > window.innerWidth,
+      () => document.documentElement.scrollWidth > window.innerWidth
     );
     expect(hasHorizontalOverflow).toBe(false);
   });
@@ -157,12 +171,19 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     await expect(favoriteButton).toHaveAttribute("aria-pressed", "true");
 
     await page.reload();
-    await expect(page.getByRole("button", { name: "取消收藏 Base64" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "取消收藏 Base64" })).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
 
     await page.goto("/?view=favorites");
-    await expect(page.locator(".tool-list").locator('a.tool-row-main[href="/tools/base64"]')).toHaveCount(1);
+    await expect(
+      page.locator(".tool-list").locator('a.tool-row-main[href="/tools/base64"]')
+    ).toHaveCount(1);
 
     await page.goto("/?view=recent");
-    await expect(page.locator(".tool-list").locator('a.tool-row-main[href="/tools/base64"]')).toHaveCount(1);
+    await expect(
+      page.locator(".tool-list").locator('a.tool-row-main[href="/tools/base64"]')
+    ).toHaveCount(1);
   });
 });

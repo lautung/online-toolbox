@@ -20,8 +20,17 @@ const REQUIRED_UNITS: Record<string, readonly string[]> = {
 describe("单位类别注册表", () => {
   it("共 11 类，id 与顺序符合票面类别表", () => {
     expect(UNIT_CATEGORIES.map((category) => category.id)).toEqual([
-      "length", "area", "volume", "mass", "temperature", "speed",
-      "pressure", "power", "energy", "density", "data",
+      "length",
+      "area",
+      "volume",
+      "mass",
+      "temperature",
+      "speed",
+      "pressure",
+      "power",
+      "energy",
+      "density",
+      "data",
     ]);
   });
 
@@ -33,7 +42,12 @@ describe("单位类别注册表", () => {
       expect(symbols).toContain(category.defaultFrom);
       expect(symbols).toContain(category.defaultTo);
     }
-    expect(getUnitCategory("length")).toMatchObject({ id: "length", base: "m", defaultFrom: "m", defaultTo: "cm" });
+    expect(getUnitCategory("length")).toMatchObject({
+      id: "length",
+      base: "m",
+      defaultFrom: "m",
+      defaultTo: "cm",
+    });
     expect(getUnitCategory("nope")).toBeUndefined();
   });
 

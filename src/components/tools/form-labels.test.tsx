@@ -73,9 +73,7 @@ function accessibleName(control: Control, labels: Map<string, string>): string {
 // 再维护一份与实现平行的分组表而悄悄漂移。
 // 266 个工具的 SSR 渲染只做一次并在各用例间复用：每个用例重复渲染会让整套测试
 // 逼近 vitest 默认 5s 超时，CI 机器慢一点就会偶发红灯。
-let renderedGroups: Promise<
-  { id: string; slug: string; html: string }[]
-> | null = null;
+let renderedGroups: Promise<{ id: string; slug: string; html: string }[]> | null = null;
 
 function renderGroups(): Promise<{ id: string; slug: string; html: string }[]> {
   renderedGroups ??= (async () => {
@@ -129,10 +127,7 @@ describe("tool workspace form controls", () => {
         const type = attr(tag, "type");
         const textEntry = name === "textarea" || !type || TEXT_TYPES.has(type);
         if (!textEntry) continue;
-        if (
-          !/\sautoComplete="off"/.test(tag) ||
-          !/\sspellCheck="false"/.test(tag)
-        ) {
+        if (!/\sautoComplete="off"/.test(tag) || !/\sspellCheck="false"/.test(tag)) {
           missing.push(`${id}/${slug}: ${name} ${tag.slice(0, 120)}`);
         }
       }

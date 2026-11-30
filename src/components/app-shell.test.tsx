@@ -24,14 +24,12 @@ describe("AppShell accessibility baseline", () => {
         <AppShell shell={shellData}>
           <p>页面内容</p>
         </AppShell>
-      </ThemeProvider>,
+      </ThemeProvider>
     );
 
     expect(firstTag(html, "a")).toContain('class="skip-link"');
     expect(firstTag(html, "a")).toContain('href="#main-content"');
-    expect(html.indexOf('class="skip-link"')).toBeLessThan(
-      html.indexOf("<header"),
-    );
+    expect(html.indexOf('class="skip-link"')).toBeLessThan(html.indexOf("<header"));
 
     const main = firstTag(html, "main");
     expect(main).toContain('id="main-content"');
@@ -44,7 +42,7 @@ describe("AppShell accessibility baseline", () => {
         <AppShell shell={shellData}>
           <p>页面内容</p>
         </AppShell>
-      </ThemeProvider>,
+      </ThemeProvider>
     );
 
     const main = firstTag(html, "main");

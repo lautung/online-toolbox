@@ -70,8 +70,18 @@ const DATA_BINARY_UNITS: readonly LinearUnitDef[] = [
 
 // 温度：K 为基准的非线性（仿射）类别，不混入线性 factor 表。
 const TEMPERATURE_UNITS: readonly AffineUnitDef[] = [
-  { symbol: "°C", label: "摄氏度", toBase: (value) => value + 273.15, fromBase: (value) => value - 273.15 },
-  { symbol: "°F", label: "华氏度", toBase: (value) => ((value - 32) * 5) / 9 + 273.15, fromBase: (value) => ((value - 273.15) * 9) / 5 + 32 },
+  {
+    symbol: "°C",
+    label: "摄氏度",
+    toBase: (value) => value + 273.15,
+    fromBase: (value) => value - 273.15,
+  },
+  {
+    symbol: "°F",
+    label: "华氏度",
+    toBase: (value) => ((value - 32) * 5) / 9 + 273.15,
+    fromBase: (value) => ((value - 273.15) * 9) / 5 + 32,
+  },
   { symbol: "K", label: "开尔文", toBase: (value) => value, fromBase: (value) => value },
 ];
 

@@ -213,7 +213,9 @@ describe("solveGroundingResistance (GB/T 50065-2011 / GB 55024-2022)", () => {
     expect(single.estimatedResistanceOhm).toBeCloseTo(32.89, 1);
     expect(single.compliant).toBe(false);
     expect(single.overallSeverity).toBe("danger");
-    expect(single.alerts.some((a) => a.id === "grounding-limit-exceeded" && a.level === "danger")).toBe(true);
+    expect(
+      single.alerts.some((a) => a.id === "grounding-limit-exceeded" && a.level === "danger")
+    ).toBe(true);
 
     // Parallel 10 rods perimeter a/l=2 (η=0.65) -> 32.887 / (10 * 0.65) = 5.06 Ω > 4 Ω
     const parallelFail = solveGroundingResistance({
@@ -381,7 +383,7 @@ describe("solveHarmonicReactorFilter (GB/T 14549-93 & GB 50227-2017)", () => {
     // fr = 50 * sqrt(1/0.07) = 188.98 Hz
     expect(res.tunedFrequencyHz).toBeCloseTo(189.0, 1);
     // Uc = 0.40 / (1 - 0.07) = 0.4301 kV
-    expect(res.capacitorTerminalVoltageKv).toBeCloseTo(0.430, 3);
+    expect(res.capacitorTerminalVoltageKv).toBeCloseTo(0.43, 3);
     expect(res.voltageRisePct).toBeCloseTo(7.53, 1);
     expect(res.recommendedLvCapacitorKv).toBe(0.48);
     expect(res.overallSeverity).toBe("ok");
@@ -469,7 +471,9 @@ describe("solveHarmonicReactorFilter (GB/T 14549-93 & GB 50227-2017)", () => {
     });
 
     expect(mismatch.overallSeverity).toBe("danger");
-    expect(mismatch.alerts.some((a) => a.id === "reactance-3rd-resonance-risk" && a.level === "danger")).toBe(true);
+    expect(
+      mismatch.alerts.some((a) => a.id === "reactance-3rd-resonance-risk" && a.level === "danger")
+    ).toBe(true);
 
     const k14 = solveHarmonicReactorFilter({
       systemVoltageKv: 0.38,

@@ -57,12 +57,24 @@ describe("extra Chinese and life utilities", () => {
   it("builds a Sunday-first calendar and deterministic shuffled groups", () => {
     const calendar = createCalendar(2024, 2, new Date("2024-02-10T00:00:00"));
     expect(calendar).toHaveLength(42);
-    expect(calendar.find((cell) => cell.date === "2024-02-10")).toMatchObject({ day: 10, isCurrentMonth: true, isToday: true });
-    expect(splitGroups(["甲", "乙", "丙", "丁"], 2, () => 0)).toEqual([["乙", "丁"], ["丙", "甲"]]);
+    expect(calendar.find((cell) => cell.date === "2024-02-10")).toMatchObject({
+      day: 10,
+      isCurrentMonth: true,
+      isToday: true,
+    });
+    expect(splitGroups(["甲", "乙", "丙", "丁"], 2, () => 0)).toEqual([
+      ["乙", "丁"],
+      ["丙", "甲"],
+    ]);
   });
 
   it("validates an ID card checksum and exposes an honest pet estimate", () => {
-    expect(parseChineseIdCard("11010519491231002X")).toMatchObject({ valid: true, birthDate: "1949-12-31", gender: "女", regionCode: "110105" });
+    expect(parseChineseIdCard("11010519491231002X")).toMatchObject({
+      valid: true,
+      birthDate: "1949-12-31",
+      gender: "女",
+      regionCode: "110105",
+    });
     expect(parseChineseIdCard("110105194912310021").valid).toBe(false);
     expect(calculatePetAge("dog", 2)).toMatchObject({ humanYears: 24 });
     expect(calculatePetAge("cat", 3).note).toContain("估算");
