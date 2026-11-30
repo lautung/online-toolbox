@@ -1,0 +1,8 @@
+# This repository reformatted its entire tree with Prettier once. Add this file
+# to git so `git blame` attribution skips the formatting commit:
+#
+#     git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# GitHub already ignores commits listed here in the blame UI; VS Code needs the
+# local config above. Append new formatting-only commits to this list.
+aaa5a0e88bcdd099eb1afea54f46a99f1880a594
