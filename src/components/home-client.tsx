@@ -212,7 +212,7 @@ export function HomeClient({
         className="favorites-section"
       >
         <div className="section-heading">
-          <h2 id="favorites-heading">常用收藏</h2>
+          <h2 id="favorites-heading">收藏</h2>
           <button
             className={`text-button ${manageFavorites ? "is-active" : ""}`}
             onClick={() => setManageFavorites((value) => !value)}
