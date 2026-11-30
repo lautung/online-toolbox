@@ -15,7 +15,7 @@ const LABEL_OPEN = /<label\b([^>]*)>/g;
 const TAG = /<\/?([a-zA-Z][\w-]*)\b[^>]*>/g;
 
 function attr(tag: string, name: string): string | undefined {
-  const match = new RegExp('(?:^|\\s)' + name + '="([^"]*)"').exec(tag);
+  const match = new RegExp("(?:^|\\s)" + name + '="([^"]*)"').exec(tag);
   return match?.[1];
 }
 
@@ -71,24 +71,37 @@ function accessibleName(control: Control, labels: Map<string, string>): string {
 
 // 逐组解析真实按需加载清单（TOOL_GROUP_LOADERS）渲染的服务端标记，避免测试里
 // 再维护一份与实现平行的分组表而悄悄漂移。
-async function renderGroups(): Promise<{ id: string; slug: string; html: string }[]> {
-  const rendered: { id: string; slug: string; html: string }[] = [];
-  for (const group of EXECUTOR_MANIFEST) {
-    const Group = await TOOL_GROUP_LOADERS[group.id]();
-    for (const slug of group.slugs) {
-      rendered.push({ id: group.id, slug, html: renderToStaticMarkup(<Group toolId={slug} />) });
+// 266 个工具的 SSR 渲染只做一次并在各用例间复用：每个用例重复渲染会让整套测试
+// 逼近 vitest 默认 5s 超时，CI 机器慢一点就会偶发红灯。
+let renderedGroups: Promise<
+  { id: string; slug: string; html: string }[]
+> | null = null;
+
+function renderGroups(): Promise<{ id: string; slug: string; html: string }[]> {
+  renderedGroups ??= (async () => {
+    const rendered: { id: string; slug: string; html: string }[] = [];
+    for (const group of EXECUTOR_MANIFEST) {
+      const Group = await TOOL_GROUP_LOADERS[group.id]();
+      for (const slug of group.slugs) {
+        rendered.push({
+          id: group.id,
+          slug,
+          html: renderToStaticMarkup(<Group toolId={slug} />),
+        });
+      }
     }
-  }
-  return rendered;
+    return rendered;
+  })();
+  return renderedGroups;
 }
 
 describe("tool workspace form controls", () => {
   it("renders every slug registered by the executor manifest loaders", async () => {
     const rendered = await renderGroups();
     expect(new Set(rendered.map((entry) => entry.slug))).toEqual(
-      new Set(EXECUTOR_MANIFEST.flatMap((group) => group.slugs)),
+      new Set(EXECUTOR_MANIFEST.flatMap((group) => group.slugs))
     );
-  });
+  }, 30_000);
 
   it("gives every select, textarea and text-like input an accessible name", async () => {
     const unlabeled: string[] = [];
@@ -114,10 +127,12 @@ describe("tool workspace form controls", () => {
         const [tag, name] = match;
         if (!/className="tool-(input|textarea)"/.test(tag)) continue;
         const type = attr(tag, "type");
-        const textEntry =
-          name === "textarea" || !type || TEXT_TYPES.has(type);
+        const textEntry = name === "textarea" || !type || TEXT_TYPES.has(type);
         if (!textEntry) continue;
-        if (!/\sautoComplete="off"/.test(tag) || !/\sspellCheck="false"/.test(tag)) {
+        if (
+          !/\sautoComplete="off"/.test(tag) ||
+          !/\sspellCheck="false"/.test(tag)
+        ) {
           missing.push(`${id}/${slug}: ${name} ${tag.slice(0, 120)}`);
         }
       }
