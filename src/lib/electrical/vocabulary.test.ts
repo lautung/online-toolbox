@@ -82,17 +82,15 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 
 describe("Electrical public domain vocabulary guard", () => {
   it("keeps catalog metadata, presets, tables, and solver outputs free of GLOSSARY.md & electrician avoided terms", () => {
-    const catalogVisible = toolRegistry
-      .byCategory("electrical")
-      .map((tool) => ({
-        slug: tool.slug,
-        title: tool.title,
-        shortTitle: tool.shortTitle,
-        description: tool.description,
-        keywords: tool.keywords,
-        seoTitle: tool.seoTitle,
-        seoDescription: tool.seoDescription,
-      }));
+    const catalogVisible = toolRegistry.byCategory("electrical").map((tool) => ({
+      slug: tool.slug,
+      title: tool.title,
+      shortTitle: tool.shortTitle,
+      description: tool.description,
+      keywords: tool.keywords,
+      seoTitle: tool.seoTitle,
+      seoDescription: tool.seoDescription,
+    }));
     expect(catalogVisible).toHaveLength(12);
 
     const samples: unknown[] = [
@@ -101,9 +99,7 @@ describe("Electrical public domain vocabulary guard", () => {
       BINOMIAL_DEMAND_PRESETS,
       TRANSFORMER_SIZING_PRESETS,
       TRANSFORMER_CATALOG,
-      ...POWER_LOAD_PRESETS.map((preset) =>
-        solvePowerLoadClassification(preset.data)
-      ),
+      ...POWER_LOAD_PRESETS.map((preset) => solvePowerLoadClassification(preset.data)),
       solvePowerLoadClassification({
         loadGrade: "special",
         circuitConfig: "single-circuit",
@@ -112,18 +108,14 @@ describe("Electrical public domain vocabulary guard", () => {
         sharedFireDieselMode: "mixed-without-shedding",
         overloadProtectionTripsDirectly: true,
       }),
-      ...BINOMIAL_DEMAND_PRESETS.map((preset) =>
-        solveBinomialDemandLoad(preset.data)
-      ),
+      ...BINOMIAL_DEMAND_PRESETS.map((preset) => solveBinomialDemandLoad(preset.data)),
       solveBinomialDemandLoad({
         simultaneityFactor: 0.9,
         targetPowerFactor: 0.92,
         primaryMethod: "binomial",
         groups: [],
       }),
-      ...TRANSFORMER_SIZING_PRESETS.map((preset) =>
-        solveTransformerSizingLoss(preset.data)
-      ),
+      ...TRANSFORMER_SIZING_PRESETS.map((preset) => solveTransformerSizingLoss(preset.data)),
       solveTransformerSizingLoss({
         ...TRANSFORMER_SIZING_PRESETS[0].data,
         selectedCapacityKva: 750,
@@ -142,16 +134,12 @@ describe("Electrical public domain vocabulary guard", () => {
       LV_EARTH_FAULT_PRESETS,
       THERMAL_STABILITY_PRESETS,
       THERMAL_C_TABLE,
-      ...SHORT_CIRCUIT_PRESETS.map((preset) =>
-        solveShortCircuitCurrent(preset.data)
-      ),
+      ...SHORT_CIRCUIT_PRESETS.map((preset) => solveShortCircuitCurrent(preset.data)),
       solveShortCircuitCurrent({
         ...SHORT_CIRCUIT_PRESETS[0].data,
         upstreamMva: 0,
       }),
-      ...LV_EARTH_FAULT_PRESETS.map((preset) =>
-        solveLvEarthFaultLoop(preset.data)
-      ),
+      ...LV_EARTH_FAULT_PRESETS.map((preset) => solveLvEarthFaultLoop(preset.data)),
       solveLvEarthFaultLoop({
         ...LV_EARTH_FAULT_PRESETS[1].data,
         earthingSystem: "TN-C-S",
@@ -162,9 +150,7 @@ describe("Electrical public domain vocabulary guard", () => {
         raOhm: 120,
         rcdIdnMa: 500,
       }),
-      ...THERMAL_STABILITY_PRESETS.map((preset) =>
-        solveThermalStabilitySizing(preset.data)
-      ),
+      ...THERMAL_STABILITY_PRESETS.map((preset) => solveThermalStabilitySizing(preset.data)),
       solveThermalStabilitySizing({
         ...THERMAL_STABILITY_PRESETS[0].data,
         durationS: 6,
@@ -185,16 +171,12 @@ describe("Electrical public domain vocabulary guard", () => {
         ...UPS_EPS_PRESETS[3].data,
         epsMotorStartingMultiplier: 6,
       }),
-      ...BATTERY_BACKUP_PRESETS.map((preset) =>
-        solveBatteryBackupSizing(preset.data)
-      ),
+      ...BATTERY_BACKUP_PRESETS.map((preset) => solveBatteryBackupSizing(preset.data)),
       solveBatteryBackupSizing({
         ...BATTERY_BACKUP_PRESETS[0].data,
         ambientTempC: 35,
       }),
-      ...DIESEL_GENERATOR_PRESETS.map((preset) =>
-        solveDieselGeneratorSizing(preset.data)
-      ),
+      ...DIESEL_GENERATOR_PRESETS.map((preset) => solveDieselGeneratorSizing(preset.data)),
       solveDieselGeneratorSizing({
         ...DIESEL_GENERATOR_PRESETS[1].data,
         hasElevator: false,
@@ -208,9 +190,7 @@ describe("Electrical public domain vocabulary guard", () => {
       HARMONIC_TABLE1_VOLTAGE_LIMITS,
       HARMONIC_TABLE2_038KV_LIMITS,
       HARMONIC_TABLE2_10KV_ODD_LIMITS,
-      ...LIGHTNING_PRESETS.map((preset) =>
-        solveLightningRollingSphere(preset.data)
-      ),
+      ...LIGHTNING_PRESETS.map((preset) => solveLightningRollingSphere(preset.data)),
       solveLightningRollingSphere({
         ...LIGHTNING_PRESETS[0].data,
         protectedHeightM: 60,
@@ -219,16 +199,12 @@ describe("Electrical public domain vocabulary guard", () => {
         ...LIGHTNING_PRESETS[1].data,
         rodSpacingM: 120,
       }),
-      ...GROUNDING_PRESETS.map((preset) =>
-        solveGroundingResistance(preset.data)
-      ),
+      ...GROUNDING_PRESETS.map((preset) => solveGroundingResistance(preset.data)),
       solveGroundingResistance({
         ...GROUNDING_PRESETS[0].data,
         soilResistivityOhmM: 600,
       }),
-      ...HARMONIC_FILTER_PRESETS.map((preset) =>
-        solveHarmonicReactorFilter(preset.data)
-      ),
+      ...HARMONIC_FILTER_PRESETS.map((preset) => solveHarmonicReactorFilter(preset.data)),
       solveHarmonicReactorFilter({
         ...HARMONIC_FILTER_PRESETS[1].data,
         reactanceRatePreset: "6",

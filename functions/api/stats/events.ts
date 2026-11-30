@@ -13,7 +13,7 @@ export async function onRequestPost(context: PagesEventContext): Promise<Respons
       JSON.stringify({
         message: "stats event pages function failed",
         error: error instanceof Error ? error.message : String(error),
-      }),
+      })
     );
     return Response.json({ error: "internal_error" }, { status: 500 });
   }

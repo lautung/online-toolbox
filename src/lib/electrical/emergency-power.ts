@@ -155,12 +155,11 @@ function buildTopologyRow(
   activeLoadKw: number,
   outputPowerFactor: number,
   requiredTotalKva: number,
-  nActiveUnits: number,
+  nActiveUnits: number
 ): UpsEpsTopologyRow {
   if (topology === "single") {
     const unitKva = pickStandardCapacityKva(requiredTotalKva);
-    const loadRate =
-      unitKva !== null ? (activeLoadKw / (unitKva * outputPowerFactor)) * 100 : null;
+    const loadRate = unitKva !== null ? (activeLoadKw / (unitKva * outputPowerFactor)) * 100 : null;
     return {
       topology,
       label: "单机运行 (1N)",
@@ -194,8 +193,7 @@ function buildTopologyRow(
   const unitKva = pickStandardCapacityKva(requiredTotalKva);
   const normalRate =
     unitKva !== null ? (activeLoadKw / (2 * unitKva * outputPowerFactor)) * 100 : null;
-  const faultRate =
-    unitKva !== null ? (activeLoadKw / (unitKva * outputPowerFactor)) * 100 : null;
+  const faultRate = unitKva !== null ? (activeLoadKw / (unitKva * outputPowerFactor)) * 100 : null;
   return {
     topology: "dual-bus",
     label: "双总线 (2N)",
@@ -252,7 +250,7 @@ export function solveUpsEpsSizing(input: UpsEpsSizingInput): UpsEpsSizingResult 
   ) {
     return invalidResult(
       "输入参数越界或无效",
-      "请确认负载有功 > 0、0.5 ≤ cosφ ≤ 1.0、20% ≤ 负载率裕度 ≤ 100%、0.5 ≤ 逆变效率 ≤ 1.0。",
+      "请确认负载有功 > 0、0.5 ≤ cosφ ≤ 1.0、20% ≤ 负载率裕度 ≤ 100%、0.5 ≤ 逆变效率 ≤ 1.0。"
     );
   }
 
@@ -260,7 +258,7 @@ export function solveUpsEpsSizing(input: UpsEpsSizingInput): UpsEpsSizingResult 
   if (input.systemType === "eps" && epsMaxMotorKw > activeLoadKw) {
     return invalidResult(
       "EPS 单台电机功率大于总负载",
-      `最大单台电机功率 ${epsMaxMotorKw} kW 不得大于总计算有功负载 ${activeLoadKw} kW。`,
+      `最大单台电机功率 ${epsMaxMotorKw} kW 不得大于总计算有功负载 ${activeLoadKw} kW。`
     );
   }
 
@@ -381,7 +379,8 @@ export function solveUpsEpsSizing(input: UpsEpsSizingInput): UpsEpsSizingResult 
     dcBusPowerKw: roundTo(dcBusPowerKw, 2),
     ratedDcBusPowerKw: ratedDcBusPowerKw !== null ? roundTo(ratedDcBusPowerKw, 2) : null,
     epsStartingPeakKw: epsStartingPeakKw !== null ? roundTo(epsStartingPeakKw, 2) : null,
-    epsOverloadCapacityKw: epsOverloadCapacityKw !== null ? roundTo(epsOverloadCapacityKw, 2) : null,
+    epsOverloadCapacityKw:
+      epsOverloadCapacityKw !== null ? roundTo(epsOverloadCapacityKw, 2) : null,
     epsSurgeRatio: epsSurgeRatio !== null ? roundTo(epsSurgeRatio, 2) : null,
     epsOverloadCompliant,
     topologyComparison,
@@ -505,7 +504,10 @@ export const BATTERY_BACKUP_PRESETS: readonly PresetItem<BatteryBackupSizingInpu
   },
 ];
 
-function pickStandardBatteryAh(requiredPerStringAh: number, cellVoltage: BatteryCellVoltage): number | null {
+function pickStandardBatteryAh(
+  requiredPerStringAh: number,
+  cellVoltage: BatteryCellVoltage
+): number | null {
   const catalog = cellVoltage === 12 ? STANDARD_BATTERY_AH_12V : STANDARD_BATTERY_AH_2V;
   for (const ah of catalog) {
     if (ah >= requiredPerStringAh - 1e-9) return ah;
@@ -517,7 +519,9 @@ function pickStandardBatteryAh(requiredPerStringAh: number, cellVoltage: Battery
  * 依据经验安时法 + 25°C 温度修正（C10=0.006/C3=0.008/C1=0.01）与老化系数（1.10–1.25）估算蓄电池组容量。
  * 严禁虚构品牌恒功率放电曲线插值；最终块数与型号须以厂家对应 V_end 恒功率放电表为准。
  */
-export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): BatteryBackupSizingResult {
+export function solveBatteryBackupSizing(
+  input: BatteryBackupSizingInput
+): BatteryBackupSizingResult {
   const loadPowerKw = parsePositiveNumber(input.loadPowerKw);
   const dcVoltageV = parsePositiveNumber(input.dcVoltageV);
   const inverterEfficiency = parseNumberInRange(input.inverterEfficiency, 0.5, 1);
@@ -528,11 +532,7 @@ export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): Batte
   const parallelParsed = parseNumberInRange(input.parallelStrings, 1, 8);
   const tempCoeffPerC = BATTERY_TEMP_COEFFICIENTS[input.dischargeRate];
 
-  const invalidResult = (
-    id: string,
-    title: string,
-    detail: string,
-  ): BatteryBackupSizingResult => ({
+  const invalidResult = (id: string, title: string, detail: string): BatteryBackupSizingResult => ({
     valid: false,
     dcCurrentA: null,
     tempCoeffPerC,
@@ -566,7 +566,7 @@ export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): Batte
     return invalidResult(
       "invalid-battery-input",
       "蓄电池参数越界或无效",
-      "请检查负载功率 > 0、直流电压 > 0、0.5 ≤ 逆变效率 ≤ 1.0、环境温度 -20–50°C、老化储备系数 1.10–1.25、0 < Kdis ≤ 1.0。",
+      "请检查负载功率 > 0、直流电压 > 0、0.5 ≤ 逆变效率 ≤ 1.0、环境温度 -20–50°C、老化储备系数 1.10–1.25、0 < Kdis ≤ 1.0。"
     );
   }
 
@@ -576,7 +576,7 @@ export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): Batte
     return invalidResult(
       "dc-voltage-non-integer-cells",
       "直流母线电压非单体电压整数倍",
-      `直流电压 ${dcVoltageV} V 无法由标称 ${input.cellNominalVoltage} V 蓄电池整数串联组成，请调整为整数倍（如 12 V 系列常用 192/240/384/480 V）。`,
+      `直流电压 ${dcVoltageV} V 无法由标称 ${input.cellNominalVoltage} V 蓄电池整数串联组成，请调整为整数倍（如 12 V 系列常用 192/240/384/480 V）。`
     );
   }
   const seriesCount = Math.round(seriesRatio);
@@ -586,7 +586,7 @@ export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): Batte
     return invalidResult(
       "battery-extreme-cold",
       "环境温度过低导致容量修正系数异常",
-      "低温使可用容量大幅衰减，建议采取机房保温或采暖措施。",
+      "低温使可用容量大幅衰减，建议采取机房保温或采暖措施。"
     );
   }
 
@@ -598,7 +598,7 @@ export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): Batte
   const perStringRequiredAh = requiredAh / parallelStrings;
   const recommendedPerStringAh = pickStandardBatteryAh(
     perStringRequiredAh,
-    input.cellNominalVoltage,
+    input.cellNominalVoltage
   );
   const totalRecommendedAh =
     recommendedPerStringAh !== null ? recommendedPerStringAh * parallelStrings : null;
@@ -683,11 +683,7 @@ export function solveBatteryBackupSizing(input: BatteryBackupSizingInput): Batte
 // ============================================================================
 
 export type MotorStartingMethod =
-  | "dol"
-  | "y-delta"
-  | "autotransformer-50"
-  | "autotransformer-65"
-  | "autotransformer-80";
+  "dol" | "y-delta" | "autotransformer-50" | "autotransformer-65" | "autotransformer-80";
 
 export type GeneratorDeratingMode = "standard-env" | "custom";
 export type GeneratorCapacityMode = "auto-steady" | "custom";
@@ -700,11 +696,31 @@ export interface StartingMethodSpec {
 }
 
 export const MOTOR_STARTING_METHOD_TABLE: readonly StartingMethodSpec[] = [
-  { method: "dol", label: "全压直接启动 (DOL)", factorC: 1.0, note: "起动冲击最大，仅适合小容量电机" },
+  {
+    method: "dol",
+    label: "全压直接启动 (DOL)",
+    factorC: 1.0,
+    note: "起动冲击最大，仅适合小容量电机",
+  },
   { method: "y-delta", label: "星-三角降压 (Y-Δ)", factorC: 0.33, note: "起动电流降至全压的 1/3" },
-  { method: "autotransformer-50", label: "自耦变压器 50% 抽头", factorC: 0.25, note: "压降最低，需核对起动转矩" },
-  { method: "autotransformer-65", label: "自耦变压器 65% 抽头", factorC: 0.42, note: "常规风机/水泵常用折中档" },
-  { method: "autotransformer-80", label: "自耦变压器 80% 抽头", factorC: 0.64, note: "重载启动保留较高起动转矩" },
+  {
+    method: "autotransformer-50",
+    label: "自耦变压器 50% 抽头",
+    factorC: 0.25,
+    note: "压降最低，需核对起动转矩",
+  },
+  {
+    method: "autotransformer-65",
+    label: "自耦变压器 65% 抽头",
+    factorC: 0.42,
+    note: "常规风机/水泵常用折中档",
+  },
+  {
+    method: "autotransformer-80",
+    label: "自耦变压器 80% 抽头",
+    factorC: 0.64,
+    note: "重载启动保留较高起动转矩",
+  },
 ] as const;
 
 function getStartingFactorC(method: MotorStartingMethod): number {
@@ -892,7 +908,8 @@ export function solveDieselGeneratorSizing(input: DieselGeneratorInput): DieselG
       steadyLoadRatePct: null,
       transientDropPct: null,
       voltageDropCompliant: null,
-      recommendedReducedStartingNote: "请输入有效的稳态负荷、环境降容系数、电机功率及暂态电抗参数。",
+      recommendedReducedStartingNote:
+        "请输入有效的稳态负荷、环境降容系数、电机功率及暂态电抗参数。",
       startingMethodComparison: [],
       alerts: [
         {
@@ -938,8 +955,7 @@ export function solveDieselGeneratorSizing(input: DieselGeneratorInput): DieselG
       const sc3 =
         (startingMultiplierK * spec.factorC * maxMotorKw * xdPrime) / allowedDropLimitRatio;
       const dropPct =
-        ((startingMultiplierK * spec.factorC * maxMotorKw * xdPrime) / evaluatedGeneratorKva) *
-        100;
+        ((startingMultiplierK * spec.factorC * maxMotorKw * xdPrime) / evaluatedGeneratorKva) * 100;
       return {
         method: spec.method,
         label: spec.label,
@@ -948,11 +964,11 @@ export function solveDieselGeneratorSizing(input: DieselGeneratorInput): DieselG
         transientDropPct: roundTo(dropPct, 1),
         compliant: dropPct <= allowedDropLimitPct + 1e-9,
       };
-    },
+    }
   );
 
   const compliantReducedMethod = startingMethodComparison.find(
-    (row) => row.method !== "dol" && row.compliant,
+    (row) => row.method !== "dol" && row.compliant
   );
   const recommendedReducedStartingNote = !voltageDropCompliant
     ? compliantReducedMethod
@@ -976,7 +992,8 @@ export function solveDieselGeneratorSizing(input: DieselGeneratorInput): DieselG
       id: "genset-voltage-drop-tight",
       level: "warn",
       title: `瞬态压降 ${formatEngineeringNumber(transientDropPct, 1)}% 接近 ${allowedDropLimitPct}% 限值`,
-      detail: "建议核对发电机实测暂态电抗 Xd'、励磁强励倍数及低压开关失压脱扣整定延时，或优先采用降压/变频启动。",
+      detail:
+        "建议核对发电机实测暂态电抗 Xd'、励磁强励倍数及低压开关失压脱扣整定延时，或优先采用降压/变频启动。",
     });
   }
 
@@ -999,7 +1016,8 @@ export function solveDieselGeneratorSizing(input: DieselGeneratorInput): DieselG
       id: "genset-light-load-carbon",
       level: "warn",
       title: `稳态负载率仅 ${formatEngineeringNumber(steadyLoadRatePct, 1)}%（偏轻载）`,
-      detail: "柴油发电机长期低于 30% 负载运行易造成积碳与排温偏低，请勿仅靠放大机组应对大电机全压启动。",
+      detail:
+        "柴油发电机长期低于 30% 负载运行易造成积碳与排温偏低，请勿仅靠放大机组应对大电机全压启动。",
     });
   }
 

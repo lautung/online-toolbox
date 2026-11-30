@@ -33,6 +33,8 @@ export default async function ToolRoute({ params }: ToolRouteProps) {
   const { slug } = await params;
   const tool = toolRegistry.getBySlug(slug);
   if (!tool) notFound();
-  const relatedTools = toolRegistry.byCategory(tool.category).filter((candidate) => candidate.slug !== tool.slug);
+  const relatedTools = toolRegistry
+    .byCategory(tool.category)
+    .filter((candidate) => candidate.slug !== tool.slug);
   return <ToolPage relatedTools={relatedTools} tool={tool} />;
 }

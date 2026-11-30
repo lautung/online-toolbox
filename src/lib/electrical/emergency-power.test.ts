@@ -108,7 +108,9 @@ describe("solveUpsEpsSizing", () => {
     expect(epsDanger.epsStartingPeakKw).toBeCloseTo(210, 1);
     expect(epsDanger.epsOverloadCompliant).toBe(false);
     expect(epsDanger.overallSeverity).toBe("danger");
-    expect(epsDanger.alerts.some((a) => a.id === "eps-motor-surge-overload" && a.level === "danger")).toBe(true);
+    expect(
+      epsDanger.alerts.some((a) => a.id === "eps-motor-surge-overload" && a.level === "danger")
+    ).toBe(true);
 
     // With VFD / soft-start multiplier 1.2x -> peak = 30 + 30*1.2 = 66 kW <= 80*0.8*1.2 = 96 kW (at 100 kVA)
     const epsOk = solveUpsEpsSizing({
@@ -193,7 +195,9 @@ describe("solveBatteryBackupSizing (Empirical Ah + 25°C temp & aging dual corre
     expect(c1Cold.seriesCount).toBe(40);
     expect(c1Cold.totalBatteryCount).toBe(40);
     expect(c1Cold.recommendedPerStringAh).toBe(200);
-    expect(c1Cold.curveProhibitionNotice).toContain("最终块数与型号须以厂家对应 V_end 恒功率放电表为准");
+    expect(c1Cold.curveProhibitionNotice).toContain(
+      "最终块数与型号须以厂家对应 V_end 恒功率放电表为准"
+    );
     expect(c1Cold.dlt5044BoundaryNote).toContain("DL/T 5044-2014");
 
     // Verify C10 (0.006/°C) and C3 (0.008/°C) at 15°C
@@ -247,7 +251,9 @@ describe("solveBatteryBackupSizing (Empirical Ah + 25°C temp & aging dual corre
     expect(warm.valid).toBe(true);
     expect(warm.rawTempFactorKt).toBeCloseTo(1.1, 4);
     expect(warm.effectiveTempFactorKt).toBe(1);
-    expect(warm.alerts.some((a) => a.id === "battery-high-temp-cap" && a.level === "warn")).toBe(true);
+    expect(warm.alerts.some((a) => a.id === "battery-high-temp-cap" && a.level === "warn")).toBe(
+      true
+    );
   });
 
   it("enforces aging reserve 1.10-1.25, integer series check, and validates all presets", () => {
@@ -293,7 +299,9 @@ describe("solveBatteryBackupSizing (Empirical Ah + 25°C temp & aging dual corre
       parallelStrings: 1,
     });
     expect(nonIntegerVoltage.valid).toBe(false);
-    expect(nonIntegerVoltage.alerts.some((a) => a.id === "dc-voltage-non-integer-cells")).toBe(true);
+    expect(nonIntegerVoltage.alerts.some((a) => a.id === "dc-voltage-non-integer-cells")).toBe(
+      true
+    );
 
     expect(BATTERY_BACKUP_PRESETS.length).toBeGreaterThanOrEqual(3);
     for (const preset of BATTERY_BACKUP_PRESETS) {
@@ -335,8 +343,8 @@ describe("solveDieselGeneratorSizing (GB 51348-2019 §6.1.3)", () => {
     expect(withElevatorDanger.overallSeverity).toBe("danger");
     expect(
       withElevatorDanger.alerts.some(
-        (a) => a.id === "genset-voltage-drop-redline" && a.level === "danger",
-      ),
+        (a) => a.id === "genset-voltage-drop-redline" && a.level === "danger"
+      )
     ).toBe(true);
 
     // Boundary between 20% and 25%: Δu = 22.5% (at 500 kVA, Pn=75, K=6, C=1.0, Xd'=0.25 -> 112.5/500 = 22.5%)
@@ -427,22 +435,24 @@ describe("solveDieselGeneratorSizing (GB 51348-2019 §6.1.3)", () => {
     expect(yDelta.startingMethodComparison).toHaveLength(5);
 
     const auto50 = solveDieselGeneratorSizing({
-      ...yDelta.startingMethodComparison ? {
-        steadyActiveKw: 240,
-        steadyPowerFactor: 0.85,
-        steadyLoadLimitPct: 85,
-        deratingMode: "standard-env" as const,
-        altitudeM: 2500, // (2500-1000)/100 * 1% = 15% derating -> factor 0.85
-        ambientTempC: 45, // (45-40)/5 * 2% = 2% derating -> total factor 0.83
-        customDeratingFactor: 0.8,
-        generatorCapacityMode: "auto-steady" as const,
-        selectedGeneratorKva: 400,
-        maxMotorKw: 75,
-        startingMultiplierK: 6.5,
-        startingMethod: "autotransformer-50" as const,
-        hasElevator: true,
-        transientReactanceXdPrime: 0.25,
-      } : ({} as never),
+      ...(yDelta.startingMethodComparison
+        ? {
+            steadyActiveKw: 240,
+            steadyPowerFactor: 0.85,
+            steadyLoadLimitPct: 85,
+            deratingMode: "standard-env" as const,
+            altitudeM: 2500, // (2500-1000)/100 * 1% = 15% derating -> factor 0.85
+            ambientTempC: 45, // (45-40)/5 * 2% = 2% derating -> total factor 0.83
+            customDeratingFactor: 0.8,
+            generatorCapacityMode: "auto-steady" as const,
+            selectedGeneratorKva: 400,
+            maxMotorKw: 75,
+            startingMultiplierK: 6.5,
+            startingMethod: "autotransformer-50" as const,
+            hasElevator: true,
+            transientReactanceXdPrime: 0.25,
+          }
+        : ({} as never)),
     });
     expect(auto50.startingMethodFactorC).toBe(0.25);
     expect(auto50.envDeratingFactor).toBeCloseTo(0.83, 2);

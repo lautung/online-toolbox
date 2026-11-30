@@ -90,9 +90,7 @@ export function formatElectricianNumber(value: number, digits = 2): string {
 }
 
 /** 根据分级告警集合归纳整体严重度（danger > warn > ok）。 */
-export function overallAlertSeverity(
-  alerts: readonly ElectricianAlert[]
-): AlertLevel {
+export function overallAlertSeverity(alerts: readonly ElectricianAlert[]): AlertLevel {
   if (alerts.some((alert) => alert.level === "danger")) return "danger";
   if (alerts.some((alert) => alert.level === "warn")) return "warn";
   return "ok";

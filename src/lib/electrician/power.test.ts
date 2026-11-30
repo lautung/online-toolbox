@@ -125,7 +125,9 @@ describe("solveAcPowerCurrent", () => {
       powerFactor: 0.95,
     });
     expect(highSingle.valid).toBe(true);
-    expect(highSingle.alerts.some((a) => a.id === "single-over-63a" && a.level === "warn")).toBe(true);
+    expect(highSingle.alerts.some((a) => a.id === "single-over-63a" && a.level === "warn")).toBe(
+      true
+    );
 
     expect(AC_POWER_PRESETS.length).toBeGreaterThanOrEqual(4);
     for (const preset of AC_POWER_PRESETS) {
@@ -252,7 +254,9 @@ describe("solvePowerFactorCompensation", () => {
     expect(noNeed.requiredQcKvar).toBe(0);
     expect(noNeed.currentReductionPct).toBe(0);
     expect(noNeed.lineLossReductionPct).toBe(0);
-    expect(noNeed.alerts.some((a) => a.id === "target-not-higher" && a.level === "warn")).toBe(true);
+    expect(noNeed.alerts.some((a) => a.id === "target-not-higher" && a.level === "warn")).toBe(
+      true
+    );
 
     const overComp = solvePowerFactorCompensation({
       activePowerKw: 100,
@@ -263,7 +267,9 @@ describe("solvePowerFactorCompensation", () => {
       hasHarmonicSource: false,
     });
     expect(overComp.valid).toBe(true);
-    expect(overComp.alerts.some((a) => a.id === "overcompensation-risk" && a.level === "warn")).toBe(true);
+    expect(
+      overComp.alerts.some((a) => a.id === "overcompensation-risk" && a.level === "warn")
+    ).toBe(true);
 
     const harmonic = solvePowerFactorCompensation({
       activePowerKw: 120,
@@ -274,7 +280,9 @@ describe("solvePowerFactorCompensation", () => {
       hasHarmonicSource: true,
     });
     expect(harmonic.valid).toBe(true);
-    expect(harmonic.alerts.some((a) => a.id === "harmonic-reactor-required" && a.level === "warn")).toBe(true);
+    expect(
+      harmonic.alerts.some((a) => a.id === "harmonic-reactor-required" && a.level === "warn")
+    ).toBe(true);
   });
 
   it("rejects invalid power, voltage, or out-of-range power factors", () => {

@@ -36,7 +36,7 @@ describe("audio-pcm", () => {
       encodeWav({
         sampleRate: 44100.4,
         channels: [new Float32Array([Number.NaN, 2, -2])],
-      }),
+      })
     );
     expect(sanitized.sampleRate).toBe(44100);
     expect(Array.from(sanitized.channels[0])).toEqual([0, 0.999969482421875, -1]);
@@ -45,12 +45,15 @@ describe("audio-pcm", () => {
       encodeWav({
         sampleRate: 44100,
         channels: Array.from({ length: 33 }, () => new Float32Array([0])),
-      }),
+      })
     ).toThrow(/声道数量/u);
   });
 
   it("processes PCM trim, gain, and fade-in/out while rejecting invalid trim ranges", () => {
-    const source: PcmAudioData = { sampleRate: 4, channels: [new Float32Array([0.25, -0.5, 0.75, -1])] };
+    const source: PcmAudioData = {
+      sampleRate: 4,
+      channels: [new Float32Array([0.25, -0.5, 0.75, -1])],
+    };
     expect(audioDurationSeconds(source)).toBe(1);
 
     const trimmed = processPcmAudio(source, { startSeconds: 0.25, endSeconds: 0.75 });
@@ -60,7 +63,9 @@ describe("audio-pcm", () => {
     expect(faded.channels[0][0]).toBe(0);
     expect(faded.channels[0][3]).toBe(0);
 
-    expect(() => processPcmAudio(source, { startSeconds: 0.8, endSeconds: 0.2 })).toThrow(/裁切区间/u);
+    expect(() => processPcmAudio(source, { startSeconds: 0.8, endSeconds: 0.2 })).toThrow(
+      /裁切区间/u
+    );
   });
 
   it("splits a PCM clip by seconds and clamps the requested range", () => {
@@ -79,7 +84,7 @@ describe("audio-pcm", () => {
     expect(Array.from(result.channels[1])).toEqual([1, 0, -1, 0.25, 0, 0]);
 
     expect(() =>
-      mergePcmAudio([fixtureAudio(), { sampleRate: 8, channels: [new Float32Array([0])] }]),
+      mergePcmAudio([fixtureAudio(), { sampleRate: 8, channels: [new Float32Array([0])] }])
     ).toThrow(/相同采样率/u);
   });
 

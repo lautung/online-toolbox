@@ -108,7 +108,12 @@ describe("solveLightingIlluminance", () => {
     });
     expect(exceeded.valid).toBe(true);
     expect(exceeded.overallSeverity).toBe("danger");
-    expect(exceeded.alerts.some((a) => a.id === "lpd-exceeded" && a.level === "danger" && a.title.includes("LPD 超出国标底线"))).toBe(true);
+    expect(
+      exceeded.alerts.some(
+        (a) =>
+          a.id === "lpd-exceeded" && a.level === "danger" && a.title.includes("LPD 超出国标底线")
+      )
+    ).toBe(true);
 
     // Reference preset (office-archive, no GB 55015 mandatory floor) exceeding 6.0 W/m² -> warn (not danger)
     const refExceeded = solveLightingIlluminance({
@@ -150,7 +155,9 @@ describe("solveLightingIlluminance", () => {
     expect(underLit.valid).toBe(true);
     expect(underLit.deviationPct).toBeLessThan(0);
     expect(underLit.overallSeverity).toBe("danger");
-    expect(underLit.alerts.some((a) => a.id === "illuminance-negative-deviation" && a.level === "danger")).toBe(true);
+    expect(
+      underLit.alerts.some((a) => a.id === "illuminance-negative-deviation" && a.level === "danger")
+    ).toBe(true);
 
     // Over-lit > +20% => warn
     const overLit = solveLightingIlluminance({
@@ -168,7 +175,9 @@ describe("solveLightingIlluminance", () => {
     });
     expect(overLit.valid).toBe(true);
     expect(overLit.deviationPct).toBeGreaterThan(20);
-    expect(overLit.alerts.some((a) => a.id === "illuminance-over-lit" && a.level === "warn")).toBe(true);
+    expect(overLit.alerts.some((a) => a.id === "illuminance-over-lit" && a.level === "warn")).toBe(
+      true
+    );
   });
 
   it("surfaces residential <= 5.0 W/m², flicker SVM <= 1.3, and kitchen/bathroom IP notices", () => {
@@ -241,7 +250,11 @@ describe("wiringColorAndGrounding", () => {
     expect(pe?.colorLabel).toContain("黄绿双色");
     expect(pen?.rule).toContain("10 mm");
 
-    expect(DC_WIRE_COLORS.some((c) => c.code === "L+" && c.colorLabel.includes("棕") && c.rule.includes("标识套管（L+）"))).toBe(true);
+    expect(
+      DC_WIRE_COLORS.some(
+        (c) => c.code === "L+" && c.colorLabel.includes("棕") && c.rule.includes("标识套管（L+）")
+      )
+    ).toBe(true);
     expect(DC_WIRE_COLORS.some((c) => c.code === "L-" && c.colorLabel.includes("蓝"))).toBe(true);
 
     const insulation = GROUNDING_INSULATION_STANDARDS.find((item) => item.id === "insulation-500v");
@@ -274,7 +287,9 @@ describe("wiringColorAndGrounding", () => {
     expect(unsafe.compliant).toBe(false);
     expect(unsafe.touchVoltageV).toBeCloseTo(60, 2);
     expect(unsafe.overallSeverity).toBe("danger");
-    expect(unsafe.alerts.some((a) => a.id === "tt-touch-voltage-exceeded" && a.level === "danger")).toBe(true);
+    expect(
+      unsafe.alerts.some((a) => a.id === "tt-touch-voltage-exceeded" && a.level === "danger")
+    ).toBe(true);
 
     // Exact boundary 50 V (RA = 50 Ω, Ia = 1 A) => compliant
     const boundary = validateTtGrounding({
@@ -338,8 +353,8 @@ describe("ipAndSelvSafety", () => {
           (a) =>
             a.id === "ip-non-backward-compatible" &&
             a.level === "warn" &&
-            a.title.includes("不向下兼容喷水防护"),
-        ),
+            a.title.includes("不向下兼容喷水防护")
+        )
       ).toBe(true);
 
       const xForm = decodeIpRating("X", digit);
@@ -361,11 +376,13 @@ describe("ipAndSelvSafety", () => {
     expect(damp?.acLimit).toContain("25 V");
     expect(damp?.dcLimit).toContain("60 V");
     expect(immersed?.acLimit).toContain("12 V");
-    expect(SELV_LIMITS.some((s) => s.isolationRule.includes("严禁接地") || s.isolationRule.includes("严禁保护接地"))).toBe(true);
+    expect(
+      SELV_LIMITS.some(
+        (s) => s.isolationRule.includes("严禁接地") || s.isolationRule.includes("严禁保护接地")
+      )
+    ).toBe(true);
 
     expect(SHOCK_THRESHOLDS.some((t) => t.threshold.includes("10 mA"))).toBe(true);
     expect(SHOCK_THRESHOLDS.some((t) => t.threshold.includes("30 mA"))).toBe(true);
   });
 });
-
-

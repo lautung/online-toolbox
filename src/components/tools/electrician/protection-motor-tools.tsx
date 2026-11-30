@@ -28,10 +28,7 @@ import {
 } from "@/lib/electrician/protection-motor";
 import { CopyButton, ToolLabel } from "../shared";
 import styles from "./electrician.module.css";
-import {
-  StarDeltaSchematicSvg,
-  SwitchWiringInteractiveSvg,
-} from "./motor-switch-diagrams";
+import { StarDeltaSchematicSvg, SwitchWiringInteractiveSvg } from "./motor-switch-diagrams";
 import {
   AlertStack,
   PresetBar,
@@ -72,7 +69,17 @@ export function BreakerRcdSelectorTool() {
         manualInA,
         requireRcd30mA,
       }),
-    [phase, loadScenario, curveOverride, ibRaw, izSource, quickSizeMm2, manualIzRaw, manualInA, requireRcd30mA],
+    [
+      phase,
+      loadScenario,
+      curveOverride,
+      ibRaw,
+      izSource,
+      quickSizeMm2,
+      manualIzRaw,
+      manualInA,
+      requireRcd30mA,
+    ]
   );
 
   const handlePreset = (preset: PresetItem<BreakerRcdInput>) => {
@@ -388,14 +395,18 @@ export function BreakerRcdSelectorTool() {
 
 export function MotorStarDeltaTool() {
   const initial = MOTOR_STAR_DELTA_PRESETS[0].data;
-  const [activePresetId, setActivePresetId] = useState<string | null>(MOTOR_STAR_DELTA_PRESETS[0].id);
+  const [activePresetId, setActivePresetId] = useState<string | null>(
+    MOTOR_STAR_DELTA_PRESETS[0].id
+  );
   const [powerRaw, setPowerRaw] = useState(String(initial.ratedPowerKw));
   const [voltageRaw, setVoltageRaw] = useState(String(initial.voltageV));
   const [etaRaw, setEtaRaw] = useState(String(initial.efficiency));
   const [pfRaw, setPfRaw] = useState(String(initial.powerFactor));
   const [dolRaw, setDolRaw] = useState(String(initial.dolMultiplier));
   const [loadType, setLoadType] = useState<MotorLoadType>(initial.loadType);
-  const [relayPlacement, setRelayPlacement] = useState<ThermalRelayPlacement>(initial.relayPlacement);
+  const [relayPlacement, setRelayPlacement] = useState<ThermalRelayPlacement>(
+    initial.relayPlacement
+  );
   const [svgStage, setSvgStage] = useState<"star" | "delta">("star");
 
   const result = useMemo(
@@ -409,7 +420,7 @@ export function MotorStarDeltaTool() {
         loadType,
         relayPlacement,
       }),
-    [powerRaw, voltageRaw, etaRaw, pfRaw, dolRaw, loadType, relayPlacement],
+    [powerRaw, voltageRaw, etaRaw, pfRaw, dolRaw, loadType, relayPlacement]
   );
 
   const handlePreset = (preset: PresetItem<MotorStarDeltaInput>) => {
@@ -423,15 +434,18 @@ export function MotorStarDeltaTool() {
     setRelayPlacement(preset.data.relayPlacement);
   };
 
-  const exactInStr = result.valid && result.exactRatedCurrentA !== null
-    ? `${formatElectricianNumber(result.exactRatedCurrentA, 2)} A`
-    : "—";
-  const lineRelayStr = result.valid && result.thermalRelayLineMinA !== null && result.thermalRelayLineMaxA !== null
-    ? `${formatElectricianNumber(result.thermalRelayLineMinA, 1)}–${formatElectricianNumber(result.thermalRelayLineMaxA, 1)} A`
-    : "—";
-  const windingRelayStr = result.valid && result.thermalRelayWindingA !== null
-    ? `${formatElectricianNumber(result.thermalRelayWindingA, 1)} A`
-    : "—";
+  const exactInStr =
+    result.valid && result.exactRatedCurrentA !== null
+      ? `${formatElectricianNumber(result.exactRatedCurrentA, 2)} A`
+      : "—";
+  const lineRelayStr =
+    result.valid && result.thermalRelayLineMinA !== null && result.thermalRelayLineMaxA !== null
+      ? `${formatElectricianNumber(result.thermalRelayLineMinA, 1)}–${formatElectricianNumber(result.thermalRelayLineMaxA, 1)} A`
+      : "—";
+  const windingRelayStr =
+    result.valid && result.thermalRelayWindingA !== null
+      ? `${formatElectricianNumber(result.thermalRelayWindingA, 1)} A`
+      : "—";
 
   const copyText = useMemo(() => {
     if (!result.valid || result.exactRatedCurrentA === null) return "";
@@ -443,11 +457,25 @@ export function MotorStarDeltaTool() {
       `接触器参考：KM1 主 ${result.contactorKm1CurrentA} A (建议 ${result.contactorKm1FrameA ?? "定制"} A 框) / KM2 星 ${result.contactorKm2CurrentA} A (建议 ${result.contactorKm2FrameA ?? "定制"} A 框) / KM3 角 ${result.contactorKm3CurrentA} A`,
       `热继电器整定边界：主线进线侧 1.0–1.05 IN = ${lineRelayStr}；绕组相内（KM1 支路）0.58 IN = ${windingRelayStr}`,
     ].join("\n");
-  }, [result, powerRaw, voltageRaw, etaRaw, pfRaw, dolRaw, exactInStr, lineRelayStr, windingRelayStr]);
+  }, [
+    result,
+    powerRaw,
+    voltageRaw,
+    etaRaw,
+    pfRaw,
+    dolRaw,
+    exactInStr,
+    lineRelayStr,
+    windingRelayStr,
+  ]);
 
   return (
     <div>
-      <PresetBar activeId={activePresetId} onSelect={handlePreset} presets={MOTOR_STAR_DELTA_PRESETS} />
+      <PresetBar
+        activeId={activePresetId}
+        onSelect={handlePreset}
+        presets={MOTOR_STAR_DELTA_PRESETS}
+      />
 
       <div className="tool-workspace-grid">
         <div className="tool-panel">
@@ -722,7 +750,8 @@ export function MotorStarDeltaTool() {
           windingRelayLabel={windingRelayStr}
         />
         <p className={styles.diagramHint}>
-          提示：点击上方切换按钮或直接点击图右侧 KM2 / KM3 接触器卡片，即可查看 Y 起动与 Δ 运行接触器互锁状态。
+          提示：点击上方切换按钮或直接点击图右侧 KM2 / KM3 接触器卡片，即可查看 Y 起动与 Δ
+          运行接触器互锁状态。
         </p>
       </div>
 
@@ -773,7 +802,7 @@ export function TwoWaySwitchWiringTool() {
         s2BTop,
         faultNeutralSwitched,
       }),
-    [topology, s1Top, s2Top, midCross, s1BTop, s2BTop, faultNeutralSwitched],
+    [topology, s1Top, s2Top, midCross, s1BTop, s2BTop, faultNeutralSwitched]
   );
 
   const topologyMeta =
@@ -793,7 +822,7 @@ export function TwoWaySwitchWiringTool() {
       `灯具状态：${lampSummaryValue}（${faultNeutralSwitched ? "错误示例：零线误入开关，关灯灯座仍带 220V" : "极性正确：L 进开关、N 直通灯座"}）`,
       "各段穿管根数核对：",
       ...evaluation.conduitSegments.map(
-        (seg) => `  - ${seg.segment}：${seg.wireCount} 根（${seg.conductors}｜${seg.colorNote}）`,
+        (seg) => `  - ${seg.segment}：${seg.wireCount} 根（${seg.conductors}｜${seg.colorNote}）`
       ),
     ];
     return lines.join("\n");
@@ -824,11 +853,7 @@ export function TwoWaySwitchWiringTool() {
         <div className="tool-panel" style={{ minWidth: 0 }}>
           <h3>交互接线图（点击面板或下方按钮拨动触点）</h3>
           <div className="tool-actions" style={{ marginTop: 0, marginBottom: 12 }}>
-            <button
-              className={styles.segButton}
-              onClick={() => setS1Top((v) => !v)}
-              type="button"
-            >
+            <button className={styles.segButton} onClick={() => setS1Top((v) => !v)} type="button">
               拨动 S1{topology === "two-way-2gang" ? "-A" : ""} ({s1Top ? "上触点" : "下触点"})
             </button>
 

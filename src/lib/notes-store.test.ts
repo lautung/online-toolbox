@@ -42,7 +42,10 @@ describe("notes store", () => {
   });
 
   it("reports visible error for corrupted JSON and keeps working", () => {
-    const store = createNotesStore({ storage: memoryStorage({ "toolbox:notes:v1": "{oops" }).storage, eventTarget: null });
+    const store = createNotesStore({
+      storage: memoryStorage({ "toolbox:notes:v1": "{oops" }).storage,
+      eventTarget: null,
+    });
     const snapshot = store.getSnapshot();
     expect(snapshot.notes).toEqual([]);
     expect(snapshot.error).not.toBe("");
@@ -51,10 +54,19 @@ describe("notes store", () => {
   });
 
   it("reports error for non-array payloads and drops malformed entries", () => {
-    const bad = createNotesStore({ storage: memoryStorage({ "toolbox:notes:v1": "{\"a\":1}" }).storage, eventTarget: null });
+    const bad = createNotesStore({
+      storage: memoryStorage({ "toolbox:notes:v1": '{"a":1}' }).storage,
+      eventTarget: null,
+    });
     expect(bad.getSnapshot().error).not.toBe("");
     const mixed = createNotesStore({
-      storage: memoryStorage({ "toolbox:notes:v1": JSON.stringify([{ id: 1, text: "ok", createdAt: "t" }, { id: "x" }, null]) }).storage,
+      storage: memoryStorage({
+        "toolbox:notes:v1": JSON.stringify([
+          { id: 1, text: "ok", createdAt: "t" },
+          { id: "x" },
+          null,
+        ]),
+      }).storage,
       eventTarget: null,
     });
     expect(mixed.getSnapshot().notes).toEqual([{ id: 1, text: "ok", createdAt: "t" }]);
@@ -77,8 +89,15 @@ describe("notes store", () => {
   });
 
   it("reports truncation instead of silently dropping over-cap stored notes", () => {
-    const stored = Array.from({ length: 55 }, (_, index) => ({ id: index + 1, text: `n${index}`, createdAt: "t" }));
-    const store = createNotesStore({ storage: memoryStorage({ "toolbox:notes:v1": JSON.stringify(stored) }).storage, eventTarget: null });
+    const stored = Array.from({ length: 55 }, (_, index) => ({
+      id: index + 1,
+      text: `n${index}`,
+      createdAt: "t",
+    }));
+    const store = createNotesStore({
+      storage: memoryStorage({ "toolbox:notes:v1": JSON.stringify(stored) }).storage,
+      eventTarget: null,
+    });
     expect(store.getSnapshot().notes).toHaveLength(50);
     expect(store.getSnapshot().error).toContain("50");
     store.add("新便签");
@@ -107,7 +126,9 @@ describe("notes store", () => {
   it("issues ids above any id already present in storage", () => {
     const futureId = Date.now() + 10_000;
     const store = createNotesStore({
-      storage: memoryStorage({ "toolbox:notes:v1": JSON.stringify([{ id: futureId, text: "旧", createdAt: "t" }]) }).storage,
+      storage: memoryStorage({
+        "toolbox:notes:v1": JSON.stringify([{ id: futureId, text: "旧", createdAt: "t" }]),
+      }).storage,
       eventTarget: null,
     });
     store.add("新");
@@ -138,7 +159,9 @@ describe("notes store", () => {
     };
     const store = createNotesStore({ storage, eventTarget });
     let calls = 0;
-    const unsubscribe = store.subscribe(() => { calls += 1; });
+    const unsubscribe = store.subscribe(() => {
+      calls += 1;
+    });
     store.add("a");
     expect(calls).toBe(1);
     map.set("toolbox:notes:v1", JSON.stringify([{ id: 9, text: "other tab", createdAt: "t" }]));

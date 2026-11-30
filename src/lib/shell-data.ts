@@ -30,7 +30,7 @@ const sidebarCategories: readonly SidebarCategoryItem[] = categories.map((catego
 
 // 工具页按所属分类高亮侧边栏（issue #34 决策 4）。
 const toolCategoryBySlug: Readonly<Record<string, string>> = Object.fromEntries(
-  toolRegistry.all().map((tool) => [tool.slug, tool.category]),
+  toolRegistry.all().map((tool) => [tool.slug, tool.category])
 );
 
 export const shellData: ShellData = {

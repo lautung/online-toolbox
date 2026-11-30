@@ -85,7 +85,9 @@ describe("solveCableAmpacity", () => {
     expect(cuXlpeThreeE.activeRow?.iTab).toBe(127);
     // 127 * 0.96 * 0.88 = 107.2896 -> 107.3 A
     expect(cuXlpeThreeE.activeRow?.iZ).toBeCloseTo(107.3, 1);
-    expect(cuXlpeThreeE.alerts.some((a) => a.id === "xlpe-terminal" && a.level === "warn")).toBe(true);
+    expect(cuXlpeThreeE.alerts.some((a) => a.id === "xlpe-terminal" && a.level === "warn")).toBe(
+      true
+    );
   });
 
   it("selects minimum compliant section by current and skips Al < 10 mm² and unlisted cells", () => {
@@ -143,7 +145,9 @@ describe("solveCableAmpacity", () => {
     expect(alXlpeGap.activeRow?.iZ).toBeNull();
     expect(alXlpeGap.activeRow?.status).toBe("unlisted");
     expect(alXlpeGap.overallSeverity).toBe("danger");
-    expect(alXlpeGap.alerts.some((a) => a.id === "unlisted-cell" && a.level === "danger")).toBe(true);
+    expect(alXlpeGap.alerts.some((a) => a.id === "unlisted-cell" && a.level === "danger")).toBe(
+      true
+    );
 
     // 铝芯 XLPE 1.5~10 mm² 全为空表位；单相 150~240 mm² 为空表位
     for (const smallSize of [1.5, 2.5, 4, 6, 10]) {
@@ -195,7 +199,9 @@ describe("solveCableAmpacity", () => {
     expect(alUnder10.activeRow?.iTab).toBe(25);
     expect(alUnder10.activeRow?.status).toBe("al-prohibited");
     expect(alUnder10.overallSeverity).toBe("danger");
-    expect(alUnder10.alerts.some((a) => a.id === "al-under-10-error" && a.level === "danger")).toBe(true);
+    expect(alUnder10.alerts.some((a) => a.id === "al-under-10-error" && a.level === "danger")).toBe(
+      true
+    );
   });
 
   it("alerts when current exceeds 240 mm² single-run capacity, handles grouping >= 4, and validates presets & bad inputs", () => {
@@ -410,9 +416,7 @@ describe("solveConduitTrayFill", () => {
       trayService: "power",
       trayId: "100x50",
       isAcCircuit: true,
-      rows: [
-        { id: "r1", specId: "bv-2.5", quantity: 4, customOdMm: 4.5, isPeOnly: false },
-      ],
+      rows: [{ id: "r1", specId: "bv-2.5", quantity: 4, customOdMm: 4.5, isPeOnly: false }],
     });
     expect(overridden.valid).toBe(true);
     expect(overridden.resolvedRows[0]?.isOverridden).toBe(true);
@@ -420,7 +424,9 @@ describe("solveConduitTrayFill", () => {
     // 4 * pi * 2.25^2 = 63.617 mm², DN16 area 132.73 mm² -> 47.93% > 40%
     expect(overridden.fillPct).toBeCloseTo(47.93, 1);
     expect(overridden.overallSeverity).toBe("danger");
-    expect(overridden.alerts.some((a) => a.id === "conduit-bundling-derate" && a.level === "warn")).toBe(true);
+    expect(
+      overridden.alerts.some((a) => a.id === "conduit-bundling-derate" && a.level === "warn")
+    ).toBe(true);
   });
 
   it("triggers eddy-current danger alert for single AC conductor in closed steel conduit, and distinguishes multi-core or PVC", () => {
@@ -435,7 +441,9 @@ describe("solveConduitTrayFill", () => {
     });
     expect(steelSingleAc.valid).toBe(true);
     expect(steelSingleAc.overallSeverity).toBe("danger");
-    expect(steelSingleAc.alerts.some((a) => a.id === "steel-single-ac-eddy" && a.level === "danger")).toBe(true);
+    expect(
+      steelSingleAc.alerts.some((a) => a.id === "steel-single-ac-eddy" && a.level === "danger")
+    ).toBe(true);
 
     // 多芯电缆单根穿钢管不会产生单芯涡流问题
     const steelMultiCore = solveConduitTrayFill({
@@ -501,7 +509,9 @@ describe("solveConduitTrayFill", () => {
       trayService: "power",
       trayId: "100x50",
       isAcCircuit: true,
-      rows: [{ id: "c1", specId: "custom", quantity: 2, customOdMm: 8.5, isSingleCoreOverride: true }],
+      rows: [
+        { id: "c1", specId: "custom", quantity: 2, customOdMm: 8.5, isSingleCoreOverride: true },
+      ],
     });
     expect(customOdRow.valid).toBe(true);
     expect(customOdRow.resolvedRows[0]?.effectiveOdMm).toBe(8.5);

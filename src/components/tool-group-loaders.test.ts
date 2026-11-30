@@ -4,7 +4,9 @@ import { TOOL_GROUP_LOADERS } from "./tool-group-loaders";
 
 describe("TOOL_GROUP_LOADERS", () => {
   it("为执行清单中的每个活跃工具组提供按需加载器", () => {
-    expect(Object.keys(TOOL_GROUP_LOADERS).sort()).toEqual(EXECUTOR_MANIFEST.map((group) => group.id).sort());
+    expect(Object.keys(TOOL_GROUP_LOADERS).sort()).toEqual(
+      EXECUTOR_MANIFEST.map((group) => group.id).sort()
+    );
   });
 
   it("每个加载器都能解析出工具组组件", async () => {

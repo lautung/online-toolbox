@@ -59,7 +59,7 @@ export function AcPowerCurrentTool() {
         currentA: parseField(currentRaw),
         powerFactor: parseField(pfRaw),
       }),
-    [direction, phase, voltageRaw, powerRaw, currentRaw, pfRaw],
+    [direction, phase, voltageRaw, powerRaw, currentRaw, pfRaw]
   );
 
   const handlePreset = (preset: PresetItem<AcPowerInput>) => {
@@ -398,7 +398,7 @@ export function LoadDemandSummaryTool() {
           powerFactor: parseField(c.pfRaw),
         })),
       }),
-    [phase, voltageRaw, kSigmaRaw, circuits],
+    [phase, voltageRaw, kSigmaRaw, circuits]
   );
 
   const handlePreset = (preset: PresetItem<LoadDemandInput>) => {
@@ -451,7 +451,8 @@ export function LoadDemandSummaryTool() {
       `计算视在 Sc：${formatElectricianNumber(result.calculatedApparentKva ?? Number.NaN, 2)} kVA（等效 cosφ = ${formatElectricianNumber(result.equivalentPowerFactor ?? Number.NaN, 2)}）`,
       `总进线计算电流 Ib：${formatElectricianNumber(result.totalCurrentA, 2)} A`,
       ...result.circuits.map(
-        (c) => `  - ${c.name}：Pe=${c.installedKw} kW, Kx=${c.demandFactor}, cosφ=${c.powerFactor} → Pc=${formatElectricianNumber(c.calculatedKw, 2)} kW`,
+        (c) =>
+          `  - ${c.name}：Pe=${c.installedKw} kW, Kx=${c.demandFactor}, cosφ=${c.powerFactor} → Pc=${formatElectricianNumber(c.calculatedKw, 2)} kW`
       ),
       `说明：${result.unbalanceScopeNote}`,
     ];
@@ -604,8 +605,8 @@ export function LoadDemandSummaryTool() {
                   </div>
                   {solvedRow && (
                     <div className={styles.circuitMetaLine}>
-                      支路计算有功 Pc = {formatElectricianNumber(solvedRow.calculatedKw, 2)} kW · 无功 Qc ={" "}
-                      {formatElectricianNumber(solvedRow.calculatedKvar, 2)} kvar
+                      支路计算有功 Pc = {formatElectricianNumber(solvedRow.calculatedKw, 2)} kW ·
+                      无功 Qc = {formatElectricianNumber(solvedRow.calculatedKvar, 2)} kvar
                     </div>
                   )}
                 </div>
@@ -697,7 +698,7 @@ export function PowerFactorCompensationTool() {
         voltageV: parseField(voltageRaw),
         hasHarmonicSource,
       }),
-    [powerRaw, pf1Raw, pf2Raw, phase, voltageRaw, hasHarmonicSource],
+    [powerRaw, pf1Raw, pf2Raw, phase, voltageRaw, hasHarmonicSource]
   );
 
   const handlePreset = (preset: PresetItem<PowerFactorInput>) => {

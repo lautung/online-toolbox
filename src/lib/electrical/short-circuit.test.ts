@@ -396,7 +396,9 @@ describe("solveThermalStabilitySizing (GB 50217-2018 / GB 50054-2011)", () => {
     expect(nonAdiabatic.minSectionMm2).toBeNull();
     expect(nonAdiabatic.recommendedSectionMm2).toBeNull();
     expect(nonAdiabatic.overallSeverity).toBe("danger");
-    expect(nonAdiabatic.alerts.some((a) => a.id === "non-adiabatic-blocked" && a.level === "danger")).toBe(true);
+    expect(
+      nonAdiabatic.alerts.some((a) => a.id === "non-adiabatic-blocked" && a.level === "danger")
+    ).toBe(true);
 
     // Boundary t = 5.0 s is allowed
     const boundary5s = solveThermalStabilitySizing({
@@ -490,5 +492,3 @@ describe("solveThermalStabilitySizing (GB 50217-2018 / GB 50054-2011)", () => {
     }
   });
 });
-
-

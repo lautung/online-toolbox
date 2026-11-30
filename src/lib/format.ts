@@ -1,7 +1,9 @@
 export function escapeXml(value: string): string {
   return value.replace(
     /[&<>"']/gu,
-    (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character] ?? character,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character] ??
+      character
   );
 }
 

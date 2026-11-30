@@ -2,13 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import {
-  Suspense,
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
   ArrowRight,
   CaretDown,
@@ -50,10 +44,7 @@ function IconBox({
   size = 22,
 }: Pick<HomeToolSummary, "icon" | "color"> & { size?: number }) {
   return (
-    <span
-      className="icon-box"
-      style={{ "--icon-color": color } as React.CSSProperties}
-    >
+    <span className="icon-box" style={{ "--icon-color": color } as React.CSSProperties}>
       <ToolIcon color={color} icon={icon} size={size} />
     </span>
   );
@@ -74,19 +65,13 @@ function ToolCard({
 }) {
   return (
     <article className={`tool-card ${compact ? "tool-card-compact" : ""}`}>
-      <Link
-        className="tool-card-link"
-        href={`/tools/${tool.slug}`}
-        onClick={() => onOpen(tool)}
-      >
+      <Link className="tool-card-link" href={`/tools/${tool.slug}`} onClick={() => onOpen(tool)}>
         <IconBox color={tool.color} icon={tool.icon} size={compact ? 21 : 23} />
         <span className="tool-card-title">{tool.shortTitle}</span>
       </Link>
       {compact && (
         <button
-          aria-label={
-            isFavorite ? `取消收藏 ${tool.title}` : `收藏 ${tool.title}`
-          }
+          aria-label={isFavorite ? `取消收藏 ${tool.title}` : `收藏 ${tool.title}`}
           aria-pressed={isFavorite}
           className={`favorite-toggle ${isFavorite ? "is-favorite" : ""}`}
           onClick={() => onToggleFavorite(tool.id)}
@@ -120,8 +105,7 @@ export function HomeClient({
     popularityStore.getSnapshot,
     popularityStore.getServerSnapshot
   );
-  const effectivePopularity =
-    popularity !== undefined ? popularity : livePopularity;
+  const effectivePopularity = popularity !== undefined ? popularity : livePopularity;
   const [manageFavorites, setManageFavorites] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const [toast, setToast] = useState("");
@@ -140,10 +124,7 @@ export function HomeClient({
     return () => window.clearTimeout(timer);
   }, [toast]);
 
-  const toolById = useMemo(
-    () => new Map(toolItems.map((tool) => [tool.id, tool])),
-    [toolItems]
-  );
+  const toolById = useMemo(() => new Map(toolItems.map((tool) => [tool.id, tool])), [toolItems]);
   const favoriteTools = useMemo(
     () => resolveOrderedTools(favoriteIds, toolById),
     [favoriteIds, toolById]
@@ -152,40 +133,18 @@ export function HomeClient({
     if (viewMode === "favorites") return favoriteTools;
     if (viewMode === "recent") return resolveOrderedTools(recentIds, toolById);
     return sortToolsByPopularity(toolItems, effectivePopularity);
-  }, [
-    effectivePopularity,
-    favoriteTools,
-    recentIds,
-    toolById,
-    toolItems,
-    viewMode,
-  ]);
-  const recommendationTools = [
-    "image-convert",
-    "base64",
-    "calculator",
-    "regex",
-    "bmi",
-  ]
+  }, [effectivePopularity, favoriteTools, recentIds, toolById, toolItems, viewMode]);
+  const recommendationTools = ["image-convert", "base64", "calculator", "regex", "bmi"]
     .map((id) => toolById.get(id))
     .filter((tool): tool is HomeToolSummary => Boolean(tool));
   const rotatedRecommendations = recommendationTools.map(
-    (_, index) =>
-      recommendationTools[
-        (index + recommendationOffset) % recommendationTools.length
-      ]
+    (_, index) => recommendationTools[(index + recommendationOffset) % recommendationTools.length]
   );
-  const visibleTools =
-    showAll || viewMode !== "all" ? filteredTools : filteredTools.slice(0, 8);
+  const visibleTools = showAll || viewMode !== "all" ? filteredTools : filteredTools.slice(0, 8);
   const activeLabel =
-    viewMode === "favorites"
-      ? "我的收藏"
-      : viewMode === "recent"
-        ? "最近使用"
-        : "全部工具";
+    viewMode === "favorites" ? "我的收藏" : viewMode === "recent" ? "最近使用" : "全部工具";
   // 热门工具标注（见 GLOSSARY.md）：仅在有热度数据时显示，否则排序已退化为目录序。
-  const showPopularityHint =
-    hasPopularityData(effectivePopularity) && viewMode === "all";
+  const showPopularityHint = hasPopularityData(effectivePopularity) && viewMode === "all";
 
   const showToast = (message: string) => setToast(message);
   const openTool = (tool: HomeToolSummary) => {
@@ -195,9 +154,7 @@ export function HomeClient({
     const tool = toolById.get(id);
     const nowFavorite = visitorStore.toggleFavorite(id);
     showToast(
-      nowFavorite
-        ? `已收藏「${tool?.title ?? "工具"}」`
-        : `已取消收藏「${tool?.title ?? "工具"}」`
+      nowFavorite ? `已收藏「${tool?.title ?? "工具"}」` : `已取消收藏「${tool?.title ?? "工具"}」`
     );
   };
 
@@ -209,10 +166,7 @@ export function HomeClient({
 
       <h1 className="visually-hidden">在线工具箱：搜索或打开本地处理工具</h1>
 
-      <section
-        aria-labelledby="favorites-heading"
-        className="favorites-section"
-      >
+      <section aria-labelledby="favorites-heading" className="favorites-section">
         <div className="section-heading">
           <h2 id="favorites-heading">收藏</h2>
           <button
@@ -263,9 +217,7 @@ export function HomeClient({
                   <Fire aria-hidden="true" size={12} weight="fill" /> 热门 · 按最近 30 天使用量排序
                 </span>
               )}
-              <span className="result-count">
-                {filteredTools.length} 个工具
-              </span>
+              <span className="result-count">{filteredTools.length} 个工具</span>
             </div>
           </div>
           {visibleTools.length > 0 ? (
@@ -284,29 +236,19 @@ export function HomeClient({
                         <strong>{tool.title}</strong>
                         <span>{tool.description}</span>
                       </span>
-                      <span className="tool-row-category">
-                        {tool.categoryLabel}
-                      </span>
+                      <span className="tool-row-category">{tool.categoryLabel}</span>
                       <span className="tool-row-open">
                         打开 <ArrowRight aria-hidden="true" size={15} weight="bold" />
                       </span>
                     </Link>
                     <button
-                      aria-label={
-                        isFavorite
-                          ? `取消收藏 ${tool.title}`
-                          : `收藏 ${tool.title}`
-                      }
+                      aria-label={isFavorite ? `取消收藏 ${tool.title}` : `收藏 ${tool.title}`}
                       aria-pressed={isFavorite}
                       className={`favorite-toggle tool-row-favorite ${isFavorite ? "is-favorite" : ""}`}
                       onClick={() => toggleFavorite(tool.id)}
                       type="button"
                     >
-                      <Star
-                        aria-hidden="true"
-                        size={16}
-                        weight={isFavorite ? "fill" : "regular"}
-                      />
+                      <Star aria-hidden="true" size={16} weight={isFavorite ? "fill" : "regular"} />
                     </button>
                   </div>
                 );
@@ -315,9 +257,7 @@ export function HomeClient({
           ) : (
             <div className="empty-state">
               <MagnifyingGlass aria-hidden="true" size={28} />
-              <strong>
-                {viewMode === "favorites" ? "还没有收藏工具" : "暂无最近使用"}
-              </strong>
+              <strong>{viewMode === "favorites" ? "还没有收藏工具" : "暂无最近使用"}</strong>
               <span>
                 {viewMode === "favorites"
                   ? "点击工具右侧的星标即可添加收藏。"
@@ -344,9 +284,7 @@ export function HomeClient({
             <button
               className="refresh-button"
               onClick={() =>
-                setRecommendationOffset(
-                  (value) => (value + 1) % recommendationTools.length
-                )
+                setRecommendationOffset((value) => (value + 1) % recommendationTools.length)
               }
               type="button"
             >

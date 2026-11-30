@@ -26,11 +26,7 @@ import {
   type TransformerSourceMode,
   type VoltageFactorC,
 } from "@/lib/electrical/short-circuit";
-import {
-  formatEngineeringNumber,
-  parseField,
-  type PresetItem,
-} from "@/lib/engineering/common";
+import { formatEngineeringNumber, parseField, type PresetItem } from "@/lib/engineering/common";
 import styles from "../engineering/engineering.module.css";
 import {
   AlertStack,
@@ -56,8 +52,10 @@ function ShortCircuitSingleLineSvg({
   result: ShortCircuitResult;
 }) {
   const f1Active = input.faultBus === "F1";
-  const ik3Text = result.ik3Ka !== null ? `${formatEngineeringNumber(result.ik3Ka, f1Active ? 2 : 1)} kA` : "—";
-  const ipText = result.ipKa !== null ? `${formatEngineeringNumber(result.ipKa, f1Active ? 2 : 1)} kA` : "—";
+  const ik3Text =
+    result.ik3Ka !== null ? `${formatEngineeringNumber(result.ik3Ka, f1Active ? 2 : 1)} kA` : "—";
+  const ipText =
+    result.ipKa !== null ? `${formatEngineeringNumber(result.ipKa, f1Active ? 2 : 1)} kA` : "—";
 
   return (
     <div className={styles.svgWrap}>
@@ -78,7 +76,14 @@ function ShortCircuitSingleLineSvg({
         />
 
         {/* 上游系统电源 */}
-        <circle cx="68" cy="96" fill="var(--surface-soft)" r="26" stroke="#0284c7" strokeWidth="2.5" />
+        <circle
+          cx="68"
+          cy="96"
+          fill="var(--surface-soft)"
+          r="26"
+          stroke="#0284c7"
+          strokeWidth="2.5"
+        />
         <text fill="#0284c7" fontSize="12" fontWeight="800" textAnchor="middle" x="68" y="93">
           {input.hvVoltageKv} kV
         </text>
@@ -94,8 +99,23 @@ function ShortCircuitSingleLineSvg({
 
         {/* 高压进线线路 */}
         <line stroke="#0284c7" strokeWidth="3" x1="94" x2="220" y1="96" y2="96" />
-        <rect fill="var(--surface-subtle)" height="32" rx="6" stroke="var(--line-strong)" width="102" x="107" y="54" />
-        <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x="158" y="68">
+        <rect
+          fill="var(--surface-subtle)"
+          height="32"
+          rx="6"
+          stroke="var(--line-strong)"
+          width="102"
+          x="107"
+          y="54"
+        />
+        <text
+          fill="var(--text)"
+          fontSize="10.5"
+          fontWeight="700"
+          textAnchor="middle"
+          x="158"
+          y="68"
+        >
           高压进线 {formatEngineeringNumber(input.hvLineLengthKm, 1)}km
         </text>
         <text fill="var(--text-muted)" fontSize="10" textAnchor="middle" x="158" y="81">
@@ -109,12 +129,30 @@ function ShortCircuitSingleLineSvg({
         </text>
         {f1Active && (
           <g>
-            <path d="M 220 140 L 210 162 L 222 162 L 214 184" fill="none" stroke="#dc2626" strokeWidth="2.5" />
+            <path
+              d="M 220 140 L 210 162 L 222 162 L 214 184"
+              fill="none"
+              stroke="#dc2626"
+              strokeWidth="2.5"
+            />
             <rect className={styles.svgDangerRect} height="34" rx="6" width="150" x="145" y="176" />
-            <text className={styles.svgDangerText} fontSize="10.5" fontWeight="700" textAnchor="middle" x="220" y="191">
+            <text
+              className={styles.svgDangerText}
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="220"
+              y="191"
+            >
               F1 短路点 · Ik3={ik3Text}
             </text>
-            <text className={styles.svgDangerText} fontSize="9.5" textAnchor="middle" x="220" y="204">
+            <text
+              className={styles.svgDangerText}
+              fontSize="9.5"
+              textAnchor="middle"
+              x="220"
+              y="204"
+            >
               峰值 ip={ipText}
             </text>
           </g>
@@ -122,37 +160,93 @@ function ShortCircuitSingleLineSvg({
 
         {/* 配电变压器 */}
         <line stroke="#0284c7" strokeWidth="2.5" x1="220" x2="316" y1="96" y2="96" />
-        <circle cx="338" cy="96" fill="var(--surface-soft)" r="22" stroke="#0284c7" strokeWidth="2.2" />
+        <circle
+          cx="338"
+          cy="96"
+          fill="var(--surface-soft)"
+          r="22"
+          stroke="#0284c7"
+          strokeWidth="2.2"
+        />
         <circle cx="366" cy="96" fill="none" r="22" stroke="#0284c7" strokeWidth="2.2" />
         <text fill="var(--text)" fontSize="11" fontWeight="700" textAnchor="middle" x="352" y="54">
           Dyn11 {formatEngineeringNumber(input.transformerKva, 0)} kVA
         </text>
         <text fill="var(--text-muted)" fontSize="10" textAnchor="middle" x="352" y="68">
-          Uk={formatEngineeringNumber(input.ukPercent, 1)}% · XT*={formatEngineeringNumber(result.xTransPu, 2)}
+          Uk={formatEngineeringNumber(input.ukPercent, 1)}% · XT*=
+          {formatEngineeringNumber(result.xTransPu, 2)}
         </text>
 
         {/* 低压 0.4 kV 母线与 F2 节点 */}
-        <line stroke={f1Active ? "var(--line-strong)" : "#0284c7"} strokeWidth="2.5" x1="388" x2="482" y1="96" y2="96" />
-        <line stroke={f1Active ? "var(--line-strong)" : "#0284c7"} strokeWidth="5" x1="482" x2="482" y1="54" y2="140" />
+        <line
+          stroke={f1Active ? "var(--line-strong)" : "#0284c7"}
+          strokeWidth="2.5"
+          x1="388"
+          x2="482"
+          y1="96"
+          y2="96"
+        />
+        <line
+          stroke={f1Active ? "var(--line-strong)" : "#0284c7"}
+          strokeWidth="5"
+          x1="482"
+          x2="482"
+          y1="54"
+          y2="140"
+        />
         <text fill="var(--text)" fontSize="11" fontWeight="700" textAnchor="middle" x="482" y="42">
           0.4 kV 低压母线
         </text>
         {!f1Active && (
           <g>
-            <path d="M 482 140 L 472 162 L 484 162 L 476 184" fill="none" stroke="#dc2626" strokeWidth="2.5" />
+            <path
+              d="M 482 140 L 472 162 L 484 162 L 476 184"
+              fill="none"
+              stroke="#dc2626"
+              strokeWidth="2.5"
+            />
             <rect className={styles.svgDangerRect} height="34" rx="6" width="168" x="412" y="176" />
-            <text className={styles.svgDangerText} fontSize="10.5" fontWeight="700" textAnchor="middle" x="496" y="191">
+            <text
+              className={styles.svgDangerText}
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="496"
+              y="191"
+            >
               F2 短路点 · Ik3={ik3Text}
             </text>
-            <text className={styles.svgDangerText} fontSize="9.5" textAnchor="middle" x="496" y="204">
+            <text
+              className={styles.svgDangerText}
+              fontSize="9.5"
+              textAnchor="middle"
+              x="496"
+              y="204"
+            >
               峰值 ip={ipText}
             </text>
           </g>
         )}
 
         {/* 下游馈线 */}
-        <line stroke="var(--line-strong)" strokeDasharray="4 4" strokeWidth="2" x1="482" x2="604" y1="78" y2="78" />
-        <line stroke="var(--line-strong)" strokeDasharray="4 4" strokeWidth="2" x1="482" x2="604" y1="114" y2="114" />
+        <line
+          stroke="var(--line-strong)"
+          strokeDasharray="4 4"
+          strokeWidth="2"
+          x1="482"
+          x2="604"
+          y1="78"
+          y2="78"
+        />
+        <line
+          stroke="var(--line-strong)"
+          strokeDasharray="4 4"
+          strokeWidth="2"
+          x1="482"
+          x2="604"
+          y1="114"
+          y2="114"
+        />
         <text fill="var(--text-muted)" fontSize="10" x="498" y="71">
           {input.lvLineLengthM > 0
             ? `低压进线 ${formatEngineeringNumber(input.lvLineLengthM, 0)}m`
@@ -249,16 +343,35 @@ function LvEarthFaultLoopSvg({
         {/* 相线正向路径 */}
         <line stroke="#0284c7" strokeWidth="3" x1="136" x2="466" y1="74" y2="74" />
         <polygon fill="#0284c7" points="318,68 332,74 318,80" />
-        <rect fill="var(--surface-subtle)" height="32" rx="6" stroke="var(--line-strong)" width="174" x="210" y="38" />
+        <rect
+          fill="var(--surface-subtle)"
+          height="32"
+          rx="6"
+          stroke="var(--line-strong)"
+          width="174"
+          x="210"
+          y="38"
+        />
         <text fill="var(--text)" fontSize="10" fontWeight="700" textAnchor="middle" x="297" y="52">
-          相线 L：{input.phaseMaterial === "copper" ? "Cu" : "Al"} {input.phaseSizeMm2} mm² · {input.lineLengthM} m
+          相线 L：{input.phaseMaterial === "copper" ? "Cu" : "Al"} {input.phaseSizeMm2} mm² ·{" "}
+          {input.lineLengthM} m
         </text>
         <text fill="var(--text-muted)" fontSize="9.5" textAnchor="middle" x="297" y="65">
-          Rph={formatEngineeringNumber(result.rPhaseMohm ?? Number.NaN, 1)} mΩ · X线={formatEngineeringNumber(result.xLineMohm ?? Number.NaN, 1)} mΩ
+          Rph={formatEngineeringNumber(result.rPhaseMohm ?? Number.NaN, 1)} mΩ · X线=
+          {formatEngineeringNumber(result.xLineMohm ?? Number.NaN, 1)} mΩ
         </text>
 
         {/* 保护开关示意 */}
-        <rect fill="var(--surface)" height="22" rx="4" stroke="#0284c7" strokeWidth="1.8" width="48" x="150" y="63" />
+        <rect
+          fill="var(--surface)"
+          height="22"
+          rx="4"
+          stroke="#0284c7"
+          strokeWidth="1.8"
+          width="48"
+          x="150"
+          y="63"
+        />
         <text fill="#0284c7" fontSize="9.5" fontWeight="700" textAnchor="middle" x="174" y="77">
           {isTt ? "RCD" : `Im ${formatEngineeringNumber(input.instantTripCurrentA, 0)}A`}
         </text>
@@ -277,9 +390,21 @@ function LvEarthFaultLoopSvg({
         <text fill="var(--text)" fontSize="11" fontWeight="700" textAnchor="middle" x="540" y="78">
           故障点设备外壳
         </text>
-        <path d="M 526 84 L 516 102 L 527 102 L 520 120" fill="none" stroke="#dc2626" strokeWidth="2.4" />
+        <path
+          d="M 526 84 L 516 102 L 527 102 L 520 120"
+          fill="none"
+          stroke="#dc2626"
+          strokeWidth="2.4"
+        />
         <rect className={styles.svgDangerRect} height="30" rx="5" width="128" x="476" y="114" />
-        <text className={styles.svgDangerText} fontSize="10" fontWeight="700" textAnchor="middle" x="540" y="128">
+        <text
+          className={styles.svgDangerText}
+          fontSize="10"
+          fontWeight="700"
+          textAnchor="middle"
+          x="540"
+          y="128"
+        >
           Ik(1) = {ik1Label}
         </text>
         <text className={styles.svgDangerText} fontSize="9" textAnchor="middle" x="540" y="139">
@@ -312,12 +437,29 @@ function LvEarthFaultLoopSvg({
               y2="176"
             />
             <polygon fill={returnStroke} points="328,170 314,176 328,182" />
-            <rect fill="var(--surface-subtle)" height="30" rx="6" stroke={returnStroke} width="226" x="206" y="182" />
-            <text fill={returnStroke} fontSize="10" fontWeight="700" textAnchor="middle" x="319" y="196">
-              TT 大地返回：Ra={formatEngineeringNumber(input.raOhm, 1)} Ω + Rb={formatEngineeringNumber(input.rbOhm, 1)} Ω
+            <rect
+              fill="var(--surface-subtle)"
+              height="30"
+              rx="6"
+              stroke={returnStroke}
+              width="226"
+              x="206"
+              y="182"
+            />
+            <text
+              fill={returnStroke}
+              fontSize="10"
+              fontWeight="700"
+              textAnchor="middle"
+              x="319"
+              y="196"
+            >
+              TT 大地返回：Ra={formatEngineeringNumber(input.raOhm, 1)} Ω + Rb=
+              {formatEngineeringNumber(input.rbOhm, 1)} Ω
             </text>
             <text fill="var(--text-muted)" fontSize="9.5" textAnchor="middle" x="319" y="208">
-              接触电压 Ra×IΔn = {formatEngineeringNumber(result.touchVoltageV ?? 0, 1)} V（限值 ≤ 50 V）
+              接触电压 Ra×IΔn = {formatEngineeringNumber(result.touchVoltageV ?? 0, 1)} V（限值 ≤ 50
+              V）
             </text>
           </g>
         ) : (
@@ -327,17 +469,41 @@ function LvEarthFaultLoopSvg({
             {isTncs && (
               <g>
                 <circle cx="204" cy="138" fill={returnStroke} r="4.5" />
-                <text fill={returnStroke} fontSize="9.5" fontWeight="700" textAnchor="middle" x="204" y="128">
+                <text
+                  fill={returnStroke}
+                  fontSize="9.5"
+                  fontWeight="700"
+                  textAnchor="middle"
+                  x="204"
+                  y="128"
+                >
                   PEN 分离点
                 </text>
               </g>
             )}
-            <rect fill="var(--surface-subtle)" height="32" rx="6" stroke={returnStroke} width="224" x="220" y="150" />
-            <text fill={returnStroke} fontSize="10" fontWeight="700" textAnchor="middle" x="332" y="164">
-              {isTncs ? "PEN/PE 返回" : "PE 金属返回"}：{input.peMaterial === "copper" ? "Cu" : "Al"} {input.peSizeMm2} mm²
+            <rect
+              fill="var(--surface-subtle)"
+              height="32"
+              rx="6"
+              stroke={returnStroke}
+              width="224"
+              x="220"
+              y="150"
+            />
+            <text
+              fill={returnStroke}
+              fontSize="10"
+              fontWeight="700"
+              textAnchor="middle"
+              x="332"
+              y="164"
+            >
+              {isTncs ? "PEN/PE 返回" : "PE 金属返回"}：
+              {input.peMaterial === "copper" ? "Cu" : "Al"} {input.peSizeMm2} mm²
             </text>
             <text fill="var(--text-muted)" fontSize="9.5" textAnchor="middle" x="332" y="177">
-              Rpe={formatEngineeringNumber(result.rPeOrEarthMohm ?? Number.NaN, 1)} mΩ · 严禁借用/断开 PEN
+              Rpe={formatEngineeringNumber(result.rPeOrEarthMohm ?? Number.NaN, 1)} mΩ ·
+              严禁借用/断开 PEN
             </text>
           </g>
         )}
@@ -394,7 +560,7 @@ export function ShortCircuitCurrentTool() {
       voltageFactorC,
       kappaRaw,
       hasHvSwitchFuseCombo,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveShortCircuitCurrent(parsedInput), [parsedInput]);
@@ -425,13 +591,15 @@ export function ShortCircuitCurrentTool() {
         `总标幺电抗 XΣ*：${formatEngineeringNumber(result.xTotalPu, 4)}（c=${voltageFactorC}，κ=${kappaRaw}）`,
         "工程估算提示：基于 GB/T 15544.1 实用标幺值法估算，不替代正式设计计算书及审图结论。",
       ].join("\n"),
-    [result, hvVoltageKv, faultBus, voltageFactorC, kappaRaw],
+    [result, hvVoltageKv, faultBus, voltageFactorC, kappaRaw]
   );
 
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 55024-2022</code> 与 <code>GB/T 15544.1</code>：高压（6–35 kV）侧开关分断与关合能力校核须满足开断电流与峰值冲击电流；若采用高压负荷开关-限流熔断器组合电器，须严核<strong>转移电流</strong>与撞击器三相联动。
+        依据 <code>GB 55024-2022</code> 与 <code>GB/T 15544.1</code>：高压（6–35
+        kV）侧开关分断与关合能力校核须满足开断电流与峰值冲击电流；若采用高压负荷开关-限流熔断器组合电器，须严核
+        <strong>转移电流</strong>与撞击器三相联动。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -704,7 +872,9 @@ export function ShortCircuitCurrentTool() {
                     <tr className={row.includedInFault ? styles.dataRowActive : ""} key={row.id}>
                       <td>{row.label}</td>
                       <td>{formatEngineeringNumber(row.perUnitX, 4)}</td>
-                      <td>{row.includedInFault ? `${formatEngineeringNumber(row.sharePct, 1)}%` : "—"}</td>
+                      <td>
+                        {row.includedInFault ? `${formatEngineeringNumber(row.sharePct, 1)}%` : "—"}
+                      </td>
                       <td>{row.includedInFault ? "计入" : "F1 未计入"}</td>
                     </tr>
                   ))}
@@ -762,7 +932,7 @@ export function LvEarthFaultLoopTool() {
   const [activePresetId, setActivePresetId] = useState<string | null>(LV_EARTH_FAULT_PRESETS[0].id);
   const [earthingSystem, setEarthingSystem] = useState<EarthingSystem>(initial.earthingSystem);
   const [transformerSourceMode, setTransformerSourceMode] = useState<TransformerSourceMode>(
-    initial.transformerSourceMode,
+    initial.transformerSourceMode
   );
   const [transformerKva, setTransformerKva] = useState<number>(initial.transformerKva);
   const [customRtRaw, setCustomRtRaw] = useState(String(initial.customRtMohm));
@@ -818,7 +988,7 @@ export function LvEarthFaultLoopTool() {
       raRaw,
       rbRaw,
       rcdIdnRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveLvEarthFaultLoop(parsedInput), [parsedInput]);
@@ -853,13 +1023,15 @@ export function LvEarthFaultLoopTool() {
         `灵敏度比值 Ik(1)/Im：${formatEngineeringNumber(result.sensitivityRatio ?? Number.NaN, 2)} · 结论：${result.complianceLabel}`,
         "工程估算提示：基于 GB 50054-2011 与 GB 55024-2022 复阻抗估算，严禁忽略低压电阻。",
       ].join("\n"),
-    [result, earthingSystem],
+    [result, earthingSystem]
   );
 
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 55024-2022</code> 第 4.3.3 / 4.3.4 条（全文强制）：电气装置外露可导电部分<strong>严禁借用为 PEN</strong>；TN-C 系统<strong>严禁断开 PEN</strong> 或装设可断开 PEN 的开关；低压接地故障计算<strong>严禁忽略电阻</strong>仅按纯电抗估算。
+        依据 <code>GB 55024-2022</code> 第 4.3.3 / 4.3.4 条（全文强制）：电气装置外露可导电部分
+        <strong>严禁借用为 PEN</strong>；TN-C 系统<strong>严禁断开 PEN</strong> 或装设可断开 PEN
+        的开关；低压接地故障计算<strong>严禁忽略电阻</strong>仅按纯电抗估算。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -1265,7 +1437,7 @@ export function LvEarthFaultLoopTool() {
 export function ThermalStabilitySizingTool() {
   const initial = THERMAL_STABILITY_PRESETS[0].data;
   const [activePresetId, setActivePresetId] = useState<string | null>(
-    THERMAL_STABILITY_PRESETS[0].id,
+    THERMAL_STABILITY_PRESETS[0].id
   );
   const [faultCurrentRaw, setFaultCurrentRaw] = useState(String(initial.faultCurrentKa));
   const [durationRaw, setDurationRaw] = useState(String(initial.durationS));
@@ -1273,7 +1445,7 @@ export function ThermalStabilitySizingTool() {
   const [insulation, setInsulation] = useState<ThermalInsulationType>(initial.insulation);
   const [customCRaw, setCustomCRaw] = useState(String(initial.customC));
   const [protectionType, setProtectionType] = useState<ThermalProtectionType>(
-    initial.protectionType,
+    initial.protectionType
   );
   const [fuseRatedRaw, setFuseRatedRaw] = useState(String(initial.fuseRatedCurrentA));
   const [cableAmpacityRaw, setCableAmpacityRaw] = useState(String(initial.cableAmpacityA));
@@ -1301,7 +1473,7 @@ export function ThermalStabilitySizingTool() {
       fuseRatedRaw,
       cableAmpacityRaw,
       endMinFaultRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveThermalStabilitySizing(parsedInput), [parsedInput]);
@@ -1329,15 +1501,16 @@ export function ThermalStabilitySizingTool() {
         `熔断器免校验判定：${result.thermalExemption.exempt ? "可免校验" : "须按公式校核"}（${result.thermalExemption.clause}）`,
         "工程估算提示：依据 GB 50217-2018 与 GB 50054-2011 绝热公式核算，不替代正式设计计算书及审图结论。",
       ].join("\n"),
-    [result, faultCurrentRaw, durationRaw],
+    [result, faultCurrentRaw, durationRaw]
   );
 
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 50054-2011</code> 第 6.2.4 条与 <code>GB 50217-2018</code> 附录 E：绝热公式仅限短路持续时间{" "}
-        <code>t ≤ 5 s</code>；当 <code>t &gt; 5 s</code> 时散热不可忽略，严禁套用绝热简化公式；PVC 截面 <code>&gt; 300 mm²</code> 须切换为对应降额系数{" "}
-        <code>C = 103 / 68</code>。
+        依据 <code>GB 50054-2011</code> 第 6.2.4 条与 <code>GB 50217-2018</code> 附录
+        E：绝热公式仅限短路持续时间 <code>t ≤ 5 s</code>；当 <code>t &gt; 5 s</code>{" "}
+        时散热不可忽略，严禁套用绝热简化公式；PVC 截面 <code>&gt; 300 mm²</code>{" "}
+        须切换为对应降额系数 <code>C = 103 / 68</code>。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -1564,9 +1737,7 @@ export function ThermalStabilitySizingTool() {
             subMetrics={[
               {
                 label: "向上归整国标截面",
-                value: result.recommendedSectionMm2
-                  ? `${result.recommendedSectionMm2} mm²`
-                  : "—",
+                value: result.recommendedSectionMm2 ? `${result.recommendedSectionMm2} mm²` : "—",
               },
               {
                 label: "采用热稳定系数 C",
@@ -1599,7 +1770,10 @@ export function ThermalStabilitySizingTool() {
                 </thead>
                 <tbody>
                   {result.sectionRows.map((row) => (
-                    <tr className={row.recommended ? styles.dataRowActive : ""} key={row.sectionMm2}>
+                    <tr
+                      className={row.recommended ? styles.dataRowActive : ""}
+                      key={row.sectionMm2}
+                    >
                       <td>
                         {row.sectionMm2} mm²{row.recommended ? "（推荐起步）" : ""}
                       </td>

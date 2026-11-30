@@ -60,26 +60,24 @@ export function LightingIlluminanceTool() {
   const [lengthRaw, setLengthRaw] = useState(String(initialPreset.data.input.lengthM));
   const [widthRaw, setWidthRaw] = useState(String(initialPreset.data.input.widthM));
   const [mountHeightRaw, setMountHeightRaw] = useState(
-    String(initialPreset.data.input.mountingHeightM),
+    String(initialPreset.data.input.mountingHeightM)
   );
   const [workHeightRaw, setWorkHeightRaw] = useState(
-    String(initialPreset.data.input.workPlaneHeightM),
+    String(initialPreset.data.input.workPlaneHeightM)
   );
   const [targetLxRaw, setTargetLxRaw] = useState(
-    String(initialPreset.data.input.targetIlluminanceLx),
+    String(initialPreset.data.input.targetIlluminanceLx)
   );
   const [utilizationRaw, setUtilizationRaw] = useState(
-    String(initialPreset.data.input.utilizationFactor),
+    String(initialPreset.data.input.utilizationFactor)
   );
   const [maintenanceRaw, setMaintenanceRaw] = useState(
-    String(initialPreset.data.input.maintenanceFactor),
+    String(initialPreset.data.input.maintenanceFactor)
   );
   const [fixturePowerRaw, setFixturePowerRaw] = useState(
-    String(initialPreset.data.input.fixturePowerW),
+    String(initialPreset.data.input.fixturePowerW)
   );
-  const [efficacyRaw, setEfficacyRaw] = useState(
-    String(initialPreset.data.input.efficacyLmPerW),
-  );
+  const [efficacyRaw, setEfficacyRaw] = useState(String(initialPreset.data.input.efficacyLmPerW));
   const [customCountRaw, setCustomCountRaw] = useState("");
 
   const visiblePresets = useMemo(
@@ -87,7 +85,7 @@ export function LightingIlluminanceTool() {
       categoryFilter === "all"
         ? LIGHTING_PRESETS
         : LIGHTING_PRESETS.filter((p) => p.data.buildingType === categoryFilter),
-    [categoryFilter],
+    [categoryFilter]
   );
 
   const activeMeta = useMemo(() => findLightingPreset(presetId), [presetId]);
@@ -466,7 +464,7 @@ export function WiringColorGroundingTool() {
 
   const activeTopologySpec = useMemo(
     () => GROUNDING_SYSTEMS.find((s) => s.id === topology) ?? GROUNDING_SYSTEMS[0],
-    [topology],
+    [topology]
   );
 
   const ttResult = useMemo(
@@ -475,7 +473,7 @@ export function WiringColorGroundingTool() {
         groundingResistanceOhm: parseField(raRaw),
         faultCurrentA: parseField(iaRaw),
       }),
-    [raRaw, iaRaw],
+    [raRaw, iaRaw]
   );
 
   const handleTtPreset = (preset: PresetItem<TtGroundingInput>) => {
@@ -486,7 +484,7 @@ export function WiringColorGroundingTool() {
 
   const copyText = useMemo(() => {
     const colorSummary = AC_WIRE_COLORS.map(
-      (c) => `${c.code}（${c.functionName}）：${c.colorLabel}`,
+      (c) => `${c.code}（${c.functionName}）：${c.colorLabel}`
     ).join("；");
     const ttLine = ttResult.valid
       ? `TT 系统校验（RA = ${raRaw} Ω，Ia = ${iaRaw} A）：接触电压 ${formatElectricianNumber(ttResult.touchVoltageV ?? Number.NaN, 2)} V（${ttResult.compliant ? "满足 ≤ 50 V" : "超限危险！"}）`
@@ -527,7 +525,9 @@ export function WiringColorGroundingTool() {
 
       {activeTab === "colors" ? (
         <div className="tool-panel">
-          <h3>交流三相 / 中性线 / 保护导体（PE）线色标准（GB/T 6995.2-2008 &amp; GB 50303-2015）</h3>
+          <h3>
+            交流三相 / 中性线 / 保护导体（PE）线色标准（GB/T 6995.2-2008 &amp; GB 50303-2015）
+          </h3>
           <div className="resource-table-wrap">
             <table className="resource-table">
               <thead>
@@ -614,7 +614,8 @@ export function WiringColorGroundingTool() {
               <div className={`${styles.alertBox} ${styles.alertOk}`} role="status">
                 <div>
                   <strong>{activeTopologySpec.title}：</strong>
-                  {activeTopologySpec.structure} 阻值要求：{activeTopologySpec.resistanceLimit}。适用：{activeTopologySpec.application}
+                  {activeTopologySpec.structure} 阻值要求：{activeTopologySpec.resistanceLimit}
+                  。适用：{activeTopologySpec.application}
                 </div>
               </div>
               <div className={`${styles.alertBox} ${styles.alertWarn}`} role="status">
@@ -694,7 +695,9 @@ export function WiringColorGroundingTool() {
             <div className="tool-panel">
               <h3>TT 接触电压校核结论</h3>
               <ResultMetricCard
-                badge={ttResult.valid ? (ttResult.compliant ? "满足 ≤ 50 V" : "超限危险") : "输入无效"}
+                badge={
+                  ttResult.valid ? (ttResult.compliant ? "满足 ≤ 50 V" : "超限危险") : "输入无效"
+                }
                 label="预期接触电压 RA · Ia"
                 subMetrics={[
                   { label: "允许接触电压上限", value: "≤ 50 V" },
@@ -788,10 +791,7 @@ export function IpSelvSafetyTool() {
   const [firstDigit, setFirstDigit] = useState<IpFirstDigit>(IP_PRESETS[3].data.first);
   const [secondDigit, setSecondDigit] = useState<IpSecondDigit>(IP_PRESETS[3].data.second);
 
-  const decoded = useMemo(
-    () => decodeIpRating(firstDigit, secondDigit),
-    [firstDigit, secondDigit],
-  );
+  const decoded = useMemo(() => decodeIpRating(firstDigit, secondDigit), [firstDigit, secondDigit]);
 
   const handlePreset = (preset: PresetItem<IpPresetData>) => {
     setActivePresetId(preset.id);
@@ -811,7 +811,7 @@ export function IpSelvSafetyTool() {
           : "防水向下兼容：第二位 ≤ 6 时高等级向下兼容低等级。",
         "SELV 通用上限：干燥 AC ≤ 50 V / DC ≤ 120 V；潮湿 AC ≤ 25 V / DC ≤ 60 V；水下/金属容器 AC ≤ 12 V；二次侧严禁接地。",
       ].join("\n"),
-    [decoded],
+    [decoded]
   );
 
   return (

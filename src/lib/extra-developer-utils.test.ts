@@ -29,21 +29,41 @@ describe("extra developer utilities", () => {
   });
 
   it("validates a JSON schema subset", () => {
-    expect(validateJsonSchema('{"age":-1}', '{"type":"object","required":["name"],"properties":{"age":{"type":"integer","minimum":0}}}')).toEqual([
+    expect(
+      validateJsonSchema(
+        '{"age":-1}',
+        '{"type":"object","required":["name"],"properties":{"age":{"type":"integer","minimum":0}}}'
+      )
+    ).toEqual([
       { path: "$.name", message: "缺少必填字段" },
       { path: "$.age", message: "不能小于 0" },
     ]);
-    expect(validateJsonSchema('{"name":"Ada"}', '{"type":"object","required":["name"]}')).toEqual([]);
+    expect(validateJsonSchema('{"name":"Ada"}', '{"type":"object","required":["name"]}')).toEqual(
+      []
+    );
   });
 
   it("finds future cron occurrences", () => {
     const from = new Date("2026-08-09T12:01:00Z");
     const result = cronNextOccurrences("*/5 * * * *", from, 2);
-    expect(result.map((item) => item.date.toISOString())).toEqual(["2026-08-09T12:05:00.000Z", "2026-08-09T12:10:00.000Z"]);
+    expect(result.map((item) => item.date.toISOString())).toEqual([
+      "2026-08-09T12:05:00.000Z",
+      "2026-08-09T12:10:00.000Z",
+    ]);
   });
 
   it("tokenizes regex and converts markdown", () => {
-    expect(tokenizeRegex("^(a|b)+\\d$").map((token) => token.type)).toEqual(["anchor", "group", "literal", "alternation", "literal", "group", "quantifier", "escape", "anchor"]);
+    expect(tokenizeRegex("^(a|b)+\\d$").map((token) => token.type)).toEqual([
+      "anchor",
+      "group",
+      "literal",
+      "alternation",
+      "literal",
+      "group",
+      "quantifier",
+      "escape",
+      "anchor",
+    ]);
     expect(markdownToWechat("# Hi\n\n**bold**").html).toContain("<h1>Hi</h1>");
   });
 
@@ -59,7 +79,9 @@ describe("extra developer utilities", () => {
   });
 
   it("parses local-only user agent and IP input", () => {
-    expect(parseUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0")).toMatchObject({ browser: "Chrome", operatingSystem: "Windows", device: "桌面设备" });
+    expect(
+      parseUserAgent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0.0.0")
+    ).toMatchObject({ browser: "Chrome", operatingSystem: "Windows", device: "桌面设备" });
     expect(analyzeIp("192.168.1.10")).toMatchObject({ kind: "ipv4", scope: "private" });
     expect(analyzeIp("not-an-ip").kind).toBe("invalid");
   });

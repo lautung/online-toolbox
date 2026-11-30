@@ -7,7 +7,13 @@ import { shellData } from "@/lib/shell-data";
 export default function NotFound() {
   return (
     <AppShell shell={shellData}>
-      <section className="empty-state-large not-found-state"><strong>没有找到这个工具</strong><span>链接可能已失效，返回首页继续浏览。</span><Link className="primary-button" href="/">返回工具箱</Link></section>
+      <section className="empty-state-large not-found-state">
+        <strong>没有找到这个工具</strong>
+        <span>链接可能已失效，返回首页继续浏览。</span>
+        <Link className="primary-button" href="/">
+          返回工具箱
+        </Link>
+      </section>
     </AppShell>
   );
 }

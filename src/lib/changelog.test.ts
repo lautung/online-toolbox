@@ -2,12 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import packageJson from "../../package.json";
-import {
-  compareSemver,
-  parseChangelog,
-  parseInlineMarkdown,
-  validateChangelog,
-} from "./changelog";
+import { compareSemver, parseChangelog, parseInlineMarkdown, validateChangelog } from "./changelog";
 import { loadChangelog } from "./changelog-server";
 
 describe("changelog", () => {
@@ -99,8 +94,10 @@ describe("changelog", () => {
         expect.stringContaining("版本 0.1.0 至少需要包含一个变更分组"),
         expect.stringContaining("版本 0.2.0 的「新增」分组不能为空"),
         expect.stringContaining("版本号必须按降序排列"),
-        expect.stringContaining("package.json 版本号 (0.3.0) 与 CHANGELOG.md 最新条目 (0.1.0) 不一致"),
-      ]),
+        expect.stringContaining(
+          "package.json 版本号 (0.3.0) 与 CHANGELOG.md 最新条目 (0.1.0) 不一致"
+        ),
+      ])
     );
   });
 

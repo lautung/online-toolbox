@@ -1,11 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  addDays,
-  calculateBmi,
-  decodeBase64,
-  differenceInDays,
-  encodeBase64,
-} from "./tool-utils";
+import { addDays, calculateBmi, decodeBase64, differenceInDays, encodeBase64 } from "./tool-utils";
 
 describe("local tool utilities", () => {
   it("round-trips Unicode text through Base64", () => {

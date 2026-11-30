@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { analyzeCocaText, binaryToHexDump, crc16Modbus, csvToJson, decodeProtobufHex, describeProtocolFrame, formatBsonText, generateTotp, jsonToCsv, jsonToSimpleYaml, parseHar, parseHexBytes, renderMindMapSvg, renderSimpleMermaidSvg, resolveRelative, sanitizeSvgMarkup, searchPurineFoods, signJwtHs256, simpleYamlToJson, verifyJwtHs256 } from "./extra-local-utils";
+import {
+  analyzeCocaText,
+  binaryToHexDump,
+  crc16Modbus,
+  csvToJson,
+  decodeProtobufHex,
+  describeProtocolFrame,
+  formatBsonText,
+  generateTotp,
+  jsonToCsv,
+  jsonToSimpleYaml,
+  parseHar,
+  parseHexBytes,
+  renderMindMapSvg,
+  renderSimpleMermaidSvg,
+  resolveRelative,
+  sanitizeSvgMarkup,
+  searchPurineFoods,
+  signJwtHs256,
+  simpleYamlToJson,
+  verifyJwtHs256,
+} from "./extra-local-utils";
 
 describe("extra local utilities", () => {
   it("renders binary data as a recognizable hex dump", () => {
@@ -13,16 +34,24 @@ describe("extra local utilities", () => {
     const bytes = parseHexBytes("01 03 00 00 00 02");
     expect(crc16Modbus(bytes)).toBe(0x0bc4);
     expect(describeProtocolFrame("08 96 01").fields).toHaveLength(3);
-    expect(decodeProtobufHex("08 96 01 12 05 68 65 6c 6c 6f").map((field) => field.field)).toEqual([1, 2]);
+    expect(decodeProtobufHex("08 96 01 12 05 68 65 6c 6c 6f").map((field) => field.field)).toEqual([
+      1, 2,
+    ]);
   });
 
   it("parses local structured text without fetching URLs", () => {
-    expect(parseHar('{"log":{"entries":[{"request":{"method":"POST","url":"https://example.test"},"response":{"status":201},"time":12}]}}')[0].status).toBe(201);
-    expect(formatBsonText('{"id":{"$oid":"abc"},"n":{"$numberLong":"2"}}')).toContain("ObjectId(abc)");
+    expect(
+      parseHar(
+        '{"log":{"entries":[{"request":{"method":"POST","url":"https://example.test"},"response":{"status":201},"time":12}]}}'
+      )[0].status
+    ).toBe(201);
+    expect(formatBsonText('{"id":{"$oid":"abc"},"n":{"$numberLong":"2"}}')).toContain(
+      "ObjectId(abc)"
+    );
     expect(csvToJson("name,age\nAda,36")).toContain('"name": "Ada"');
     expect(jsonToCsv('[{"name":"Ada","age":36}]')).toContain("name,age");
     expect(simpleYamlToJson("name: Ada\nactive: true")).toContain('"active": true');
-    expect(jsonToSimpleYaml('{"name":"Ada","active":true}')).toContain("name: \"Ada\"");
+    expect(jsonToSimpleYaml('{"name":"Ada","active":true}')).toContain('name: "Ada"');
   });
 
   it("supports local relation and purine lookups", () => {
@@ -43,7 +72,9 @@ describe("extra local utilities", () => {
   });
 
   it("renders local SVG previews with unsafe hooks removed", () => {
-    expect(sanitizeSvgMarkup('<svg><script>alert(1)</script><rect onclick="alert(2)"/></svg>')).not.toContain("script");
+    expect(
+      sanitizeSvgMarkup('<svg><script>alert(1)</script><rect onclick="alert(2)"/></svg>')
+    ).not.toContain("script");
     expect(renderSimpleMermaidSvg("graph TD\nA[开始] --> B[结束]")).toContain("开始");
     expect(renderMindMapSvg("# Root\n## Child")).toContain("Child");
     expect(analyzeCocaText("The algorithm is resilient").coverage).toBeGreaterThan(0);

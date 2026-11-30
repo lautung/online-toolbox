@@ -82,7 +82,13 @@ interface ResultNoteView {
 }
 
 /** 结果行列表：非空渲染 match-list，空渲染占位提示。 */
-function ResultRows({ rows, placeholder }: { rows: readonly ResultRowView[]; placeholder: string }) {
+function ResultRows({
+  rows,
+  placeholder,
+}: {
+  rows: readonly ResultRowView[];
+  placeholder: string;
+}) {
   return rows.length ? (
     <div className="match-list">
       {rows.map((row) => (
@@ -101,20 +107,30 @@ function ResultRows({ rows, placeholder }: { rows: readonly ResultRowView[]; pla
 function ResultNotes({ notes }: { notes: readonly ResultNoteView[] }) {
   return (
     <>
-      {notes.map((note) => note.warn
-        ? <ToolError key={note.text}>{note.text}</ToolError>
-        : <p key={note.text}>{note.text}</p>)}
+      {notes.map((note) =>
+        note.warn ? (
+          <ToolError key={note.text}>{note.text}</ToolError>
+        ) : (
+          <p key={note.text}>{note.text}</p>
+        )
+      )}
     </>
   );
 }
 
 /** copy 文本基础行：「标签：值」+ 可选 notes 文本行（顺序与结果区一致）。 */
-function resultToLines(rows: readonly ResultRowView[], notes: readonly ResultNoteView[] = []): string[] {
+function resultToLines(
+  rows: readonly ResultRowView[],
+  notes: readonly ResultNoteView[] = []
+): string[] {
   return [...rows.map((row) => `${row.label}：${row.value}`), ...notes.map((note) => note.text)];
 }
 
 /** 标准结果 copy 文本：rows + notes 按行拼接（特殊工具在 resultToLines 基础上追加行）。 */
-function resultToText(rows: readonly ResultRowView[], notes: readonly ResultNoteView[] = []): string {
+function resultToText(
+  rows: readonly ResultRowView[],
+  notes: readonly ResultNoteView[] = []
+): string {
   return resultToLines(rows, notes).join("\n");
 }
 
@@ -142,20 +158,27 @@ function OhmsLawTool() {
                 className="tool-input"
                 id={`ohm-${field.key}`}
                 inputMode="decimal"
-                onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [field.key]: event.target.value }))
+                }
                 placeholder={field.placeholder}
                 value={values[field.key]}
               />
             </div>
           ))}
         </div>
-        <p>输入任意两个量，其余两个自动算出；≥3 个输入时做 2% 一致性检查。支持 4k7、0R1、10µ、3V3 等工程写法，输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          输入任意两个量，其余两个自动算出；≥3 个输入时做 2% 一致性检查。支持 4k7、0R1、10µ、3V3
+          等工程写法，输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
         <ResultRows rows={result.rows} placeholder="至少输入两个量后，结果会显示在这里。" />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -167,25 +190,37 @@ const dividerModeOptions: { value: DividerMode; label: string }[] = [
   { value: "ldo", label: "LDO 反馈分压求 R1" },
 ];
 
-const dividerFields: { key: keyof DividerInputs; label: string; modes: readonly DividerMode[] }[] = [
-  { key: "vin", label: "输入电压 Vin（V）", modes: ["out", "r2"] },
-  { key: "r1", label: "上臂 R1（Ω）", modes: ["out", "r2"] },
-  { key: "r2", label: "下臂 R2（Ω）", modes: ["out"] },
-  { key: "vout", label: "目标输出 Vout（V）", modes: ["r2", "ldo"] },
-  { key: "vref", label: "基准电压 Vref（V）", modes: ["ldo"] },
-  { key: "r2b", label: "反馈下臂 R2（Ω）", modes: ["ldo"] },
-];
+const dividerFields: { key: keyof DividerInputs; label: string; modes: readonly DividerMode[] }[] =
+  [
+    { key: "vin", label: "输入电压 Vin（V）", modes: ["out", "r2"] },
+    { key: "r1", label: "上臂 R1（Ω）", modes: ["out", "r2"] },
+    { key: "r2", label: "下臂 R2（Ω）", modes: ["out"] },
+    { key: "vout", label: "目标输出 Vout（V）", modes: ["r2", "ldo"] },
+    { key: "vref", label: "基准电压 Vref（V）", modes: ["ldo"] },
+    { key: "r2b", label: "反馈下臂 R2（Ω）", modes: ["ldo"] },
+  ];
 
 function VoltageDividerTool() {
   const [mode, setMode] = useState<DividerMode>("out");
-  const [values, setValues] = useState<DividerInputs>({ vin: "5", r1: "10k", r2: "10k", vout: "3.3", vref: "1.25", r2b: "10k" });
+  const [values, setValues] = useState<DividerInputs>({
+    vin: "5",
+    r1: "10k",
+    r2: "10k",
+    vout: "3.3",
+    vref: "1.25",
+    r2b: "10k",
+  });
   const result = useMemo(() => solveDivider(mode, values), [mode, values]);
   const copyText = useMemo(
-    () => [
-      ...resultToLines(result.rows, result.notes),
-      ...result.suggestions.map((pair, index) => `#${index + 1} R1=${formatSI(pair.r1, "Ω")} R2=${formatSI(pair.r2, "Ω")} 比例=${formatPercent(pair.ratio)} 误差=${formatPercent(pair.error)}`),
-    ].join("\n"),
-    [result],
+    () =>
+      [
+        ...resultToLines(result.rows, result.notes),
+        ...result.suggestions.map(
+          (pair, index) =>
+            `#${index + 1} R1=${formatSI(pair.r1, "Ω")} R2=${formatSI(pair.r2, "Ω")} 比例=${formatPercent(pair.ratio)} 误差=${formatPercent(pair.error)}`
+        ),
+      ].join("\n"),
+    [result]
   );
   return (
     <div className="tool-workspace-grid">
@@ -197,23 +232,33 @@ function VoltageDividerTool() {
           onChange={(event) => setMode(event.target.value as DividerMode)}
           value={mode}
         >
-          {dividerModeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {dividerModeOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
-        {dividerFields.filter((field) => field.modes.includes(mode)).map((field) => (
-          <div key={field.key}>
-            <ToolLabel htmlFor={`dv-${field.key}`}>{field.label}</ToolLabel>
-            <input
-              autoComplete="off"
-              spellCheck={false}
-              className="tool-input"
-              id={`dv-${field.key}`}
-              inputMode="decimal"
-              onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
-              value={values[field.key]}
-            />
-          </div>
-        ))}
-        <p>支持 4k7、10k、10µ 等工程写法；切换模式时字段随之显隐，输入即时计算，全部在浏览器内完成。</p>
+        {dividerFields
+          .filter((field) => field.modes.includes(mode))
+          .map((field) => (
+            <div key={field.key}>
+              <ToolLabel htmlFor={`dv-${field.key}`}>{field.label}</ToolLabel>
+              <input
+                autoComplete="off"
+                spellCheck={false}
+                className="tool-input"
+                id={`dv-${field.key}`}
+                inputMode="decimal"
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [field.key]: event.target.value }))
+                }
+                value={values[field.key]}
+              />
+            </div>
+          ))}
+        <p>
+          支持 4k7、10k、10µ 等工程写法；切换模式时字段随之显隐，输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
@@ -225,7 +270,13 @@ function VoltageDividerTool() {
             <div className="resource-table-wrap">
               <table className="resource-table">
                 <thead>
-                  <tr><th>方案</th><th>R1（上）</th><th>R2（下）</th><th>输出比例</th><th>误差</th></tr>
+                  <tr>
+                    <th>方案</th>
+                    <th>R1（上）</th>
+                    <th>R2（下）</th>
+                    <th>输出比例</th>
+                    <th>误差</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {result.suggestions.map((pair, index) => (
@@ -242,7 +293,9 @@ function VoltageDividerTool() {
             </div>
           </>
         )}
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -269,7 +322,7 @@ function LedResistorTool() {
   const [current, setCurrent] = useState("20m");
   const inputs: LedInputs = useMemo(
     () => ({ vs, vfPreset, vfCustom, count, current }),
-    [vs, vfPreset, vfCustom, count, current],
+    [vs, vfPreset, vfCustom, count, current]
   );
   const result = useMemo(() => solveLed(inputs), [inputs]);
   const copyText = useMemo(() => resultToText(result.rows, result.notes), [result]);
@@ -294,7 +347,11 @@ function LedResistorTool() {
           onChange={(event) => setVfPreset(event.target.value)}
           value={vfPreset}
         >
-          {ledVfOptions.map((option) => <option key={option.label} value={option.value}>{option.label}</option>)}
+          {ledVfOptions.map((option) => (
+            <option key={option.label} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         {vfPreset === "custom" && (
           <>
@@ -331,13 +388,21 @@ function LedResistorTool() {
           placeholder="如 20m"
           value={current}
         />
-        <p>R = (Vs − N·Vf) / If。推荐不小于精确值的最接近 E24 标称阻值（保证电流不超标）；支持 20m、3V3 等工程写法，输入即时计算。</p>
+        <p>
+          R = (Vs − N·Vf) / If。推荐不小于精确值的最接近 E24 标称阻值（保证电流不超标）；支持
+          20m、3V3 等工程写法，输入即时计算。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
-        <ResultRows rows={result.rows} placeholder="输入电源电压、Vf 与工作电流后，结果会显示在这里。" />
+        <ResultRows
+          rows={result.rows}
+          placeholder="输入电源电压、Vf 与工作电流后，结果会显示在这里。"
+        />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -351,10 +416,12 @@ const resistorBandCountOptions = [
   { value: "6", label: "6 环" },
 ];
 
-const digitOptions: readonly { value: string; label: string }[] = DIGIT_COLORS.map((color, digit) => ({
-  value: String(digit),
-  label: `${digit} — ${color.label}`,
-}));
+const digitOptions: readonly { value: string; label: string }[] = DIGIT_COLORS.map(
+  (color, digit) => ({
+    value: String(digit),
+    label: `${digit} — ${color.label}`,
+  })
+);
 
 const multOptions: readonly { value: string; label: string }[] = [
   { value: "-2", label: "银 ×0.01" },
@@ -394,7 +461,10 @@ const tcOptions: readonly { value: string; label: string }[] = [
 
 function BandStrip({ bands }: { bands: BandSegment[] }) {
   return (
-    <div aria-label="色环示意" style={{ alignItems: "center", display: "flex", gap: 8, margin: "2px 0 6px" }}>
+    <div
+      aria-label="色环示意"
+      style={{ alignItems: "center", display: "flex", gap: 8, margin: "2px 0 6px" }}
+    >
       <div style={{ background: "var(--line-strong)", flex: 1, height: 2 }} />
       <div
         style={{
@@ -460,16 +530,28 @@ function BandChip({ color, text }: { color: BandColor | null; text: string }) {
 
 function ResistorColorCodeTool() {
   const [forward, setForward] = useState<ResistorForwardInputs>({
-    bandCount: "4", d1: "4", d2: "7", d3: "0", multExp: "2", tol: "5", tc: "100",
+    bandCount: "4",
+    d1: "4",
+    d2: "7",
+    d3: "0",
+    multExp: "2",
+    tol: "5",
+    tc: "100",
   });
   const [revValue, setRevValue] = useState("4.7k");
   const [revBands, setRevBands] = useState("4");
   const [revTol, setRevTol] = useState("5");
 
   const forwardResult = useMemo(() => solveResistorForward(forward), [forward]);
-  const reverseResult = useMemo(() => solveResistorReverse(revValue, revBands, revTol), [revValue, revBands, revTol]);
+  const reverseResult = useMemo(
+    () => solveResistorReverse(revValue, revBands, revTol),
+    [revValue, revBands, revTol]
+  );
 
-  const forwardCopy = useMemo(() => resultToText(forwardResult.rows, forwardResult.notes), [forwardResult]);
+  const forwardCopy = useMemo(
+    () => resultToText(forwardResult.rows, forwardResult.notes),
+    [forwardResult]
+  );
 
   const bandCount = Number.parseInt(forward.bandCount, 10);
   const digitSelect = (key: "d1" | "d2" | "d3", id: string, label: string) => (
@@ -481,7 +563,11 @@ function ResistorColorCodeTool() {
         onChange={(event) => setForward((current) => ({ ...current, [key]: event.target.value }))}
         value={forward[key]}
       >
-        {digitOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+        {digitOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
       </select>
     </div>
   );
@@ -495,10 +581,16 @@ function ResistorColorCodeTool() {
           <select
             className="tool-select"
             id="res-bands"
-            onChange={(event) => setForward((current) => ({ ...current, bandCount: event.target.value }))}
+            onChange={(event) =>
+              setForward((current) => ({ ...current, bandCount: event.target.value }))
+            }
             value={forward.bandCount}
           >
-            {resistorBandCountOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {resistorBandCountOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
           {digitSelect("d1", "res-b1", "第 1 位数字")}
           {digitSelect("d2", "res-b2", "第 2 位数字")}
@@ -507,10 +599,16 @@ function ResistorColorCodeTool() {
           <select
             className="tool-select"
             id="res-mult"
-            onChange={(event) => setForward((current) => ({ ...current, multExp: event.target.value }))}
+            onChange={(event) =>
+              setForward((current) => ({ ...current, multExp: event.target.value }))
+            }
             value={forward.multExp}
           >
-            {multOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {multOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
           <ToolLabel htmlFor="res-tol">公差</ToolLabel>
           <select
@@ -519,7 +617,11 @@ function ResistorColorCodeTool() {
             onChange={(event) => setForward((current) => ({ ...current, tol: event.target.value }))}
             value={forward.tol}
           >
-            {toleranceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {toleranceOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
           {bandCount === 6 && (
             <>
@@ -527,10 +629,16 @@ function ResistorColorCodeTool() {
               <select
                 className="tool-select"
                 id="res-tc"
-                onChange={(event) => setForward((current) => ({ ...current, tc: event.target.value }))}
+                onChange={(event) =>
+                  setForward((current) => ({ ...current, tc: event.target.value }))
+                }
                 value={forward.tc}
               >
-                {tcOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                {tcOptions.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
             </>
           )}
@@ -541,7 +649,9 @@ function ResistorColorCodeTool() {
           <ResultRows rows={forwardResult.rows} placeholder="选择色环后，结果会显示在这里。" />
           <BandStrip bands={forwardResult.bands} />
           <ResultNotes notes={forwardResult.notes} />
-          <div className="tool-actions"><CopyButton text={forwardCopy} /></div>
+          <div className="tool-actions">
+            <CopyButton text={forwardCopy} />
+          </div>
         </div>
       </div>
       <div className="tool-workspace-grid" style={{ marginTop: 16 }}>
@@ -575,7 +685,11 @@ function ResistorColorCodeTool() {
             onChange={(event) => setRevTol(event.target.value)}
             value={revTol}
           >
-            {toleranceOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            {toleranceOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
           </select>
           <p>支持 4k7、0R1、2M2 等工程写法；5 环无法表示时自动按 4 环给出，超出范围时给出提示。</p>
         </div>
@@ -583,7 +697,9 @@ function ResistorColorCodeTool() {
           <ToolLabel>色环序列</ToolLabel>
           {reverseResult.chips.length ? (
             <div style={{ alignItems: "center", display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {reverseResult.chips.map((chip, index) => <BandChip color={chip.color} key={index} text={chip.text} />)}
+              {reverseResult.chips.map((chip, index) => (
+                <BandChip color={chip.color} key={index} text={chip.text} />
+              ))}
             </div>
           ) : (
             <div className="result-box muted">输入有效阻值后，色环序列会显示在这里。</div>
@@ -611,12 +727,17 @@ function ESeriesTool() {
   const [series, setSeries] = useState("24");
   const result = useMemo(() => solveEseries(value, Number.parseInt(series, 10)), [value, series]);
   const copyText = useMemo(() => {
-    const tableLines = (pairs: typeof result.seriesPairs, op: string) => pairs.map((pair, index) =>
-      `#${index + 1} Ra=${formatSI(pair.a, "Ω")} Rb=${formatSI(pair.b, "Ω")} ${op}=${formatSI(pair.v, "Ω", 5)} 误差=${formatPercent(pair.error)}`);
+    const tableLines = (pairs: typeof result.seriesPairs, op: string) =>
+      pairs.map(
+        (pair, index) =>
+          `#${index + 1} Ra=${formatSI(pair.a, "Ω")} Rb=${formatSI(pair.b, "Ω")} ${op}=${formatSI(pair.v, "Ω", 5)} 误差=${formatPercent(pair.error)}`
+      );
     return [
       ...resultToLines(result.rows, result.notes),
-      "串联逼近（两只 E24）", ...tableLines(result.seriesPairs, "合成值"),
-      "并联逼近（两只 E24）", ...tableLines(result.parallelPairs, "合成值"),
+      "串联逼近（两只 E24）",
+      ...tableLines(result.seriesPairs, "合成值"),
+      "并联逼近（两只 E24）",
+      ...tableLines(result.parallelPairs, "合成值"),
     ].join("\n");
   }, [result]);
   return (
@@ -640,9 +761,16 @@ function ESeriesTool() {
           onChange={(event) => setSeries(event.target.value)}
           value={series}
         >
-          {eseriesOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {eseriesOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
-        <p>值 = 10^(k/n)，在 E6–E192 中查找最近标准阻值与上下相邻值，并给出两只 E24 电阻串/并联逼近方案（10 Ω–1 M Ω）。支持 4k7 等工程写法。</p>
+        <p>
+          值 = 10^(k/n)，在 E6–E192 中查找最近标准阻值与上下相邻值，并给出两只 E24
+          电阻串/并联逼近方案（10 Ω–1 M Ω）。支持 4k7 等工程写法。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>查询结果</ToolLabel>
@@ -654,7 +782,13 @@ function ESeriesTool() {
             <div className="resource-table-wrap">
               <table className="resource-table">
                 <thead>
-                  <tr><th>方案</th><th>Ra</th><th>Rb</th><th>合成值</th><th>误差</th></tr>
+                  <tr>
+                    <th>方案</th>
+                    <th>Ra</th>
+                    <th>Rb</th>
+                    <th>合成值</th>
+                    <th>误差</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {result.seriesPairs.map((pair, index) => (
@@ -673,7 +807,13 @@ function ESeriesTool() {
             <div className="resource-table-wrap">
               <table className="resource-table">
                 <thead>
-                  <tr><th>方案</th><th>Ra</th><th>Rb</th><th>合成值</th><th>误差</th></tr>
+                  <tr>
+                    <th>方案</th>
+                    <th>Ra</th>
+                    <th>Rb</th>
+                    <th>合成值</th>
+                    <th>误差</th>
+                  </tr>
                 </thead>
                 <tbody>
                   {result.parallelPairs.map((pair, index) => (
@@ -690,7 +830,9 @@ function ESeriesTool() {
             </div>
           </>
         )}
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -721,20 +863,31 @@ function EnergyStorageTool() {
                 className="tool-input"
                 id={field.id}
                 inputMode="decimal"
-                onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [field.key]: event.target.value }))
+                }
                 placeholder={field.placeholder}
                 value={values[field.key]}
               />
             </div>
           ))}
         </div>
-        <p>E = ½CV² · Q = CV · E = ½LI²。电容与电感两组独立计算，可只填其中一组（适合估算掉电保持、浪涌与续流能量）。支持 100u、4k7、10m 等工程写法，输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          E = ½CV² · Q = CV · E =
+          ½LI²。电容与电感两组独立计算，可只填其中一组（适合估算掉电保持、浪涌与续流能量）。支持
+          100u、4k7、10m 等工程写法，输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
-        <ResultRows rows={result.rows} placeholder="输入 C 与 V，或 L 与 I 后，结果会显示在这里。" />
+        <ResultRows
+          rows={result.rows}
+          placeholder="输入 C 与 V，或 L 与 I 后，结果会显示在这里。"
+        />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -746,11 +899,17 @@ function RcTimeConstantTool() {
   const [values, setValues] = useState<RcInputs>({ r: "10k", c: "100n" });
   const result = useMemo(() => solveRc(values), [values]);
   const copyText = useMemo(
-    () => [
-      ...resultToLines(result.rows),
-      ...(result.rows.length ? [`充电 1τ–5τ：${RC_TAU_TABLE.charge.join(" / ")}`, `放电 1τ–5τ：${RC_TAU_TABLE.discharge.join(" / ")}`] : []),
-    ].join("\n"),
-    [result],
+    () =>
+      [
+        ...resultToLines(result.rows),
+        ...(result.rows.length
+          ? [
+              `充电 1τ–5τ：${RC_TAU_TABLE.charge.join(" / ")}`,
+              `放电 1τ–5τ：${RC_TAU_TABLE.discharge.join(" / ")}`,
+            ]
+          : []),
+      ].join("\n"),
+    [result]
   );
   return (
     <div className="tool-workspace-grid">
@@ -777,7 +936,10 @@ function RcTimeConstantTool() {
           placeholder="如 100n"
           value={values.c}
         />
-        <p>τ = RC · fc = 1/(2πRC)。充到 90% / 放到 10% 所需时间为 τ·ln10；常用于定时与滤波设计。支持 10k、100n 等工程写法，输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          τ = RC · fc = 1/(2πRC)。充到 90% / 放到 10% 所需时间为 τ·ln10；常用于定时与滤波设计。支持
+          10k、100n 等工程写法，输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
@@ -787,21 +949,32 @@ function RcTimeConstantTool() {
         <div className="resource-table-wrap">
           <table className="resource-table">
             <thead>
-              <tr><th>t</th>{RC_TAU_TABLE.charge.map((_, index) => <th key={index}>{index + 1}τ</th>)}</tr>
+              <tr>
+                <th>t</th>
+                {RC_TAU_TABLE.charge.map((_, index) => (
+                  <th key={index}>{index + 1}τ</th>
+                ))}
+              </tr>
             </thead>
             <tbody>
               <tr>
                 <td>充电至</td>
-                {RC_TAU_TABLE.charge.map((cell, index) => <td key={index}>{cell}</td>)}
+                {RC_TAU_TABLE.charge.map((cell, index) => (
+                  <td key={index}>{cell}</td>
+                ))}
               </tr>
               <tr>
                 <td>放电至</td>
-                {RC_TAU_TABLE.discharge.map((cell, index) => <td key={index}>{cell}</td>)}
+                {RC_TAU_TABLE.discharge.map((cell, index) => (
+                  <td key={index}>{cell}</td>
+                ))}
               </tr>
             </tbody>
           </table>
         </div>
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -832,20 +1005,28 @@ function ReactanceResonanceTool() {
                 className="tool-input"
                 id={field.id}
                 inputMode="decimal"
-                onChange={(event) => setValues((current) => ({ ...current, [field.key]: event.target.value }))}
+                onChange={(event) =>
+                  setValues((current) => ({ ...current, [field.key]: event.target.value }))
+                }
                 placeholder={field.placeholder}
                 value={values[field.key]}
               />
             </div>
           ))}
         </div>
-        <p>Xc = 1/(2πfC) · XL = 2πfL。C / L / R 均可留空按语义计算：C 与 L 同时给出时输出谐振频率与总阻抗，R 给出时输出阻抗角与品质因数。支持 1k、100n、10m 等工程写法，输入即时计算。</p>
+        <p>
+          Xc = 1/(2πfC) · XL = 2πfL。C / L / R 均可留空按语义计算：C 与 L
+          同时给出时输出谐振频率与总阻抗，R 给出时输出阻抗角与品质因数。支持 1k、100n、10m
+          等工程写法，输入即时计算。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
         <ResultRows rows={result.rows} placeholder="输入频率与 C / L 后，结果会显示在这里。" />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -860,7 +1041,12 @@ const timer555ModeOptions: readonly { value: Timer555Mode; label: string }[] = [
 
 function Timer555Tool() {
   const [mode, setMode] = useState<Timer555Mode>("astable");
-  const [values, setValues] = useState<Timer555Inputs>({ c: "1u", r1: "4.7k", r2: "47k", rm: "10k" });
+  const [values, setValues] = useState<Timer555Inputs>({
+    c: "1u",
+    r1: "4.7k",
+    r2: "47k",
+    rm: "10k",
+  });
   const result = useMemo(() => solveTimer555(mode, values), [mode, values]);
   const copyText = useMemo(() => resultToText(result.rows, result.notes), [result]);
   return (
@@ -873,7 +1059,11 @@ function Timer555Tool() {
           onChange={(event) => setMode(event.target.value as Timer555Mode)}
           value={mode}
         >
-          {timer555ModeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {timer555ModeOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="t555-c">定时电容 C（F）</ToolLabel>
         <input
@@ -926,13 +1116,19 @@ function Timer555Tool() {
             />
           </>
         )}
-        <p>f = 1.44/((R1+2R2)C) · t_H = 0.693(R1+R2)C · t_L = 0.693·R2·C · 单稳 t = 1.1RC。标准接法占空比恒 &gt; 50%，低于 50% 时会给出二极管旁路提示。支持 1u、4.7k 等工程写法，输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          f = 1.44/((R1+2R2)C) · t_H = 0.693(R1+R2)C · t_L = 0.693·R2·C · 单稳 t =
+          1.1RC。标准接法占空比恒 &gt; 50%，低于 50% 时会给出二极管旁路提示。支持 1u、4.7k
+          等工程写法，输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
         <ResultRows rows={result.rows} placeholder="按所选模式输入参数后，结果会显示在这里。" />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -953,7 +1149,13 @@ const pcbLayerOptions: readonly { value: string; label: string }[] = [
 ];
 
 function PcbTraceWidthTool() {
-  const [values, setValues] = useState<PcbTraceInputs>({ i: "1", dt: "10", oz: "1", layer: "ext", len: "50" });
+  const [values, setValues] = useState<PcbTraceInputs>({
+    i: "1",
+    dt: "10",
+    oz: "1",
+    layer: "ext",
+    len: "50",
+  });
   const result = useMemo(() => solvePcbTrace(values), [values]);
   const copyText = useMemo(() => resultToText(result.rows, result.notes), [result]);
   return (
@@ -988,7 +1190,11 @@ function PcbTraceWidthTool() {
           onChange={(event) => setValues((current) => ({ ...current, oz: event.target.value }))}
           value={values.oz}
         >
-          {pcbOzOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {pcbOzOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="pcb-layer">所在层</ToolLabel>
         <select
@@ -997,7 +1203,11 @@ function PcbTraceWidthTool() {
           onChange={(event) => setValues((current) => ({ ...current, layer: event.target.value }))}
           value={values.layer}
         >
-          {pcbLayerOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {pcbLayerOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="pcb-len">走线长度（mm，可选）</ToolLabel>
         <input
@@ -1010,13 +1220,19 @@ function PcbTraceWidthTool() {
           placeholder="如 50（留空不计算电阻）"
           value={values.len}
         />
-        <p>IPC-2221：I = k·ΔT^0.44·A^0.725（外层 k=0.048，内层 k=0.024），由电流、温升与铜厚求最小走线宽度；填写长度后附 20°C 铜阻、压降与功耗。计算线宽低于 6 mil 时提示确认板厂能力。</p>
+        <p>
+          IPC-2221：I = k·ΔT^0.44·A^0.725（外层 k=0.048，内层
+          k=0.024），由电流、温升与铜厚求最小走线宽度；填写长度后附 20°C
+          铜阻、压降与功耗。计算线宽低于 6 mil 时提示确认板厂能力。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
         <ResultRows rows={result.rows} placeholder="输入电流与允许温升后，结果会显示在这里。" />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -1042,13 +1258,21 @@ function AwgWireGaugeTool() {
           type="number"
           value={n}
         />
-        <p>d = 0.127·92^((36−n)/39) mm。输出线径（mm/in）、截面积、20°C 铜阻与铜重；编号 −1 ~ −3 对应 00/000/0000（2/0、3/0、4/0）。载流量为经验值，请按场景降额。输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          d = 0.127·92^((36−n)/39) mm。输出线径（mm/in）、截面积、20°C 铜阻与铜重；编号 −1 ~ −3 对应
+          00/000/0000（2/0、3/0、4/0）。载流量为经验值，请按场景降额。输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>换算结果</ToolLabel>
-        <ResultRows rows={result.rows} placeholder="输入 −3 ~ 40 的 AWG 编号后，结果会显示在这里。" />
+        <ResultRows
+          rows={result.rows}
+          placeholder="输入 −3 ~ 40 的 AWG 编号后，结果会显示在这里。"
+        />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -1091,7 +1315,11 @@ function BigintCalcTool() {
           onChange={(event) => setOp(event.target.value as BigintOp)}
           value={op}
         >
-          {bigintOpOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {bigintOpOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="bi-b">操作数 B</ToolLabel>
         <input
@@ -1103,13 +1331,19 @@ function BigintCalcTool() {
           placeholder="如 987654321 / -0x10"
           value={b}
         />
-        <p>任意精度 BigInt 运算：支持十进制与 0x / 0b / 0o 前缀、空白与下划线分隔、正负号；除法为整除、取模同号。除(模)数为 0、幂指数 &gt; 4096 或为负、结果超 20000 位时会各自给出提示。输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          任意精度 BigInt 运算：支持十进制与 0x / 0b / 0o
+          前缀、空白与下划线分隔、正负号；除法为整除、取模同号。除(模)数为 0、幂指数 &gt; 4096
+          或为负、结果超 20000 位时会各自给出提示。输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
         <ResultRows rows={result.rows} placeholder="输入两个操作数后，结果会显示在这里。" />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -1138,14 +1372,17 @@ function BitwiseOpsTool() {
   const [bBase, setBBase] = useState("16");
   const [width, setWidth] = useState("8");
   const [shift, setShift] = useState("2");
-  const inputs: BitopsInputs = useMemo(() => ({
-    a,
-    aBase: Number.parseInt(aBase, 10),
-    b,
-    bBase: Number.parseInt(bBase, 10),
-    width: Number.parseInt(width, 10),
-    shift,
-  }), [a, aBase, b, bBase, width, shift]);
+  const inputs: BitopsInputs = useMemo(
+    () => ({
+      a,
+      aBase: Number.parseInt(aBase, 10),
+      b,
+      bBase: Number.parseInt(bBase, 10),
+      width: Number.parseInt(width, 10),
+      shift,
+    }),
+    [a, aBase, b, bBase, width, shift]
+  );
   const result = useMemo(() => solveBitops(inputs), [inputs]);
   const copyText = useMemo(() => resultToText(result.rows, result.notes), [result]);
   return (
@@ -1167,7 +1404,11 @@ function BitwiseOpsTool() {
           onChange={(event) => setABase(event.target.value)}
           value={aBase}
         >
-          {bitBaseOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {bitBaseOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="bit-b">操作数 B</ToolLabel>
         <input
@@ -1185,7 +1426,11 @@ function BitwiseOpsTool() {
           onChange={(event) => setBBase(event.target.value)}
           value={bBase}
         >
-          {bitBaseOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {bitBaseOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="bit-width">位宽</ToolLabel>
         <select
@@ -1194,7 +1439,11 @@ function BitwiseOpsTool() {
           onChange={(event) => setWidth(event.target.value)}
           value={width}
         >
-          {bitWidthOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {bitWidthOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="bit-shift">移位量 n（0–128）</ToolLabel>
         <input
@@ -1207,13 +1456,19 @@ function BitwiseOpsTool() {
           type="number"
           value={shift}
         />
-        <p>AND / OR / XOR / NOT / 左移 / 算术右移 / 逻辑右移；操作数按所选进制解析并按位宽掩码截断（负数回绕为补码位型），每行给出十六进制、补码十进制与 4 位分组二进制。输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          AND / OR / XOR / NOT / 左移 / 算术右移 /
+          逻辑右移；操作数按所选进制解析并按位宽掩码截断（负数回绕为补码位型），每行给出十六进制、补码十进制与
+          4 位分组二进制。输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>计算结果</ToolLabel>
         <ResultRows rows={result.rows} placeholder="输入操作数后，结果会显示在这里。" />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -1261,13 +1516,23 @@ function Ieee754InspectTool() {
           placeholder="如 40091EB851EB851F"
           value={hex64}
         />
-        <p>十进制数值与 HEX 三侧任填：数值侧输出 float32 / float64 位型、float32 实际表示值（揭示舍入误差）、符号/指数/尾数拆解与分类（规格化 / 非规格化 / 零 / 无穷 / NaN）、float32 小端内存字节；HEX 侧反向注入位型得回浮点值。输入即时计算，全部在浏览器内完成。</p>
+        <p>
+          十进制数值与 HEX 三侧任填：数值侧输出 float32 / float64 位型、float32
+          实际表示值（揭示舍入误差）、符号/指数/尾数拆解与分类（规格化 / 非规格化 / 零 / 无穷 /
+          NaN）、float32 小端内存字节；HEX
+          侧反向注入位型得回浮点值。输入即时计算，全部在浏览器内完成。
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>分解结果</ToolLabel>
-        <ResultRows rows={result.rows} placeholder="输入十进制数值或 HEX（任一侧即可）后，结果会显示在这里。" />
+        <ResultRows
+          rows={result.rows}
+          placeholder="输入十进制数值或 HEX（任一侧即可）后，结果会显示在这里。"
+        />
         <ResultNotes notes={result.notes} />
-        <div className="tool-actions"><CopyButton text={copyText} /></div>
+        <div className="tool-actions">
+          <CopyButton text={copyText} />
+        </div>
       </div>
     </div>
   );
@@ -1285,7 +1550,7 @@ function HtmlEntitiesTool() {
   const [input, setInput] = useState('a < b && c > d "quoted"');
   const output = useMemo(
     () => (mode === "enc" ? escapeHtmlEntities(input) : unescapeHtmlEntities(input)),
-    [mode, input],
+    [mode, input]
   );
   return (
     <div className="tool-workspace-grid">
@@ -1297,7 +1562,11 @@ function HtmlEntitiesTool() {
           onChange={(event) => setMode(event.target.value)}
           value={mode}
         >
-          {entityModeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          {entityModeOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
         </select>
         <ToolLabel htmlFor="ent-in">输入</ToolLabel>
         <textarea
@@ -1309,16 +1578,24 @@ function HtmlEntitiesTool() {
           rows={6}
           value={input}
         />
-        <p>{"双向转义常用 HTML 实体。转义仅处理 & < > \" ' 五个字符（单引号用数字实体 &#39;）；反转义同时支持命名、十进制（&#39;）与十六进制（&#x27;）形式；&amp; 最后替换，因此 &amp;lt; 保持字面 &lt; 不会被二次解码；越界或代理区码点原样保留。输入即时转换，全部在浏览器内完成。"}</p>
+        <p>
+          {
+            "双向转义常用 HTML 实体。转义仅处理 & < > \" ' 五个字符（单引号用数字实体 &#39;）；反转义同时支持命名、十进制（&#39;）与十六进制（&#x27;）形式；&amp; 最后替换，因此 &amp;lt; 保持字面 &lt; 不会被二次解码；越界或代理区码点原样保留。输入即时转换，全部在浏览器内完成。"
+          }
+        </p>
       </div>
       <div className="tool-panel">
         <ToolLabel>输出</ToolLabel>
-        <pre className={`result-box ${output ? "" : "muted"}`}>{output || "转换结果会显示在这里。"}</pre>
+        <pre className={`result-box ${output ? "" : "muted"}`}>
+          {output || "转换结果会显示在这里。"}
+        </pre>
         <div className="match-item">
           <strong>{mode === "enc" ? "转义规则" : "解码规则"}</strong>
           <span> · {mode === "enc" ? "& < > \" ' → 实体" : "命名 + 数字/十六进制实体"}</span>
         </div>
-        <div className="tool-actions"><CopyButton text={output} /></div>
+        <div className="tool-actions">
+          <CopyButton text={output} />
+        </div>
       </div>
     </div>
   );
@@ -1341,12 +1618,19 @@ function HttpStatusCodesTool() {
         placeholder="如 404 / redirect / 重定向"
         value={query}
       />
-      <p>当前显示 {list.length} / {HTTP_STATUS_REFERENCES.length} 条。覆盖 1xx–5xx 常用状态码，支持按状态码数字、英文短语、分类或中文说明筛选（大小写不敏感）。</p>
+      <p>
+        当前显示 {list.length} / {HTTP_STATUS_REFERENCES.length} 条。覆盖 1xx–5xx
+        常用状态码，支持按状态码数字、英文短语、分类或中文说明筛选（大小写不敏感）。
+      </p>
       {list.length ? (
         <div className="resource-table-wrap">
           <table className="resource-table">
             <thead>
-              <tr><th>状态码</th><th>短语</th><th>说明</th></tr>
+              <tr>
+                <th>状态码</th>
+                <th>短语</th>
+                <th>说明</th>
+              </tr>
             </thead>
             <tbody>
               {list.map((entry) => (
@@ -1382,13 +1666,15 @@ const FORMULA_CODE_STYLE: React.CSSProperties = {
 function FormulaSegments({ segments }: { segments: readonly FormulaSegment[] }) {
   return (
     <>
-      {segments.map((segment, index) => segment.code
-        ? (
+      {segments.map((segment, index) =>
+        segment.code ? (
           <code key={`${index}:${segment.text}`} style={FORMULA_CODE_STYLE}>
             {segment.text}
           </code>
+        ) : (
+          <span key={`${index}:${segment.text}`}>{segment.text}</span>
         )
-        : <span key={`${index}:${segment.text}`}>{segment.text}</span>)}
+      )}
     </>
   );
 }
@@ -1404,11 +1690,16 @@ function FormulaCell({ segments }: { segments: readonly FormulaSegment[] }) {
 function EeFormulasTool() {
   return (
     <div className="tool-panel">
-      <p>最常用的公式、常数与速查表，离开计算器也能用。内容型参考页：无需输入、无计算状态，正式设计请以器件数据手册与相关标准为准。</p>
+      <p>
+        最常用的公式、常数与速查表，离开计算器也能用。内容型参考页：无需输入、无计算状态，正式设计请以器件数据手册与相关标准为准。
+      </p>
       <div className="resource-table-wrap">
         <table className="resource-table">
           <thead>
-            <tr><th>主题</th><th>公式 / 数据</th></tr>
+            <tr>
+              <th>主题</th>
+              <th>公式 / 数据</th>
+            </tr>
           </thead>
           <tbody>
             {EE_FORMULA_ROWS.map((row) => (

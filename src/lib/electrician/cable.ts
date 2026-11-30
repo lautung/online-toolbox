@@ -25,13 +25,9 @@ export const STANDARD_CABLE_SIZES = [
 
 export type StandardCableSize = (typeof STANDARD_CABLE_SIZES)[number];
 
-export const AMBIENT_TEMP_OPTIONS = [
-  10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60,
-] as const;
+export const AMBIENT_TEMP_OPTIONS = [10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60] as const;
 
-export const CIRCUIT_GROUPING_OPTIONS = [
-  1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 20,
-] as const;
+export const CIRCUIT_GROUPING_OPTIONS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 16, 20] as const;
 
 const AWG_APPROX_BY_MM2: Readonly<Record<number, string>> = {
   1.5: "约 16–15 AWG",
@@ -228,7 +224,7 @@ export const COPPER_PVC_B1_30C_OPTIONS: readonly ConductorB1Entry[] = STANDARD_C
     return typeof singleIzA === "number" && typeof threeIzA === "number"
       ? [{ sizeMm2, singleIzA, threeIzA }]
       : [];
-  },
+  }
 );
 
 // 传统 25°C 空气参考表（铜芯 PVC 穿管 B1，1.5–35 mm²）：[2 载流 B1, 3 载流 B1]
@@ -337,11 +333,7 @@ export interface CableAmpacityInput {
 }
 
 export type CableRowStatus =
-  | "recommended"
-  | "compliant"
-  | "overload"
-  | "unlisted"
-  | "al-prohibited";
+  "recommended" | "compliant" | "overload" | "unlisted" | "al-prohibited";
 
 export interface CableAmpacityRow {
   readonly sizeMm2: StandardCableSize;
@@ -561,9 +553,7 @@ export function solveCableAmpacity(input: CableAmpacityInput): CableAmpacityResu
         ? (LEGACY_25C_COPPER_PVC_B1[size]?.[input.phase === "single" ? 0 : 1] ?? null)
         : null;
     const loadPct =
-      iZ !== null && iZ > 0 && targetCurrent > 0
-        ? Math.round((targetCurrent / iZ) * 100)
-        : null;
+      iZ !== null && iZ > 0 && targetCurrent > 0 ? Math.round((targetCurrent / iZ) * 100) : null;
 
     let status: CableRowStatus = "compliant";
     let statusLabel = "合规余量";
@@ -594,14 +584,14 @@ export function solveCableAmpacity(input: CableAmpacityInput): CableAmpacityResu
   const firstCompliantIdx =
     currentPos !== null
       ? rawRows.findIndex(
-          (row) => row.status === "compliant" && row.iZ !== null && row.iZ >= currentPos,
+          (row) => row.status === "compliant" && row.iZ !== null && row.iZ >= currentPos
         )
       : -1;
 
   const allRows: CableAmpacityRow[] = rawRows.map((row, index) =>
     index === firstCompliantIdx
       ? { ...row, status: "recommended", statusLabel: "推荐最小合规" }
-      : row,
+      : row
   );
 
   const recommended = firstCompliantIdx >= 0 ? allRows[firstCompliantIdx] : null;
@@ -614,7 +604,7 @@ export function solveCableAmpacity(input: CableAmpacityInput): CableAmpacityResu
   if (input.mode === "by-size") {
     const selIdx = Math.max(
       0,
-      allRows.findIndex((r) => r.sizeMm2 === input.sizeMm2),
+      allRows.findIndex((r) => r.sizeMm2 === input.sizeMm2)
     );
     const start = Math.max(0, Math.min(selIdx - 1, allRows.length - 3));
     comparisonRows = allRows.slice(start, start + 3);
@@ -779,9 +769,7 @@ const RESISTIVITY_BY_TEMP: Readonly<
   "20C": { copper: 0.0175, aluminum: 0.0282 },
 };
 
-const LOAD_MOMENT_C: Readonly<
-  Record<PhaseMode, Readonly<Record<ConductorMaterial, number>>>
-> = {
+const LOAD_MOMENT_C: Readonly<Record<PhaseMode, Readonly<Record<ConductorMaterial, number>>>> = {
   three: { copper: 77, aluminum: 46 },
   single: { copper: 12.8, aluminum: 7.75 },
 };
@@ -888,8 +876,7 @@ function computeDropForSize(params: {
   const sinPhi = Math.sqrt(Math.max(0, 1 - params.powerFactor * params.powerFactor));
   const phaseFactor = params.phase === "three" ? SQRT3 : 2;
   const impedancePerM =
-    (params.resistivity / params.sizeMm2) * params.powerFactor +
-    (reactancePerKm / 1000) * sinPhi;
+    (params.resistivity / params.sizeMm2) * params.powerFactor + (reactancePerKm / 1000) * sinPhi;
   const dropVolts = phaseFactor * params.currentA * params.lengthM * impedancePerM;
   const dropPct = (dropVolts / params.voltageV) * 100;
   return { reactancePerKm, reactanceEnabled, dropVolts, dropPct };
@@ -908,10 +895,8 @@ export function solveVoltageDrop(input: VoltageDropInput): VoltageDropResult {
     input.loadMode === "by-current"
       ? parsePositiveNumber(input.currentA)
       : parsePositiveNumber(input.powerKw);
-  const forwardSize =
-    input.mode === "forward" ? parsePositiveNumber(input.sizeMm2) : 1;
-  const maxDropPct =
-    input.mode === "reverse" ? parsePositiveNumber(input.maxDropPct) : 3;
+  const forwardSize = input.mode === "forward" ? parsePositiveNumber(input.sizeMm2) : 1;
+  const maxDropPct = input.mode === "reverse" ? parsePositiveNumber(input.maxDropPct) : 3;
 
   if (voltage === null) {
     alerts.push({
@@ -996,9 +981,7 @@ export function solveVoltageDrop(input: VoltageDropInput): VoltageDropResult {
       ? loadPrimary
       : (loadPrimary * 1000) / (phaseScale * voltage * pf);
   const powerKw =
-    input.loadMode === "by-power"
-      ? loadPrimary
-      : (phaseScale * voltage * loadPrimary * pf) / 1000;
+    input.loadMode === "by-power" ? loadPrimary : (phaseScale * voltage * loadPrimary * pf) / 1000;
 
   const resistivity = RESISTIVITY_BY_TEMP[input.tempMode][input.material];
 
@@ -1047,8 +1030,7 @@ export function solveVoltageDrop(input: VoltageDropInput): VoltageDropResult {
       id: "drop-exceed-240",
       level: "danger",
       title: `240 mm² 单拼仍无法满足 ≤ ${formatElectricianNumber(maxDropPct, 2)}% 压降要求`,
-      detail:
-        "建议采用多拼并联电缆、缩短供电半径、提高配电电压等级或移近变压器/配电间位置。",
+      detail: "建议采用多拼并联电缆、缩短供电半径、提高配电电压等级或移近变压器/配电间位置。",
     });
     return {
       valid: true,
@@ -1234,26 +1216,166 @@ export const TRAY_SPECS: readonly TraySpec[] = [
 ];
 
 export const CABLE_OD_CATALOG: readonly CableOdSpec[] = [
-  { id: "bv-1.5", label: "BV 1.5 mm² 单芯线", category: "single-wire", outerDiameterMm: 3.0, isSingleCore: true, liveConductors: 1 },
-  { id: "bv-2.5", label: "BV 2.5 mm² 单芯线", category: "single-wire", outerDiameterMm: 3.6, isSingleCore: true, liveConductors: 1 },
-  { id: "bv-4", label: "BV 4 mm² 单芯线", category: "single-wire", outerDiameterMm: 4.2, isSingleCore: true, liveConductors: 1 },
-  { id: "bv-6", label: "BV 6 mm² 单芯线", category: "single-wire", outerDiameterMm: 4.8, isSingleCore: true, liveConductors: 1 },
-  { id: "bv-10", label: "BV 10 mm² 单芯线", category: "single-wire", outerDiameterMm: 6.4, isSingleCore: true, liveConductors: 1 },
-  { id: "bv-16", label: "BV 16 mm² 单芯线", category: "single-wire", outerDiameterMm: 7.6, isSingleCore: true, liveConductors: 1 },
-  { id: "bv-25", label: "BV 25 mm² 单芯线", category: "single-wire", outerDiameterMm: 9.4, isSingleCore: true, liveConductors: 1 },
-  { id: "yjv-3x2.5", label: "YJV 3×2.5 mm² 电力电缆", category: "power-cable", outerDiameterMm: 10.5, isSingleCore: false, liveConductors: 2 },
-  { id: "yjv-3x4", label: "YJV 3×4 mm² 电力电缆", category: "power-cable", outerDiameterMm: 11.8, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-4x10", label: "YJV 4×10 mm² 电力电缆", category: "power-cable", outerDiameterMm: 16.2, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-4x16", label: "YJV 4×16 mm² 电力电缆", category: "power-cable", outerDiameterMm: 18.8, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-4x25", label: "YJV 4×25 mm² 电力电缆", category: "power-cable", outerDiameterMm: 22.8, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-4x35", label: "YJV 4×35 mm² 电力电缆", category: "power-cable", outerDiameterMm: 25.6, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-4x50", label: "YJV 4×50 mm² 电力电缆", category: "power-cable", outerDiameterMm: 29.2, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-5x6", label: "YJV 5×6 mm² 五芯电缆", category: "power-cable", outerDiameterMm: 15.2, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-5x10", label: "YJV 5×10 mm² 五芯电缆", category: "power-cable", outerDiameterMm: 18.2, isSingleCore: false, liveConductors: 3 },
-  { id: "yjv-5x16", label: "YJV 5×16 mm² 五芯电缆", category: "power-cable", outerDiameterMm: 21.2, isSingleCore: false, liveConductors: 3 },
-  { id: "kvv-4x1.5", label: "KVV 4×1.5 mm² 控制电缆", category: "control-cable", outerDiameterMm: 9.5, isSingleCore: false, liveConductors: 0 },
-  { id: "kvv-7x1.5", label: "KVV 7×1.5 mm² 控制电缆", category: "control-cable", outerDiameterMm: 11.5, isSingleCore: false, liveConductors: 0 },
-  { id: "kvv-10x1.5", label: "KVV 10×1.5 mm² 控制电缆", category: "control-cable", outerDiameterMm: 14.0, isSingleCore: false, liveConductors: 0 },
+  {
+    id: "bv-1.5",
+    label: "BV 1.5 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 3.0,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "bv-2.5",
+    label: "BV 2.5 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 3.6,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "bv-4",
+    label: "BV 4 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 4.2,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "bv-6",
+    label: "BV 6 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 4.8,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "bv-10",
+    label: "BV 10 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 6.4,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "bv-16",
+    label: "BV 16 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 7.6,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "bv-25",
+    label: "BV 25 mm² 单芯线",
+    category: "single-wire",
+    outerDiameterMm: 9.4,
+    isSingleCore: true,
+    liveConductors: 1,
+  },
+  {
+    id: "yjv-3x2.5",
+    label: "YJV 3×2.5 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 10.5,
+    isSingleCore: false,
+    liveConductors: 2,
+  },
+  {
+    id: "yjv-3x4",
+    label: "YJV 3×4 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 11.8,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-4x10",
+    label: "YJV 4×10 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 16.2,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-4x16",
+    label: "YJV 4×16 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 18.8,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-4x25",
+    label: "YJV 4×25 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 22.8,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-4x35",
+    label: "YJV 4×35 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 25.6,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-4x50",
+    label: "YJV 4×50 mm² 电力电缆",
+    category: "power-cable",
+    outerDiameterMm: 29.2,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-5x6",
+    label: "YJV 5×6 mm² 五芯电缆",
+    category: "power-cable",
+    outerDiameterMm: 15.2,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-5x10",
+    label: "YJV 5×10 mm² 五芯电缆",
+    category: "power-cable",
+    outerDiameterMm: 18.2,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "yjv-5x16",
+    label: "YJV 5×16 mm² 五芯电缆",
+    category: "power-cable",
+    outerDiameterMm: 21.2,
+    isSingleCore: false,
+    liveConductors: 3,
+  },
+  {
+    id: "kvv-4x1.5",
+    label: "KVV 4×1.5 mm² 控制电缆",
+    category: "control-cable",
+    outerDiameterMm: 9.5,
+    isSingleCore: false,
+    liveConductors: 0,
+  },
+  {
+    id: "kvv-7x1.5",
+    label: "KVV 7×1.5 mm² 控制电缆",
+    category: "control-cable",
+    outerDiameterMm: 11.5,
+    isSingleCore: false,
+    liveConductors: 0,
+  },
+  {
+    id: "kvv-10x1.5",
+    label: "KVV 10×1.5 mm² 控制电缆",
+    category: "control-cable",
+    outerDiameterMm: 14.0,
+    isSingleCore: false,
+    liveConductors: 0,
+  },
 ];
 
 export const CONDUIT_TRAY_PRESETS: readonly PresetItem<ConduitTrayFillInput>[] = [
@@ -1306,9 +1428,7 @@ export const CONDUIT_TRAY_PRESETS: readonly PresetItem<ConduitTrayFillInput>[] =
       trayService: "power",
       trayId: "150x100",
       isAcCircuit: true,
-      rows: [
-        { id: "s1", specId: "bv-16", quantity: 1, customOdMm: null, isPeOnly: false },
-      ],
+      rows: [{ id: "s1", specId: "bv-16", quantity: 1, customOdMm: null, isPeOnly: false }],
     },
   },
   {
@@ -1360,20 +1480,14 @@ function circleArea(diameterMm: number): number {
 export function solveConduitTrayFill(input: ConduitTrayFillInput): ConduitTrayFillResult {
   const alerts: ElectricianAlert[] = [];
   const maxFillPct =
-    input.racewayKind === "conduit"
-      ? 40
-      : input.trayService === "control"
-        ? 50
-        : 40;
+    input.racewayKind === "conduit" ? 40 : input.trayService === "control" ? 50 : 40;
 
   const selectedConduit =
     input.racewayKind === "conduit"
       ? CONDUIT_SPECS.find((c) => c.id === input.conduitId)
       : undefined;
   const selectedTray =
-    input.racewayKind === "tray"
-      ? TRAY_SPECS.find((t) => t.id === input.trayId)
-      : undefined;
+    input.racewayKind === "tray" ? TRAY_SPECS.find((t) => t.id === input.trayId) : undefined;
 
   if (input.racewayKind === "conduit" && !selectedConduit) {
     alerts.push({
@@ -1410,8 +1524,7 @@ export function solveConduitTrayFill(input: ConduitTrayFillInput): ConduitTrayFi
   for (const row of input.rows) {
     const spec = CABLE_OD_CATALOG.find((item) => item.id === row.specId);
     const qtyValid = Number.isInteger(row.quantity) && row.quantity >= 1;
-    const customValid =
-      row.customOdMm === null ? null : parsePositiveNumber(row.customOdMm);
+    const customValid = row.customOdMm === null ? null : parsePositiveNumber(row.customOdMm);
 
     if (!qtyValid) {
       rowInvalid = true;
@@ -1564,8 +1677,7 @@ export function solveConduitTrayFill(input: ConduitTrayFillInput): ConduitTrayFi
       id: "fill-near-limit",
       level: "warn",
       title: `填充率接近上限：${formatElectricianNumber(fillPct, 1)}%（上限 ${maxFillPct}%）`,
-      detail:
-        "长距离多弯头穿管或不同厂家外径偏厚时余量偏紧，建议优先预留一档管径/桥架规格。",
+      detail: "长距离多弯头穿管或不同厂家外径偏厚时余量偏紧，建议优先预留一档管径/桥架规格。",
     });
   } else {
     alerts.push({

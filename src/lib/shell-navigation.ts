@@ -19,7 +19,7 @@ export function isSearchShortcut(event: {
 
 export function activeCategoryFor(
   pathname: string,
-  toolCategoryBySlug: Readonly<Record<string, string>>,
+  toolCategoryBySlug: Readonly<Record<string, string>>
 ): string | undefined {
   const categoryMatch = /^\/category\/([^/]+)$/.exec(pathname);
   if (categoryMatch) return categoryMatch[1];

@@ -34,7 +34,8 @@ function createFakeStatsBindings(allowedOrigin?: string) {
   const throttle = new Map<string, { value: string; ttl: number | undefined }>();
   let lastTopLimit: number | null = null;
 
-  const env: Required<Pick<StatsBindings, "DB" | "THROTTLE">> & Pick<StatsBindings, "ALLOWED_ORIGIN"> = {
+  const env: Required<Pick<StatsBindings, "DB" | "THROTTLE">> &
+    Pick<StatsBindings, "ALLOWED_ORIGIN"> = {
     ...(allowedOrigin !== undefined ? { ALLOWED_ORIGIN: allowedOrigin } : {}),
     THROTTLE: {
       async get(key) {
@@ -93,7 +94,7 @@ function createFakeStatsBindings(allowedOrigin?: string) {
 
 function createEventFetchAdapter(
   env: StatsBindings,
-  headers: Record<string, string> = {},
+  headers: Record<string, string> = {}
 ): StatsFetch {
   return (input, init) => {
     const mergedHeaders = new Headers(init?.headers);
@@ -144,7 +145,7 @@ describe("stats store route handlers & cron cleanup", () => {
         method: "POST",
         body: JSON.stringify({ slug: "json" }),
       }),
-      env,
+      env
     );
     expect(missingOrigin.status).toBe(403);
 
@@ -154,7 +155,7 @@ describe("stats store route handlers & cron cleanup", () => {
         headers: { Origin: "https://evil.example.test" },
         body: JSON.stringify({ slug: "json" }),
       }),
-      env,
+      env
     );
     expect(crossOrigin.status).toBe(403);
 
@@ -164,7 +165,7 @@ describe("stats store route handlers & cron cleanup", () => {
         headers: { Origin: "http://toolbox.example.test" },
         body: JSON.stringify({ slug: "json" }),
       }),
-      env,
+      env
     );
     expect(insecureNonLoopback.status).toBe(403);
 
@@ -174,7 +175,7 @@ describe("stats store route handlers & cron cleanup", () => {
         headers: { Origin: "http://127.0.0.1:8789", "CF-Connecting-IP": "127.0.0.1" },
         body: JSON.stringify({ slug: "json" }),
       }),
-      env,
+      env
     );
     expect(localHttpOrigin.status).toBe(204);
 
@@ -184,7 +185,7 @@ describe("stats store route handlers & cron cleanup", () => {
         headers: { Origin: "https://toolbox.example.test", "CF-Connecting-IP": "1.2.3.4" },
         body: JSON.stringify({ slug: "json" }),
       }),
-      env,
+      env
     );
     expect(sameOrigin.status).toBe(204);
     expect(rows.map((row) => row.slug)).toEqual(["json", "json"]);
@@ -196,7 +197,7 @@ describe("stats store route handlers & cron cleanup", () => {
         headers: { Origin: "https://toolbox.example.test" },
         body: JSON.stringify({ slug: "json" }),
       }),
-      pinned.env,
+      pinned.env
     );
     expect(mismatchPinned.status).toBe(403);
     expect(pinned.rows).toEqual([]);
@@ -215,11 +216,13 @@ describe("stats store route handlers & cron cleanup", () => {
           },
           body,
         }),
-        env,
+        env
       );
 
     expect((await post("x".repeat(257))).status).toBe(400);
-    expect((await post(JSON.stringify({ slug: "json" }), { "Content-Length": "9999" })).status).toBe(400);
+    expect(
+      (await post(JSON.stringify({ slug: "json" }), { "Content-Length": "9999" })).status
+    ).toBe(400);
     expect((await post("{bad json")).status).toBe(400);
     expect((await post(JSON.stringify({ slug: "Bad_Slug!" }))).status).toBe(400);
     expect(rows).toEqual([]);
@@ -231,7 +234,7 @@ describe("stats store route handlers & cron cleanup", () => {
         headers: { Origin: "https://toolbox.example.test" },
         body: JSON.stringify({ slug: "json" }),
       }),
-      {},
+      {}
     );
     expect(unavailable.status).toBe(503);
     expect(loggerSpy).toHaveBeenCalledTimes(1);
@@ -246,7 +249,7 @@ describe("stats store route handlers & cron cleanup", () => {
           headers: { Origin: "https://toolbox.example.test", "CF-Connecting-IP": ip },
           body: JSON.stringify({ slug }),
         }),
-        env,
+        env
       );
 
     expect((await send("json", "10.0.0.1")).status).toBe(204);
@@ -270,26 +273,32 @@ describe("stats store route handlers & cron cleanup", () => {
       { slug: "bmi", ts: now - 2 * dayMs },
       { slug: "json", ts: now - 1 * dayMs },
       { slug: "json", ts: now - 1000 },
-      { slug: "base64", ts: now - 1000 },
+      { slug: "base64", ts: now - 1000 }
     );
 
     const lowRes = await handleStatsTopRequest(
       new Request("https://toolbox.example.test/api/stats/top?days=0&limit=0"),
-      env,
+      env
     );
     expect(lowRes.status).toBe(200);
     expect(lowRes.headers.get("Cache-Control")).toBe("public, max-age=300, s-maxage=3600");
-    const lowBody = (await lowRes.json()) as { windowDays: number; top: Array<{ slug: string; count: number }> };
+    const lowBody = (await lowRes.json()) as {
+      windowDays: number;
+      top: Array<{ slug: string; count: number }>;
+    };
     expect(lowBody.windowDays).toBe(1);
     expect(getLastTopLimit()).toBe(1);
     expect(lowBody.top).toEqual([{ slug: "json", count: 2 }]);
 
     const invalidRes = await handleStatsTopRequest(
       new Request("https://toolbox.example.test/api/stats/top?days=invalid&limit=invalid"),
-      env,
+      env
     );
     expect(invalidRes.status).toBe(200);
-    const invalidBody = (await invalidRes.json()) as { windowDays: number; top: Array<{ slug: string; count: number }> };
+    const invalidBody = (await invalidRes.json()) as {
+      windowDays: number;
+      top: Array<{ slug: string; count: number }>;
+    };
     expect(invalidBody.windowDays).toBe(30);
     expect(getLastTopLimit()).toBe(100);
     expect(invalidBody.top).toEqual([
@@ -300,10 +309,13 @@ describe("stats store route handlers & cron cleanup", () => {
 
     const highRes = await handleStatsTopRequest(
       new Request("https://toolbox.example.test/api/stats/top?days=999&limit=999"),
-      env,
+      env
     );
     expect(highRes.status).toBe(200);
-    const highBody = (await highRes.json()) as { windowDays: number; top: Array<{ slug: string; count: number }> };
+    const highBody = (await highRes.json()) as {
+      windowDays: number;
+      top: Array<{ slug: string; count: number }>;
+    };
     expect(highBody.windowDays).toBe(365);
     expect(getLastTopLimit()).toBe(250);
     expect(getLastTopLimit()).toBeGreaterThanOrEqual(POPULARITY_TOP_LIMIT);
@@ -312,7 +324,7 @@ describe("stats store route handlers & cron cleanup", () => {
     const loggerSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const unavailableTop = await handleStatsTopRequest(
       new Request("https://toolbox.example.test/api/stats/top"),
-      {},
+      {}
     );
     expect(unavailableTop.status).toBe(503);
     expect(loggerSpy).toHaveBeenCalledTimes(1);
@@ -338,7 +350,7 @@ describe("stats store route handlers & cron cleanup", () => {
           },
           body: JSON.stringify({ slug }),
         }),
-        env,
+        env
       );
       expect(response.status).toBe(204);
     }
@@ -391,8 +403,8 @@ describe("popular-tools client & Pages Functions integration", () => {
             headers: { Origin: origin, "CF-Connecting-IP": "203.0.113.1" },
             body: data,
           }),
-          env,
-        ),
+          env
+        )
       );
       return true;
     };
@@ -408,7 +420,7 @@ describe("popular-tools client & Pages Functions integration", () => {
           Origin: origin,
           "CF-Connecting-IP": "203.0.113.2",
         }),
-      }),
+      })
     ).toBe(true);
 
     expect(
@@ -418,7 +430,7 @@ describe("popular-tools client & Pages Functions integration", () => {
           Origin: origin,
           "CF-Connecting-IP": "203.0.113.3",
         }),
-      }),
+      })
     ).toBe(true);
 
     const responses = await Promise.all(pending);
@@ -460,7 +472,7 @@ describe("popular-tools client & Pages Functions integration", () => {
           { slug: "INVALID!", count: 99 },
           { slug: "bmi", count: 0 },
         ],
-      }),
+      })
     );
 
     const store = createPopularityStore({
@@ -477,7 +489,8 @@ describe("popular-tools client & Pages Functions integration", () => {
 
     // Network failure preserves cached popularity instead of clearing it.
     const failed = await refreshPopularity(store, {
-      fetchImpl: async () => new Response(JSON.stringify({ error: "stats_unavailable" }), { status: 503 }),
+      fetchImpl: async () =>
+        new Response(JSON.stringify({ error: "stats_unavailable" }), { status: 503 }),
     });
     expect(failed).toBe(false);
     expect(store.getSnapshot()).toEqual({ json: 4 });
@@ -485,7 +498,7 @@ describe("popular-tools client & Pages Functions integration", () => {
     // Cross-tab storage update refreshes subscribers.
     data.set(
       POPULARITY_CACHE_KEY,
-      JSON.stringify({ cachedAt: now, top: [{ slug: "base64", count: 7 }] }),
+      JSON.stringify({ cachedAt: now, top: [{ slug: "base64", count: 7 }] })
     );
     eventTarget.dispatch(POPULARITY_CACHE_KEY);
     expect(store.getSnapshot()).toEqual({ base64: 7 });
@@ -493,7 +506,12 @@ describe("popular-tools client & Pages Functions integration", () => {
 
     // Expired cache resolves to null on a fresh store instance.
     now = 30_000;
-    const expiredStore = createPopularityStore({ storage, eventTarget: null, now: () => now, maxAgeMs: 10_000 });
+    const expiredStore = createPopularityStore({
+      storage,
+      eventTarget: null,
+      now: () => now,
+      maxAgeMs: 10_000,
+    });
     expect(expiredStore.getSnapshot()).toBeNull();
 
     // Valid empty server payload clears cached popularity.
@@ -512,19 +530,19 @@ describe("popular-tools client & Pages Functions integration", () => {
       await fetchTopPopularity({
         statsUrl: "",
         fetchImpl: async () => new Response("{}", { status: 200 }),
-      }),
+      })
     ).toBeNull();
 
     expect(
       await fetchTopPopularity({
         fetchImpl: async () => new Response("not-json", { status: 200 }),
-      }),
+      })
     ).toBeNull();
 
     expect(
       await fetchTopPopularity({
         fetchImpl: async () => new Response(JSON.stringify({ unexpected: true }), { status: 200 }),
-      }),
+      })
     ).toBeNull();
 
     expect(
@@ -532,7 +550,7 @@ describe("popular-tools client & Pages Functions integration", () => {
         fetchImpl: async () => {
           throw new Error("network down");
         },
-      }),
+      })
     ).toBeNull();
   });
 
@@ -548,7 +566,7 @@ describe("popular-tools client & Pages Functions integration", () => {
         sendBeacon: () => {
           throw new Error("beacon blocked");
         },
-      }),
+      })
     ).toBe(false);
 
     expect(
@@ -557,7 +575,7 @@ describe("popular-tools client & Pages Functions integration", () => {
         fetchImpl: async () => {
           throw new Error("offline");
         },
-      }),
+      })
     ).toBe(true);
 
     // Ensure rejected fetch does not produce an unhandled rejection.

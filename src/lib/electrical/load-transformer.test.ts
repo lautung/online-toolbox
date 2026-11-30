@@ -50,7 +50,11 @@ describe("solvePowerLoadClassification (GB 55024-2022)", () => {
     expect(mixedEmergency.isolationStatus).toBe("违反强条");
     expect(mixedEmergency.complianceSummary).toBe("违反强条");
     expect(mixedEmergency.overallSeverity).toBe("danger");
-    expect(mixedEmergency.alerts.some((a) => a.id === "emergency-standby-violation" && a.level === "danger")).toBe(true);
+    expect(
+      mixedEmergency.alerts.some(
+        (a) => a.id === "emergency-standby-violation" && a.level === "danger"
+      )
+    ).toBe(true);
 
     const mixedFireDiesel = solvePowerLoadClassification({
       loadGrade: "grade-1",
@@ -62,7 +66,11 @@ describe("solvePowerLoadClassification (GB 55024-2022)", () => {
     });
     expect(mixedFireDiesel.isolationStatus).toBe("违反强条");
     expect(mixedFireDiesel.overallSeverity).toBe("danger");
-    expect(mixedFireDiesel.alerts.some((a) => a.id === "fire-diesel-isolation-violation" && a.level === "danger")).toBe(true);
+    expect(
+      mixedFireDiesel.alerts.some(
+        (a) => a.id === "fire-diesel-isolation-violation" && a.level === "danger"
+      )
+    ).toBe(true);
   });
 
   it("checks grade-1/2/3 circuit requirements, overload trip warning, and presets", () => {
@@ -75,7 +83,9 @@ describe("solvePowerLoadClassification (GB 55024-2022)", () => {
       overloadProtectionTripsDirectly: true,
     });
     expect(g1SameSub.overallSeverity).toBe("danger");
-    expect(g1SameSub.alerts.some((a) => a.id === "overload-alarm-only" && a.level === "warn")).toBe(true);
+    expect(g1SameSub.alerts.some((a) => a.id === "overload-alarm-only" && a.level === "warn")).toBe(
+      true
+    );
 
     const g2Single = solvePowerLoadClassification({
       loadGrade: "grade-2",
@@ -249,7 +259,11 @@ describe("solveTransformerSizingLoss", () => {
     expect(nonStandard.valid).toBe(false);
     expect(nonStandard.isStandardCapacity).toBe(false);
     expect(nonStandard.overallSeverity).toBe("danger");
-    expect(nonStandard.alerts.some((a) => a.id === "non-standard-capacity-rejected" && a.level === "danger")).toBe(true);
+    expect(
+      nonStandard.alerts.some(
+        (a) => a.id === "non-standard-capacity-rejected" && a.level === "danger"
+      )
+    ).toBe(true);
 
     // Also reject uncommon SCB14-63 without silent interpolation
     const missingScb14 = solveTransformerSizingLoss({
@@ -301,7 +315,9 @@ describe("solveTransformerSizingLoss", () => {
     });
     expect(starred2500.valid).toBe(true);
     expect(starred2500.isVerificationStarred).toBe(true);
-    expect(starred2500.alerts.some((a) => a.id === "starred-spec-verify" && a.level === "warn")).toBe(true);
+    expect(
+      starred2500.alerts.some((a) => a.id === "starred-spec-verify" && a.level === "warn")
+    ).toBe(true);
 
     const nMinus1Fail = solveTransformerSizingLoss({
       apparentLoadKva: 1100,

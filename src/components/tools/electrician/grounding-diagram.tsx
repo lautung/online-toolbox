@@ -59,7 +59,14 @@ export function GroundingDiagramSvg({ system }: GroundingDiagramSvgProps) {
         <text fill="var(--text-muted)" fontSize="10.5" textAnchor="middle" x="76" y="74">
           中性点工作接地
         </text>
-        <text fill="var(--text-soft)" fontSize="10.5" fontWeight="600" textAnchor="middle" x="76" y="90">
+        <text
+          fill="var(--text-soft)"
+          fontSize="10.5"
+          fontWeight="600"
+          textAnchor="middle"
+          x="76"
+          y="90"
+        >
           ≤ 4 Ω (≤100kVA≤10Ω)
         </text>
 
@@ -81,7 +88,14 @@ export function GroundingDiagramSvg({ system }: GroundingDiagramSvgProps) {
             <text fill="#0ea5e9" fontSize="11" fontWeight="700" x="148" y="84">
               N 淡蓝（工作零线 · 全程独立）
             </text>
-            <line stroke="url(#pe-stripe-grounding)" strokeWidth="4" x1="134" x2="538" y1="134" y2="134" />
+            <line
+              stroke="url(#pe-stripe-grounding)"
+              strokeWidth="4"
+              x1="134"
+              x2="538"
+              y1="134"
+              y2="134"
+            />
             <text fill="#16a34a" fontSize="11" fontWeight="700" x="148" y="152">
               PE 黄绿双色（全程与 N 严格分开，严禁并接或串开关）
             </text>
@@ -98,23 +112,37 @@ export function GroundingDiagramSvg({ system }: GroundingDiagramSvgProps) {
             <line stroke="#d97706" strokeWidth="2" x1="296" x2="296" y1="115" y2="176" />
             <line stroke="#d97706" strokeWidth="2" x1="284" x2="308" y1="176" y2="176" />
             <line stroke="#d97706" strokeWidth="2" x1="289" x2="303" y1="181" y2="181" />
-            <text fill="#d97706" fontSize="10.5" fontWeight="700" textAnchor="middle" x="296" y="76">
+            <text
+              fill="#d97706"
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="296"
+              y="76"
+            >
               入户总箱分开点 + 重复接地 ≤ 10 Ω
             </text>
             <line stroke="#0ea5e9" strokeWidth="3" x1="296" x2="538" y1="94" y2="94" />
             <text fill="#0ea5e9" fontSize="11" fontWeight="700" x="314" y="88">
               N 淡蓝
             </text>
-            <line stroke="url(#pe-stripe-grounding)" strokeWidth="4" x1="296" x2="538" y1="134" y2="134" />
-            <rect
-              className={styles.svgDangerRect}
-              height="22"
-              rx="5"
-              width="210"
-              x="318"
-              y="150"
+            <line
+              stroke="url(#pe-stripe-grounding)"
+              strokeWidth="4"
+              x1="296"
+              x2="538"
+              y1="134"
+              y2="134"
             />
-            <text className={styles.svgDangerText} fontSize="11" fontWeight="700" textAnchor="middle" x="423" y="165">
+            <rect className={styles.svgDangerRect} height="22" rx="5" width="210" x="318" y="150" />
+            <text
+              className={styles.svgDangerText}
+              fontSize="11"
+              fontWeight="700"
+              textAnchor="middle"
+              x="423"
+              y="165"
+            >
               分开后 N 与 PE 严禁再次合并！
             </text>
           </>
@@ -126,18 +154,23 @@ export function GroundingDiagramSvg({ system }: GroundingDiagramSvgProps) {
             <text fill="#0ea5e9" fontSize="11" fontWeight="700" x="148" y="84">
               N 淡蓝（仅电源侧接地，不引至外壳）
             </text>
-            <rect
-              className={styles.svgDangerRect}
-              height="26"
-              rx="6"
-              width="148"
-              x="320"
-              y="33"
-            />
-            <text className={styles.svgDangerText} fontSize="11" fontWeight="700" textAnchor="middle" x="394" y="50">
+            <rect className={styles.svgDangerRect} height="26" rx="6" width="148" x="320" y="33" />
+            <text
+              className={styles.svgDangerText}
+              fontSize="11"
+              fontWeight="700"
+              textAnchor="middle"
+              x="394"
+              y="50"
+            >
               必须配装 RCD (≤ 30 mA)
             </text>
-            <path d="M 468 134 L 538 134" fill="none" stroke="url(#pe-stripe-grounding)" strokeWidth="4" />
+            <path
+              d="M 468 134 L 538 134"
+              fill="none"
+              stroke="url(#pe-stripe-grounding)"
+              strokeWidth="4"
+            />
             <line stroke="#16a34a" strokeWidth="2.5" x1="468" x2="468" y1="134" y2="178" />
             <line stroke="#16a34a" strokeWidth="2.5" x1="452" x2="484" y1="178" y2="178" />
             <line stroke="#16a34a" strokeWidth="2.5" x1="458" x2="478" y1="184" y2="184" />

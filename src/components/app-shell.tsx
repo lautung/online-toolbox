@@ -41,9 +41,7 @@ export function AppShell({ children, shell }: AppShellProps) {
     if (!drawerOpen) return undefined;
     const sidebar = sidebarRef.current;
     const focusables = () =>
-      Array.from(
-        sidebar?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? [],
-      );
+      Array.from(sidebar?.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR) ?? []);
 
     // 抽屉从 visibility:hidden 过渡到可见后才可聚焦。样式重算可能晚于单个
     // rAF 回调（此时 focus() 会静默失败），所以按帧重试到元素真正可见为止。
@@ -97,19 +95,42 @@ export function AppShell({ children, shell }: AppShellProps) {
       </a>
       <header className="topbar">
         <div className="topbar-brand-area">
-          <button aria-controls="sidebar-nav" aria-expanded={drawerOpen} aria-label="打开导航菜单" className="topbar-menu-button" onClick={() => setOpenForPath(pathname)} ref={menuButtonRef} type="button"><List aria-hidden="true" size={20} /></button>
+          <button
+            aria-controls="sidebar-nav"
+            aria-expanded={drawerOpen}
+            aria-label="打开导航菜单"
+            className="topbar-menu-button"
+            onClick={() => setOpenForPath(pathname)}
+            ref={menuButtonRef}
+            type="button"
+          >
+            <List aria-hidden="true" size={20} />
+          </button>
           <Link className="brand-area" href="/">
-            <span className="brand-mark"><Toolbox aria-hidden="true" size={21} weight="duotone" /></span>
+            <span className="brand-mark">
+              <Toolbox aria-hidden="true" size={21} weight="duotone" />
+            </span>
             <span className="brand-name">工具箱</span>
           </Link>
         </div>
-        <Suspense fallback={<TopbarSearchFallback />}><TopbarSearch /></Suspense>
+        <Suspense fallback={<TopbarSearchFallback />}>
+          <TopbarSearch />
+        </Suspense>
         <div className="top-actions">
-          <button aria-label="切换主题" className="top-action" onClick={toggleTheme} type="button">{darkMode ? <Moon aria-hidden="true" size={18} /> : <Sun aria-hidden="true" size={18} />} <span>主题</span></button>
+          <button aria-label="切换主题" className="top-action" onClick={toggleTheme} type="button">
+            {darkMode ? (
+              <Moon aria-hidden="true" size={18} />
+            ) : (
+              <Sun aria-hidden="true" size={18} />
+            )}{" "}
+            <span>主题</span>
+          </button>
         </div>
       </header>
       <div className="workspace">
-        {drawerOpen && <div aria-hidden="true" className="sidebar-backdrop" onClick={closeDrawer} />}
+        {drawerOpen && (
+          <div aria-hidden="true" className="sidebar-backdrop" onClick={closeDrawer} />
+        )}
         <SidebarNav navRef={sidebarRef} onClose={closeDrawer} open={drawerOpen} shell={shell} />
         <main
           aria-hidden={drawerOpen || undefined}

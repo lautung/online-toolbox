@@ -30,11 +30,7 @@ import {
   type ReactancePresetKey,
   type SpacingRatioMode,
 } from "@/lib/electrical/lightning-harmonic";
-import {
-  formatEngineeringNumber,
-  parseField,
-  type PresetItem,
-} from "@/lib/engineering/common";
+import { formatEngineeringNumber, parseField, type PresetItem } from "@/lib/engineering/common";
 import styles from "../engineering/engineering.module.css";
 import {
   AlertStack,
@@ -120,8 +116,16 @@ function LightningRollingSphereSvg({
             x="230"
             y="84"
           />
-          <text fill="var(--text)" fontSize="11" fontWeight="700" textAnchor="middle" x="320" y="114">
-            L={formatEngineeringNumber(input.lengthM, 1)} m × W={formatEngineeringNumber(input.widthM, 1)} m
+          <text
+            fill="var(--text)"
+            fontSize="11"
+            fontWeight="700"
+            textAnchor="middle"
+            x="320"
+            y="114"
+          >
+            L={formatEngineeringNumber(input.lengthM, 1)} m × W=
+            {formatEngineeringNumber(input.widthM, 1)} m
           </text>
           <text fill="var(--text-muted)" fontSize="10" textAnchor="middle" x="320" y="132">
             H = {formatEngineeringNumber(input.heightM, 1)} m
@@ -129,12 +133,27 @@ function LightningRollingSphereSvg({
 
           {/* D 标注线 */}
           <line stroke={strokeAccent} strokeWidth="1.6" x1="140" x2="230" y1="118" y2="118" />
-          <text fill={strokeAccent} fontSize="10" fontWeight="700" textAnchor="middle" x="185" y="111">
+          <text
+            fill={strokeAccent}
+            fontSize="10"
+            fontWeight="700"
+            textAnchor="middle"
+            x="185"
+            y="111"
+          >
             D={formatEngineeringNumber(dM, 1)}m
           </text>
 
-          <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x="320" y="203">
-            Ae = {formatEngineeringNumber(result.equivalentAreaKm2 ?? Number.NaN, 5)} km² · 年预计雷击次数 N ={" "}
+          <text
+            fill="var(--text)"
+            fontSize="10.5"
+            fontWeight="700"
+            textAnchor="middle"
+            x="320"
+            y="203"
+          >
+            Ae = {formatEngineeringNumber(result.equivalentAreaKm2 ?? Number.NaN, 5)} km² ·
+            年预计雷击次数 N ={" "}
             {formatEngineeringNumber(result.annualLightningStrikesN ?? Number.NaN, 4)} 次/a
           </text>
         </svg>
@@ -150,18 +169,26 @@ function LightningRollingSphereSvg({
   const isDouble = input.rodMode === "double";
 
   const groundY = 186;
-  const maxVertM = Math.max(hr * 1.05, clamped ? Math.min(input.rodHeightM, hr * 1.28) : hEff * 1.15, 30);
+  const maxVertM = Math.max(
+    hr * 1.05,
+    clamped ? Math.min(input.rodHeightM, hr * 1.28) : hEff * 1.15,
+    30
+  );
   const scaleY = 132 / maxVertM;
   const hrPx = hr * scaleY;
   const hEffPx = hEff * scaleY;
-  const rawRodPx = clamped ? Math.min(156, Math.max(hEffPx + 18, input.rodHeightM * scaleY)) : hEffPx;
+  const rawRodPx = clamped
+    ? Math.min(156, Math.max(hEffPx + 18, input.rodHeightM * scaleY))
+    : hEffPx;
 
   const maxSpanM = Math.max(hr * 1.2, r0 * 2.2, 60);
   const r0Px = Math.min(230, Math.max(28, (r0 / maxSpanM) * 400));
   const rxPx = Math.min(190, Math.max(16, (rx / maxSpanM) * 400));
 
   const rodX = isDouble ? 245 : 320;
-  const spacingPx = isDouble ? Math.min(180, Math.max(48, (input.rodSpacingM / maxSpanM) * 340)) : 0;
+  const spacingPx = isDouble
+    ? Math.min(180, Math.max(48, (input.rodSpacingM / maxSpanM) * 340))
+    : 0;
   const rod1X = isDouble ? 320 - spacingPx / 2 : rodX;
   const rod2X = isDouble ? 320 + spacingPx / 2 : rodX;
   const rodTopY = groundY - hEffPx;
@@ -204,14 +231,22 @@ function LightningRollingSphereSvg({
           strokeWidth="1.5"
         />
         <text fill="#0284c7" fontSize="10.5" fontWeight="700" x="20" y="24">
-          滚球半径 hr = {hr} m（第{input.lightningClass === 1 ? "一" : input.lightningClass === 2 ? "二" : "三"}类防雷）
+          滚球半径 hr = {hr} m（第
+          {input.lightningClass === 1 ? "一" : input.lightningClass === 2 ? "二" : "三"}类防雷）
         </text>
 
         {/* 截断警示徽章 */}
         {clamped && (
           <g>
             <rect className={styles.svgDangerRect} height="22" rx="6" width="224" x="396" y="10" />
-            <text className={styles.svgDangerText} fontSize="10" fontWeight="700" textAnchor="middle" x="508" y="25">
+            <text
+              className={styles.svgDangerText}
+              fontSize="10"
+              fontWeight="700"
+              textAnchor="middle"
+              x="508"
+              y="25"
+            >
               h &gt; hr 强制截断：h_eff = {hr} m
             </text>
           </g>
@@ -232,7 +267,15 @@ function LightningRollingSphereSvg({
         />
 
         {/* 被保护高度辅助线与被保护物 */}
-        <line stroke="#f59e0b" strokeDasharray="4 3" strokeWidth="1.4" x1="72" x2="568" y1={targetY} y2={targetY} />
+        <line
+          stroke="#f59e0b"
+          strokeDasharray="4 3"
+          strokeWidth="1.4"
+          x1="72"
+          x2="568"
+          y1={targetY}
+          y2={targetY}
+        />
         <rect
           fill="color-mix(in srgb, #f59e0b 18%, var(--surface))"
           height={Math.max(4, groundY - targetY)}
@@ -255,38 +298,104 @@ function LightningRollingSphereSvg({
         {/* 超高截断虚线杆段（h > hr 时显示） */}
         {clamped && (
           <g>
-            <line stroke="#dc2626" strokeDasharray="4 3" strokeWidth="2.5" x1={rod1X} x2={rod1X} y1={rawTopY} y2={rodTopY} />
+            <line
+              stroke="#dc2626"
+              strokeDasharray="4 3"
+              strokeWidth="2.5"
+              x1={rod1X}
+              x2={rod1X}
+              y1={rawTopY}
+              y2={rodTopY}
+            />
             <circle cx={rod1X} cy={rawTopY} fill="none" r="4" stroke="#dc2626" strokeWidth="1.8" />
             {isDouble && (
               <>
-                <line stroke="#dc2626" strokeDasharray="4 3" strokeWidth="2.5" x1={rod2X} x2={rod2X} y1={rawTopY} y2={rodTopY} />
-                <circle cx={rod2X} cy={rawTopY} fill="none" r="4" stroke="#dc2626" strokeWidth="1.8" />
+                <line
+                  stroke="#dc2626"
+                  strokeDasharray="4 3"
+                  strokeWidth="2.5"
+                  x1={rod2X}
+                  x2={rod2X}
+                  y1={rawTopY}
+                  y2={rodTopY}
+                />
+                <circle
+                  cx={rod2X}
+                  cy={rawTopY}
+                  fill="none"
+                  r="4"
+                  stroke="#dc2626"
+                  strokeWidth="1.8"
+                />
               </>
             )}
           </g>
         )}
 
         {/* 有效计算接闪杆 */}
-        <line stroke="var(--text)" strokeWidth="3.5" x1={rod1X} x2={rod1X} y1={rodTopY} y2={groundY} />
+        <line
+          stroke="var(--text)"
+          strokeWidth="3.5"
+          x1={rod1X}
+          x2={rod1X}
+          y1={rodTopY}
+          y2={groundY}
+        />
         <circle cx={rod1X} cy={rodTopY} fill="#dc2626" r="4" />
-        <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x={rod1X} y={rodTopY - 9}>
+        <text
+          fill="var(--text)"
+          fontSize="10.5"
+          fontWeight="700"
+          textAnchor="middle"
+          x={rod1X}
+          y={rodTopY - 9}
+        >
           {clamped ? `h_eff=${hEff}m` : `h=${hEff}m`}
         </text>
 
         {isDouble && (
           <>
-            <line stroke="var(--text)" strokeWidth="3.5" x1={rod2X} x2={rod2X} y1={rodTopY} y2={groundY} />
+            <line
+              stroke="var(--text)"
+              strokeWidth="3.5"
+              x1={rod2X}
+              x2={rod2X}
+              y1={rodTopY}
+              y2={groundY}
+            />
             <circle cx={rod2X} cy={rodTopY} fill="#dc2626" r="4" />
-            <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x={rod2X} y={rodTopY - 9}>
+            <text
+              fill="var(--text)"
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x={rod2X}
+              y={rodTopY - 9}
+            >
               D={formatEngineeringNumber(input.rodSpacingM, 1)}m
             </text>
           </>
         )}
 
         {/* 地面与底栏指标 */}
-        <line stroke="var(--text-soft)" strokeWidth="2" x1="20" x2="620" y1={groundY} y2={groundY} />
-        <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x="320" y="210">
-          地面保护半径 r0 = {formatEngineeringNumber(r0, 2)} m · hx 处 rx = {formatEngineeringNumber(rx, 2)} m
+        <line
+          stroke="var(--text-soft)"
+          strokeWidth="2"
+          x1="20"
+          x2="620"
+          y1={groundY}
+          y2={groundY}
+        />
+        <text
+          fill="var(--text)"
+          fontSize="10.5"
+          fontWeight="700"
+          textAnchor="middle"
+          x="320"
+          y="210"
+        >
+          地面保护半径 r0 = {formatEngineeringNumber(r0, 2)} m · hx 处 rx ={" "}
+          {formatEngineeringNumber(rx, 2)} m
           {isDouble && result.midpointWidthB0M !== null
             ? ` · 中点最小宽度 b0 = ${formatEngineeringNumber(result.midpointWidthB0M, 2)} m`
             : ""}
@@ -365,11 +474,25 @@ function GroundingGridSvg({
               <line key={hy} stroke="#0284c7" strokeWidth="1.6" x1="160" x2="440" y1={hy} y2={hy} />
             ))}
             {/* 尺寸与参数标注 */}
-            <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x="300" y="47">
+            <text
+              fill="var(--text)"
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="300"
+              y="47"
+            >
               长 L1 = {formatEngineeringNumber(input.gridLengthM, 1)} m · 周长 L0 ={" "}
               {formatEngineeringNumber(result.gridPerimeterM ?? Number.NaN, 1)} m
             </text>
-            <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="end" x="148" y="118">
+            <text
+              fill="var(--text)"
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="end"
+              x="148"
+              y="118"
+            >
               宽 L2={formatEngineeringNumber(input.gridWidthM, 1)}m
             </text>
             <text fill="var(--text-muted)" fontSize="10" x="458" y="88">
@@ -402,10 +525,18 @@ function GroundingGridSvg({
                     <circle cx={x} cy="88" fill="#0284c7" r="3.5" />
                   </g>
                 );
-              },
+              }
             )}
-            <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x="320" y="198">
-              n = {input.parallelCount} 根并联 · l = {formatEngineeringNumber(input.verticalLengthM, 2)} m · 利用系数 η ={" "}
+            <text
+              fill="var(--text)"
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="320"
+              y="198"
+            >
+              n = {input.parallelCount} 根并联 · l ={" "}
+              {formatEngineeringNumber(input.verticalLengthM, 2)} m · 利用系数 η ={" "}
               {formatEngineeringNumber(result.utilizationFactorEta ?? Number.NaN, 2)} · 单极 Rv ={" "}
               {formatEngineeringNumber(result.singleVerticalOhm ?? Number.NaN, 2)} Ω
             </text>
@@ -414,25 +545,47 @@ function GroundingGridSvg({
           <g>
             <line stroke="var(--text-soft)" strokeWidth="2" x1="40" x2="600" y1="74" y2="74" />
             <line stroke="#0284c7" strokeWidth="5" x1="110" x2="530" y1="126" y2="126" />
-            <line stroke="var(--text-muted)" strokeDasharray="3 3" strokeWidth="1.3" x1="160" x2="160" y1="74" y2="126" />
+            <line
+              stroke="var(--text-muted)"
+              strokeDasharray="3 3"
+              strokeWidth="1.3"
+              x1="160"
+              x2="160"
+              y1="74"
+              y2="126"
+            />
             <text fill="var(--text)" fontSize="10" fontWeight="700" x="168" y="104">
               埋深 h = {formatEngineeringNumber(input.burialDepthM, 2)} m
             </text>
             <text fill="#0284c7" fontSize="11" fontWeight="700" textAnchor="middle" x="320" y="150">
-              水平接地极总长 L = {formatEngineeringNumber(input.horizontalLengthM, 1)} m · 形状系数 A ={" "}
-              {formatEngineeringNumber(input.horizontalShapeFactorA, 2)}
+              水平接地极总长 L = {formatEngineeringNumber(input.horizontalLengthM, 1)} m · 形状系数
+              A = {formatEngineeringNumber(input.horizontalShapeFactorA, 2)}
             </text>
             <text fill="var(--text-muted)" fontSize="10" textAnchor="middle" x="320" y="194">
-              等效直径 d = {formatEngineeringNumber((result.equivalentDiameterM ?? 0) * 1000, 1)} mm · ρ ={" "}
-              {formatEngineeringNumber(input.soilResistivityOhmM, 0)} Ω·m
+              等效直径 d = {formatEngineeringNumber((result.equivalentDiameterM ?? 0) * 1000, 1)} mm
+              · ρ = {formatEngineeringNumber(input.soilResistivityOhmM, 0)} Ω·m
             </text>
           </g>
         ) : (
           <g>
             <line stroke="var(--text-soft)" strokeWidth="2" x1="60" x2="580" y1="72" y2="72" />
             {/* 散流半圆等势线 */}
-            <path d="M 250 72 A 70 70 0 0 0 390 72" fill="none" stroke="#0284c7" strokeDasharray="4 4" strokeOpacity="0.45" strokeWidth="1.5" />
-            <path d="M 215 72 A 105 105 0 0 0 425 72" fill="none" stroke="#0284c7" strokeDasharray="4 4" strokeOpacity="0.3" strokeWidth="1.5" />
+            <path
+              d="M 250 72 A 70 70 0 0 0 390 72"
+              fill="none"
+              stroke="#0284c7"
+              strokeDasharray="4 4"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+            />
+            <path
+              d="M 215 72 A 105 105 0 0 0 425 72"
+              fill="none"
+              stroke="#0284c7"
+              strokeDasharray="4 4"
+              strokeOpacity="0.3"
+              strokeWidth="1.5"
+            />
             {/* 单根垂直接地极 */}
             <line stroke="#0284c7" strokeWidth="6" x1="320" x2="320" y1="60" y2="176" />
             <text fill="var(--text)" fontSize="10.5" fontWeight="700" x="344" y="122">
@@ -441,8 +594,16 @@ function GroundingGridSvg({
             <text fill="var(--text-muted)" fontSize="10" x="344" y="140">
               等效直径 d = {formatEngineeringNumber((result.equivalentDiameterM ?? 0) * 1000, 1)} mm
             </text>
-            <text fill="var(--text)" fontSize="10.5" fontWeight="700" textAnchor="middle" x="320" y="204">
-              ρ = {formatEngineeringNumber(input.soilResistivityOhmM, 0)} Ω·m · 单极估算阻值 Rv = {rText}
+            <text
+              fill="var(--text)"
+              fontSize="10.5"
+              fontWeight="700"
+              textAnchor="middle"
+              x="320"
+              y="204"
+            >
+              ρ = {formatEngineeringNumber(input.soilResistivityOhmM, 0)} Ω·m · 单极估算阻值 Rv ={" "}
+              {rText}
             </text>
           </g>
         )}
@@ -465,10 +626,10 @@ export function LightningRollingSphereTool() {
   const [tdRaw, setTdRaw] = useState(String(initial.thunderstormDaysTd));
   const [kRaw, setKRaw] = useState(String(initial.correctionFactorK));
   const [importance, setImportance] = useState<LightningBuildingImportance>(
-    initial.buildingImportance,
+    initial.buildingImportance
   );
   const [lightningClass, setLightningClass] = useState<LightningClassNumber>(
-    initial.lightningClass,
+    initial.lightningClass
   );
   const [rodMode, setRodMode] = useState<AirTerminalRodMode>(initial.rodMode);
   const [rodHeightRaw, setRodHeightRaw] = useState(String(initial.rodHeightM));
@@ -503,7 +664,7 @@ export function LightningRollingSphereTool() {
       rodHeightRaw,
       rodSpacingRaw,
       protectedHeightRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveLightningRollingSphere(parsedInput), [parsedInput]);
@@ -562,7 +723,10 @@ export function LightningRollingSphereTool() {
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 50057-2010</code> 与 <code>GB 55024-2022</code>：第一类防雷以爆炸危险场所性质直接划定，不得以年预计雷击次数 <code>N</code> 放宽；滚球法当接闪杆高度 <code>h &gt; hr</code> 时严禁外推，必须强制截断取 <code>h_eff = hr</code>；建筑 <code>H ≥ 100 m</code> 时不得套用 <code>√[H(200−H)]</code>。
+        依据 <code>GB 50057-2010</code> 与 <code>GB 55024-2022</code>
+        ：第一类防雷以爆炸危险场所性质直接划定，不得以年预计雷击次数 <code>N</code>{" "}
+        放宽；滚球法当接闪杆高度 <code>h &gt; hr</code> 时严禁外推，必须强制截断取{" "}
+        <code>h_eff = hr</code>；建筑 <code>H ≥ 100 m</code> 时不得套用 <code>√[H(200−H)]</code>。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -922,9 +1086,7 @@ export function LightningRollingSphereTool() {
           <div className="tool-actions">
             <CopyButton text={copyText} />
             <RelatedToolLinks
-              links={[
-                { href: "/tools/grounding-resistance", label: "接地极与复合接地网阻值估算" },
-              ]}
+              links={[{ href: "/tools/grounding-resistance", label: "接地极与复合接地网阻值估算" }]}
             />
           </div>
         </div>
@@ -968,10 +1130,10 @@ export function GroundingResistanceTool() {
   const [verticalLenRaw, setVerticalLenRaw] = useState(String(initial.verticalLengthM));
   const [parallelCountRaw, setParallelCountRaw] = useState(String(initial.parallelCount));
   const [parallelArrangement, setParallelArrangement] = useState<ParallelArrangement>(
-    initial.parallelArrangement,
+    initial.parallelArrangement
   );
   const [spacingRatioMode, setSpacingRatioMode] = useState<SpacingRatioMode>(
-    initial.spacingRatioMode,
+    initial.spacingRatioMode
   );
   const [customEtaRaw, setCustomEtaRaw] = useState(String(initial.customEta));
   const [gridLenRaw, setGridLenRaw] = useState(String(initial.gridLengthM));
@@ -1017,7 +1179,7 @@ export function GroundingResistanceTool() {
       depthRaw,
       horizLenRaw,
       shapeARaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveGroundingResistance(parsedInput), [parsedInput]);
@@ -1054,13 +1216,16 @@ export function GroundingResistanceTool() {
         `等效直径 d = ${formatEngineeringNumber((result.equivalentDiameterM ?? Number.NaN) * 1000, 1)} mm`,
         "工程估算提示：本结果仅供工程估算与复核参考，不替代正式设计文件及现场实测验收结论。",
       ].join("\n"),
-    [scenarioMeta.label, result, rhoRaw, form],
+    [scenarioMeta.label, result, rhoRaw, form]
   );
 
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB 55024-2022</code> 第 7.2.7 条（全文强制）：建筑共用接地装置的接地电阻必须按各系统中的<strong>最小值</strong>确定（综合建筑常规 <strong>≤ 1 Ω</strong>）；实际土壤存在分层与季节干湿变化，高阻地区须辅以跨步/接触电压及防腐热稳定校核。
+        依据 <code>GB 55024-2022</code> 第 7.2.7
+        条（全文强制）：建筑共用接地装置的接地电阻必须按各系统中的<strong>最小值</strong>
+        确定（综合建筑常规 <strong>≤ 1 Ω</strong>
+        ）；实际土壤存在分层与季节干湿变化，高阻地区须辅以跨步/接触电压及防腐热稳定校核。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -1502,7 +1667,10 @@ export function GroundingResistanceTool() {
             <CopyButton text={copyText} />
             <RelatedToolLinks
               links={[
-                { href: "/tools/lightning-rolling-sphere", label: "建筑物防雷分类与滚球法保护范围" },
+                {
+                  href: "/tools/lightning-rolling-sphere",
+                  label: "建筑物防雷分类与滚球法保护范围",
+                },
               ]}
             />
           </div>
@@ -1558,7 +1726,7 @@ const REACTANCE_OPTIONS: readonly {
 export function HarmonicReactorFilterTool() {
   const initial = HARMONIC_FILTER_PRESETS[0].data;
   const [activePresetId, setActivePresetId] = useState<string | null>(
-    HARMONIC_FILTER_PRESETS[0].id,
+    HARMONIC_FILTER_PRESETS[0].id
   );
   const [voltageKv, setVoltageKv] = useState<HarmonicVoltageKv>(initial.systemVoltageKv);
   const [thduRaw, setThduRaw] = useState(String(initial.measuredThduPct));
@@ -1569,7 +1737,7 @@ export function HarmonicReactorFilterTool() {
   const [ihRaw, setIhRaw] = useState(String(initial.measuredHarmonicCurrentA));
   const [background, setBackground] = useState<HarmonicBackgroundType>(initial.harmonicBackground);
   const [reactancePreset, setReactancePreset] = useState<ReactancePresetKey>(
-    initial.reactanceRatePreset,
+    initial.reactanceRatePreset
   );
   const [customKRaw, setCustomKRaw] = useState(String(initial.customReactanceRatePct));
   const [capUnRaw, setCapUnRaw] = useState(String(initial.capacitorNominalUnKv));
@@ -1600,7 +1768,7 @@ export function HarmonicReactorFilterTool() {
       reactancePreset,
       customKRaw,
       capUnRaw,
-    ],
+    ]
   );
 
   const result = useMemo(() => solveHarmonicReactorFilter(parsedInput), [parsedInput]);
@@ -1636,13 +1804,17 @@ export function HarmonicReactorFilterTool() {
         `电容器基波端电压 Uc=${formatEngineeringNumber(result.capacitorTerminalVoltageKv ?? Number.NaN, 3)} kV（抬升 +${formatEngineeringNumber(result.voltageRisePct ?? Number.NaN, 2)}%）${result.recommendedLvCapacitorKv !== null ? ` · 建议低压电容器额定电压 ${result.recommendedLvCapacitorKv} kV` : ""}`,
         "工程估算提示：本结果仅供工程估算与复核参考，不替代正式设计文件及审图结论。",
       ].join("\n"),
-    [voltageKv, thduRaw, orderRaw, ihRaw, result],
+    [voltageKv, thduRaw, orderRaw, ihRaw, result]
   );
 
   return (
     <EngineeringWorkspace domain="electrical">
       <TierBComplianceBanner domain="electrical">
-        依据 <code>GB/T 14549-93</code> 与 <code>GB 50227-2017</code>：存在 5/7 次背景谐波时串联电抗率宜选 <code>6%–7%</code>（调谐点低于 <code>250 Hz</code>），含较强 3 次谐波时宜选 <code>12%–14%</code>（低于 <code>150 Hz</code>），并同步抬高电容器额定电压；未内置的表 2 次数（如 10 kV 偶次与 35 kV+）严禁插值或估猜，须查正版标准表 2。
+        依据 <code>GB/T 14549-93</code> 与 <code>GB 50227-2017</code>：存在 5/7
+        次背景谐波时串联电抗率宜选 <code>6%–7%</code>（调谐点低于 <code>250 Hz</code>），含较强 3
+        次谐波时宜选 <code>12%–14%</code>（低于 <code>150 Hz</code>
+        ），并同步抬高电容器额定电压；未内置的表 2 次数（如 10 kV 偶次与 35
+        kV+）严禁插值或估猜，须查正版标准表 2。
       </TierBComplianceBanner>
 
       <PresetBar
@@ -1885,7 +2057,9 @@ export function HarmonicReactorFilterTool() {
             subMetrics={[
               {
                 label: `THDu（限值 ${result.thduLimitPct}%）`,
-                value: result.thduCompliant ? `${thduRaw || 0}%（合格）` : `${thduRaw || 0}%（超限）`,
+                value: result.thduCompliant
+                  ? `${thduRaw || 0}%（合格）`
+                  : `${thduRaw || 0}%（超限）`,
               },
               {
                 label: `第 ${orderRaw || "?"} 次允许 Ihp`,

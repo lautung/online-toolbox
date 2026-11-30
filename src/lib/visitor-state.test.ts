@@ -177,6 +177,8 @@ describe("visitor-state", () => {
       { id: "bmi", title: "BMI" },
     ]);
 
-    expect(countValidIds(["json", "stale-id", "bmi", "json"], { json: "dev", bmi: "life" })).toBe(2);
+    expect(countValidIds(["json", "stale-id", "bmi", "json"], { json: "dev", bmi: "life" })).toBe(
+      2
+    );
   });
 });

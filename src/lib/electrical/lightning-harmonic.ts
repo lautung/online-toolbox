@@ -33,7 +33,9 @@ export interface LightningClassMeta {
   readonly downConductorSpacingText: string;
 }
 
-export const LIGHTNING_CLASS_PARAMETERS: Readonly<Record<LightningClassNumber, LightningClassMeta>> = {
+export const LIGHTNING_CLASS_PARAMETERS: Readonly<
+  Record<LightningClassNumber, LightningClassMeta>
+> = {
   1: {
     classNumber: 1,
     label: "第一类防雷建筑物",
@@ -203,7 +205,7 @@ export const LIGHTNING_PRESETS: readonly PresetItem<LightningRollingSphereInput>
 
 function resolveClassification(
   importance: LightningBuildingImportance,
-  annualN: number,
+  annualN: number
 ): {
   readonly recommendedClass: LightningClassOrNone;
   readonly label: string;
@@ -278,7 +280,7 @@ function resolveClassification(
 
 /** 求解建筑物防雷分类（GB 50057-2010 附录 A）与滚球法保护范围（附录 D）。 */
 export function solveLightningRollingSphere(
-  input: LightningRollingSphereInput,
+  input: LightningRollingSphereInput
 ): LightningRollingSphereResult {
   const alerts: EngineeringAlert[] = [];
 
@@ -384,8 +386,7 @@ export function solveLightningRollingSphere(
   const hr = classMeta.hrM;
   const rodHeight = parsePositiveNumber(input.rodHeightM);
   const protectedHeight = parseNonNegativeNumber(input.protectedHeightM);
-  const rodSpacing =
-    input.rodMode === "double" ? parsePositiveNumber(input.rodSpacingM) : 0;
+  const rodSpacing = input.rodMode === "double" ? parsePositiveNumber(input.rodSpacingM) : 0;
 
   if (rodHeight === null || protectedHeight === null || rodSpacing === null) {
     alerts.push({
@@ -456,7 +457,7 @@ export function solveLightningRollingSphere(
       midpointWidthB0M = Math.max(0, r0 - rodSpacing / 2);
       midpointSaddleHeightM = Math.max(
         0,
-        hEff - hr + Math.sqrt(Math.max(0, hr * hr - (rodSpacing / 2) * (rodSpacing / 2))),
+        hEff - hr + Math.sqrt(Math.max(0, hr * hr - (rodSpacing / 2) * (rodSpacing / 2)))
       );
       if (protectedHeight > midpointSaddleHeightM) {
         alerts.push({
@@ -521,10 +522,7 @@ export function solveLightningRollingSphere(
 
 export type GroundingScenario = "shared" | "working" | "lightning-10" | "lightning-30";
 export type GroundingForm =
-  | "single-vertical"
-  | "parallel-vertical"
-  | "composite-grid"
-  | "horizontal";
+  "single-vertical" | "parallel-vertical" | "composite-grid" | "horizontal";
 export type ConductorShape = "round" | "pipe" | "flat" | "equal-angle" | "custom-diameter";
 export type ParallelArrangement = "line" | "perimeter";
 export type SpacingRatioMode = "1" | "2" | "3" | "custom";
@@ -537,36 +535,37 @@ export interface GroundingScenarioMeta {
   readonly note: string;
 }
 
-export const GROUNDING_SCENARIO_LIMITS: Readonly<Record<GroundingScenario, GroundingScenarioMeta>> = {
-  shared: {
-    id: "shared",
-    label: "建筑共用接地装置（强电+防雷+智能化）",
-    limitOhm: 1,
-    clause: "GB 55024-2022 第 7.2.7 条（全文强制）",
-    note: "共用接地装置电阻取各系统最小值，综合建筑工程常规按 ≤ 1 Ω 控制",
-  },
-  working: {
-    id: "working",
-    label: "低压配变中性点 / 中压不接地保护接地",
-    limitOhm: 4,
-    clause: "GB/T 50065-2011 第 6.1.1 / 7.2.5 条",
-    note: "独立变配电所低压工作接地及 6–35 kV 不接地系统常规按 ≤ 4 Ω 控制",
-  },
-  "lightning-10": {
-    id: "lightning-10",
-    label: "一/二类防雷专设引下线独立接地",
-    limitOhm: 10,
-    clause: "GB 50057-2010 第 4 章",
-    note: "一、二类防雷专设引下线独立冲击接地电阻常规 ≤ 10 Ω",
-  },
-  "lightning-30": {
-    id: "lightning-30",
-    label: "三类防雷 / 高土壤电阻率放宽接地",
-    limitOhm: 30,
-    clause: "GB 50057-2010 第 4 章",
-    note: "三类防雷及规范允许放宽的独立接闪装置冲击接地电阻 ≤ 30 Ω",
-  },
-};
+export const GROUNDING_SCENARIO_LIMITS: Readonly<Record<GroundingScenario, GroundingScenarioMeta>> =
+  {
+    shared: {
+      id: "shared",
+      label: "建筑共用接地装置（强电+防雷+智能化）",
+      limitOhm: 1,
+      clause: "GB 55024-2022 第 7.2.7 条（全文强制）",
+      note: "共用接地装置电阻取各系统最小值，综合建筑工程常规按 ≤ 1 Ω 控制",
+    },
+    working: {
+      id: "working",
+      label: "低压配变中性点 / 中压不接地保护接地",
+      limitOhm: 4,
+      clause: "GB/T 50065-2011 第 6.1.1 / 7.2.5 条",
+      note: "独立变配电所低压工作接地及 6–35 kV 不接地系统常规按 ≤ 4 Ω 控制",
+    },
+    "lightning-10": {
+      id: "lightning-10",
+      label: "一/二类防雷专设引下线独立接地",
+      limitOhm: 10,
+      clause: "GB 50057-2010 第 4 章",
+      note: "一、二类防雷专设引下线独立冲击接地电阻常规 ≤ 10 Ω",
+    },
+    "lightning-30": {
+      id: "lightning-30",
+      label: "三类防雷 / 高土壤电阻率放宽接地",
+      limitOhm: 30,
+      clause: "GB 50057-2010 第 4 章",
+      note: "三类防雷及规范允许放宽的独立接闪装置冲击接地电阻 ≤ 30 Ω",
+    },
+  };
 
 /** 垂直接地极并联利用系数参考表（a/l ∈ {1, 2, 3}，《工业与民用供配电设计手册》常用离散值）。 */
 export const PARALLEL_ETA_TABLE: Readonly<
@@ -749,7 +748,7 @@ function resolveUtilizationEta(
   arrangement: ParallelArrangement,
   count: number,
   spacingMode: SpacingRatioMode,
-  customEta: number,
+  customEta: number
 ): { readonly eta: number | null; readonly fromCustom: boolean } {
   if (spacingMode === "custom") {
     return { eta: parseUnitFactor(customEta), fromCustom: true };
@@ -764,7 +763,7 @@ function resolveUtilizationEta(
 
 /** 估算人工接地极与闭合复合接地网工频接地电阻（GB/T 50065-2011 附录 A）。 */
 export function solveGroundingResistance(
-  input: GroundingResistanceInput,
+  input: GroundingResistanceInput
 ): GroundingResistanceResult {
   const scenarioMeta = GROUNDING_SCENARIO_LIMITS[input.scenario];
   const limitOhm = scenarioMeta.limitOhm;
@@ -832,11 +831,11 @@ export function solveGroundingResistance(
         input.parallelArrangement,
         n,
         input.spacingRatioMode,
-        input.customEta,
+        input.customEta
       );
       if (eta === null) {
         return invalidResult(
-          `当前并联根数 n = ${n} 不在内置 ${input.parallelArrangement === "line" ? "一字" : "环形"}离散利用系数表中，请切换「自定义 η」并手填利用系数。`,
+          `当前并联根数 n = ${n} 不在内置 ${input.parallelArrangement === "line" ? "一字" : "环形"}离散利用系数表中，请切换「自定义 η」并手填利用系数。`
         );
       }
       utilizationFactorEta = eta;
@@ -854,7 +853,7 @@ export function solveGroundingResistance(
     const perimL0 = 2 * (len + wid);
     if (totalL < perimL0) {
       return invalidResult(
-        `闭合复合接地网水平接地极总长 L（${formatEngineeringNumber(totalL, 1)} m）不应小于外缘周长 L0（${formatEngineeringNumber(perimL0, 1)} m）。`,
+        `闭合复合接地网水平接地极总长 L（${formatEngineeringNumber(totalL, 1)} m）不应小于外缘周长 L0（${formatEngineeringNumber(perimL0, 1)} m）。`
       );
     }
     const sqrtS = Math.sqrt(areaS);
@@ -924,7 +923,8 @@ export function solveGroundingResistance(
       id: "horizontal-shape-factor-note",
       level: "warn",
       title: "水平形状系数 A 查表溯源提醒",
-      detail: "水平接地极公式 A.0.2 中的形状系数 A 须按 GB/T 50065-2011 表 A.0.2 对应布置形状（一字形、十字形、L 形等）手填核定。",
+      detail:
+        "水平接地极公式 A.0.2 中的形状系数 A 须按 GB/T 50065-2011 表 A.0.2 对应布置形状（一字形、十字形、L 形等）手填核定。",
     });
   }
 
@@ -935,8 +935,7 @@ export function solveGroundingResistance(
     form: input.form,
     equivalentDiameterM: roundTo(dM, 4),
     singleVerticalOhm: singleVerticalOhm !== null ? roundTo(singleVerticalOhm, 2) : null,
-    utilizationFactorEta:
-      utilizationFactorEta !== null ? roundTo(utilizationFactorEta, 2) : null,
+    utilizationFactorEta: utilizationFactorEta !== null ? roundTo(utilizationFactorEta, 2) : null,
     gridAreaM2: gridAreaM2 !== null ? roundTo(gridAreaM2, 1) : null,
     gridPerimeterM: gridPerimeterM !== null ? roundTo(gridPerimeterM, 1) : null,
     approxGridOhm: approxGridOhm !== null ? roundTo(approxGridOhm, 2) : null,
@@ -1123,7 +1122,7 @@ export const HARMONIC_FILTER_PRESETS: readonly PresetItem<HarmonicReactorFilterI
 
 function resolveTable2Base(
   voltageKv: HarmonicVoltageKv,
-  order: number,
+  order: number
 ): { readonly baseS0Mva: number; readonly baseIh0A: number } | null {
   if (voltageKv === 0.38) {
     const val = HARMONIC_TABLE2_038KV_LIMITS[order];
@@ -1138,7 +1137,7 @@ function resolveTable2Base(
 
 /** 校核谐波电压/注入电流限值（GB/T 14549-93）及串联电抗率/电容端电压抬升（GB 50227-2017）。 */
 export function solveHarmonicReactorFilter(
-  input: HarmonicReactorFilterInput,
+  input: HarmonicReactorFilterInput
 ): HarmonicReactorFilterResult {
   const voltageLimit = HARMONIC_TABLE1_VOLTAGE_LIMITS[input.systemVoltageKv];
   const alerts: EngineeringAlert[] = [];
@@ -1171,7 +1170,8 @@ export function solveHarmonicReactorFilter(
       id: "harmonic-invalid-input",
       level: "danger",
       title: "谐波或电抗器参数无效",
-      detail: "请确保谐波含有率与电流 ≥ 0，谐波次数为 2–25 整数，短路容量 Ssk > 0，电抗率位于 0.1%–25%。",
+      detail:
+        "请确保谐波含有率与电流 ≥ 0，谐波次数为 2–25 整数，短路容量 Ssk > 0，电抗率位于 0.1%–25%。",
     });
     return {
       valid: false,

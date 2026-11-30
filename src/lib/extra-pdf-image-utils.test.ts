@@ -157,8 +157,8 @@ describe("extra-pdf-image-utils & format helpers", () => {
     // Truncated APP1 Exif header (tiffStart + 8 > segmentEnd), even with trailing bytes after APP1,
     // must return {} instead of throwing RangeError or reading past segmentEnd
     const truncatedExifWithTrailing = new Uint8Array([
-      0xff, 0xd8, 0xff, 0xe1, 0x00, 0x0c, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x49, 0x49,
-      0xff, 0xd9, 0x00, 0x00, 0x00, 0x00,
+      0xff, 0xd8, 0xff, 0xe1, 0x00, 0x0c, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00, 0x49, 0x49, 0xff,
+      0xd9, 0x00, 0x00, 0x00, 0x00,
     ]);
     expect(parseJpegExif(truncatedExifWithTrailing)).toEqual({});
 
@@ -186,14 +186,14 @@ describe("extra-pdf-image-utils & format helpers", () => {
 
     expect(faviconSizes([48, 16, 32, 32, 999])).toEqual([16, 32, 48]);
     expect(faviconHtmlLinks([{ size: 32, filename: "favicon-32.png" }])).toBe(
-      '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">',
+      '<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">'
     );
     expect(pdfCompressionNotice(2048, 1024)).toContain("2.0 KB → 1.0 KB");
   });
 
   it("provides consistent shared escapeXml, formatBytes, and errorMessage helpers", () => {
     expect(escapeXml(`<tag attr="1" alt='2'>a & b</tag>`)).toBe(
-      "&lt;tag attr=&quot;1&quot; alt=&apos;2&apos;&gt;a &amp; b&lt;/tag&gt;",
+      "&lt;tag attr=&quot;1&quot; alt=&apos;2&apos;&gt;a &amp; b&lt;/tag&gt;"
     );
     expect(formatBytes(512)).toBe("512 B");
     expect(formatBytes(2048)).toBe("2.0 KB");

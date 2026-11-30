@@ -207,7 +207,8 @@ export function solveShortCircuitCurrent(input: ShortCircuitInput): ShortCircuit
           id: "invalid-short-circuit-input",
           level: "danger",
           title: "输入参数越界或无效",
-          detail: "请检查 Sd > 0、变压器容量 > 0、0.5% ≤ Uk% ≤ 25%、线路长度 ≥ 0 且 1.0 ≤ κ ≤ 2.0。",
+          detail:
+            "请检查 Sd > 0、变压器容量 > 0、0.5% ≤ Uk% ≤ 25%、线路长度 ≥ 0 且 1.0 ≤ κ ≤ 2.0。",
         },
       ],
       overallSeverity: "danger",
@@ -223,9 +224,7 @@ export function solveShortCircuitCurrent(input: ShortCircuitInput): ShortCircuit
   const xLvLinePu = (lvLineX0 * lvLengthKm * sj) / (LV_BASE_VOLTAGE_KV * LV_BASE_VOLTAGE_KV);
 
   const isF2 = input.faultBus === "F2";
-  const xTotalPu = isF2
-    ? xSysPu + xHvLinePu + xTransPu + xLvLinePu
-    : xSysPu + xHvLinePu;
+  const xTotalPu = isF2 ? xSysPu + xHvLinePu + xTransPu + xLvLinePu : xSysPu + xHvLinePu;
 
   const c = input.voltageFactorC;
   // HV_BASE_VOLTAGE_KV 已按平均额定电压 Uj1（约 1.05·Un）基准化，故高压侧 F1 按 c / (Uj1/Un) 折算，避免重复乘以 1.05
@@ -296,7 +295,8 @@ export function solveShortCircuitCurrent(input: ShortCircuitInput): ShortCircuit
       id: "lv-high-fault-level",
       level: "warn",
       title: `0.4 kV 母线 Ik(3) = ${formatEngineeringNumber(ik3Ka, 1)} kA 偏高`,
-      detail: "常规低压框架断路器分断档位多为 50/65/80 kA；可考虑选用高阻抗配变（Uk=6%–8%）或分段运行限制短路电流。",
+      detail:
+        "常规低压框架断路器分断档位多为 50/65/80 kA；可考虑选用高阻抗配变（Uk=6%–8%）或分段运行限制短路电流。",
     });
   }
 
@@ -352,7 +352,7 @@ export const LV_CONDUCTOR_SIZES_MM2 = [
 ] as const;
 
 export const DYN11_CATALOG_CAPACITIES_KVA: readonly number[] = TRANSFORMER_CATALOG.filter(
-  (entry) => entry.s20 !== null && !entry.s20.starred && entry.capacityKva >= 100,
+  (entry) => entry.s20 !== null && !entry.s20.starred && entry.capacityKva >= 100
 ).map((entry) => entry.capacityKva);
 
 export interface LvEarthFaultLoopInput {
@@ -627,7 +627,8 @@ export function solveLvEarthFaultLoop(input: LvEarthFaultLoopInput): LvEarthFaul
         id: "tncs-pen-rule",
         level: "warn",
         title: "TN-C-S PEN 导体强条提醒",
-        detail: "PEN 导体严禁借用金属管道/外露可导电部分，严禁断开 PEN；分离点后 N 与 PE 须严格分开敷设。",
+        detail:
+          "PEN 导体严禁借用金属管道/外露可导电部分，严禁断开 PEN；分离点后 N 与 PE 须严格分开敷设。",
       });
     }
   }
@@ -727,17 +728,9 @@ export function solveLvEarthFaultLoop(input: LvEarthFaultLoopInput): LvEarthFaul
 // 3. 电缆与母线热稳定最小截面校验（thermal-stability-sizing）
 // ============================================================================
 
-export type ThermalInsulationType =
-  | "pvc"
-  | "xlpe"
-  | "rubber-60"
-  | "mineral-pvc"
-  | "custom";
+export type ThermalInsulationType = "pvc" | "xlpe" | "rubber-60" | "mineral-pvc" | "custom";
 
-export type ThermalProtectionType =
-  | "breaker"
-  | "current-limiting-fuse"
-  | "non-limiting-fuse";
+export type ThermalProtectionType = "breaker" | "current-limiting-fuse" | "non-limiting-fuse";
 
 export const STANDARD_THERMAL_SECTIONS_MM2 = [
   1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300, 400, 500, 630, 800, 1000,
@@ -945,7 +938,8 @@ function evaluateThermalExemption(input: ThermalStabilityInput): ThermalExemptio
     return {
       exempt: false,
       clause: "GB 50217-2018 第 3.6.7 条",
-      summary: "非限流熔断器 > 60 A 且未同时满足 IN ≤ 2.5 Iz 与 Ik,min > 5 IN，须按常规绝热公式校验热稳定截面。",
+      summary:
+        "非限流熔断器 > 60 A 且未同时满足 IN ≤ 2.5 Iz 与 Ik,min > 5 IN，须按常规绝热公式校验热稳定截面。",
     };
   }
   return {
@@ -1027,7 +1021,8 @@ export function solveThermalStabilitySizing(input: ThermalStabilityInput): Therm
           id: "mineral-aluminum-unsupported",
           level: "danger",
           title: "矿物绝缘（PVC 护套）未收录铝导体 C 值",
-          detail: "GB 50054-2011 表 A.0.7 矿物绝缘电缆仅列明铜导体（C=115），请改选铜导体或切换至自定义 C 覆写。",
+          detail:
+            "GB 50054-2011 表 A.0.7 矿物绝缘电缆仅列明铜导体（C=115），请改选铜导体或切换至自定义 C 覆写。",
         },
       ],
       overallSeverity: "danger",
@@ -1099,7 +1094,7 @@ export function solveThermalStabilitySizing(input: ThermalStabilityInput): Therm
   const endIdx = Math.min(STANDARD_THERMAL_SECTIONS_MM2.length, startIdx + 6);
   const sectionRows: ThermalSectionCheckRow[] = STANDARD_THERMAL_SECTIONS_MM2.slice(
     startIdx,
-    endIdx,
+    endIdx
   ).map((section) => ({
     sectionMm2: section,
     passes: section >= minSectionMm2,
@@ -1132,7 +1127,8 @@ export function solveThermalStabilitySizing(input: ThermalStabilityInput): Therm
       id: "exceeds-single-core-max",
       level: "warn",
       title: `S_min = ${formatEngineeringNumber(minSectionMm2, 1)} mm² 超出单根常规标称截面（1200 mm²）`,
-      detail: "建议缩短保护切除时间 t、采用多根并联电缆或换用大规格矩形铜/铝母线并自定义母线 C 值校核。",
+      detail:
+        "建议缩短保护切除时间 t、采用多根并联电缆或换用大规格矩形铜/铝母线并自定义母线 C 值校核。",
     });
   } else if (!pvcLargeSectionSwitched && !thermalExemption.exempt) {
     alerts.push({
@@ -1158,5 +1154,3 @@ export function solveThermalStabilitySizing(input: ThermalStabilityInput): Therm
     overallSeverity: overallAlertSeverity(alerts),
   };
 }
-
-

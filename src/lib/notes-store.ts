@@ -41,7 +41,11 @@ const EMPTY_STATE: NotesState = Object.freeze({ notes: Object.freeze([]), error:
 function isNote(value: unknown): value is Note {
   if (typeof value !== "object" || value === null) return false;
   const item = value as Record<string, unknown>;
-  return typeof item.id === "number" && typeof item.text === "string" && typeof item.createdAt === "string";
+  return (
+    typeof item.id === "number" &&
+    typeof item.text === "string" &&
+    typeof item.createdAt === "string"
+  );
 }
 
 function defaultStorage(): StorageLike | null {
@@ -59,7 +63,8 @@ function readState(storage: StorageLike | null): NotesState {
     const raw = storage.getItem(NOTES_STORAGE_KEY);
     if (raw === null) return EMPTY_STATE;
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return Object.freeze({ notes: Object.freeze([]), error: CORRUPTED_ERROR });
+    if (!Array.isArray(parsed))
+      return Object.freeze({ notes: Object.freeze([]), error: CORRUPTED_ERROR });
     const valid = parsed.filter(isNote);
     // 读取时会做上限裁剪：写入路径（add）已经保证不超过 MAX_NOTES，所以超出只可能
     // 来自旧版本或外部写入。裁剪会隐藏这些条目，紧接着的写入还会把它们彻底覆盖，
@@ -88,9 +93,14 @@ function nextNoteId(existing: readonly Note[]): number {
 export function createNotesStore(options?: NotesStoreOptions): NotesStore {
   const hasExplicitStorage = options !== undefined && "storage" in options;
   const hasExplicitEventTarget = options !== undefined && "eventTarget" in options;
-  const resolveStorage = (): StorageLike | null => (hasExplicitStorage ? (options?.storage ?? null) : defaultStorage());
+  const resolveStorage = (): StorageLike | null =>
+    hasExplicitStorage ? (options?.storage ?? null) : defaultStorage();
   const resolveEventTarget = (): StorageEventTargetLike | null =>
-    hasExplicitEventTarget ? (options?.eventTarget ?? null) : typeof window === "undefined" ? null : window;
+    hasExplicitEventTarget
+      ? (options?.eventTarget ?? null)
+      : typeof window === "undefined"
+        ? null
+        : window;
 
   let cached: NotesState | null = null;
   let attachedTarget: StorageEventTargetLike | null = null;
@@ -150,7 +160,11 @@ export function createNotesStore(options?: NotesStoreOptions): NotesStore {
       const value = text.trim();
       if (!value) return;
       const existing = getSnapshot().notes;
-      const note: Note = { id: nextNoteId(existing), text: value, createdAt: new Date().toLocaleString("zh-CN") };
+      const note: Note = {
+        id: nextNoteId(existing),
+        text: value,
+        createdAt: new Date().toLocaleString("zh-CN"),
+      };
       commit([note, ...existing].slice(0, MAX_NOTES));
     },
     remove(id) {

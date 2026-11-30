@@ -28,18 +28,34 @@ describe("expanded media, Chinese, and puzzle utilities", () => {
       { startMs: 1250, endMs: 3000, text: "你好" },
       { startMs: 4000, endMs: 5000, text: "世界" },
     ]);
-    expect(offsetSubtitleCues(parseSubtitles(srt, "srt"), -200)[0]).toMatchObject({ startMs: 1050, endMs: 2800 });
+    expect(offsetSubtitleCues(parseSubtitles(srt, "srt"), -200)[0]).toMatchObject({
+      startMs: 1050,
+      endMs: 2800,
+    });
     const vtt = convertSubtitles(srt, "srt", "vtt", 500);
     expect(vtt).toContain("WEBVTT");
     expect(vtt).toContain("00:00:01.750 --> 00:00:03.500");
-    expect(convertSubtitles("[00:01.20]第一句\n[00:03.20][00:04.00]第二句", "lrc", "srt")).toContain("00:00:01,200 --> 00:00:03,200");
-    expect(serializeSubtitles([{ startMs: 0, endMs: 1200, text: "hello" }], "lrc")).toBe("[00:00.00]hello");
+    expect(
+      convertSubtitles("[00:01.20]第一句\n[00:03.20][00:04.00]第二句", "lrc", "srt")
+    ).toContain("00:00:01,200 --> 00:00:03,200");
+    expect(serializeSubtitles([{ startMs: 0, endMs: 1200, text: "hello" }], "lrc")).toBe(
+      "[00:00.00]hello"
+    );
   });
 
   it("formats clocks, typing metrics, and countdown state without a server", () => {
     expect(WORLD_CLOCK_ZONES.some((zone) => zone.timeZone === "Asia/Shanghai")).toBe(true);
-    expect(formatWorldClock(Date.parse("2024-01-02T03:04:05Z"), "Asia/Shanghai", "en-US").time).toBe("11:04:05");
-    expect(calculateTypingMetrics("你好世界", "你好x", 60_000)).toMatchObject({ typedCharacters: 3, correctCharacters: 2, incorrectCharacters: 1, remainingCharacters: 1, accuracy: 66.66666666666667, charactersPerMinute: 2 });
+    expect(
+      formatWorldClock(Date.parse("2024-01-02T03:04:05Z"), "Asia/Shanghai", "en-US").time
+    ).toBe("11:04:05");
+    expect(calculateTypingMetrics("你好世界", "你好x", 60_000)).toMatchObject({
+      typedCharacters: 3,
+      correctCharacters: 2,
+      incorrectCharacters: 1,
+      remainingCharacters: 1,
+      accuracy: 66.66666666666667,
+      charactersPerMinute: 2,
+    });
     expect(formatDuration(61_001)).toBe("01:02");
     expect(clampSeconds(0)).toBe(1);
     expect(nextPomodoroPhase("focus", 3)).toBe("long");
@@ -58,7 +74,17 @@ describe("expanded media, Chinese, and puzzle utilities", () => {
   });
 
   it("generates passwords and searchable ASCII references", () => {
-    const password = generatePassword({ length: 16, lowercase: true, uppercase: true, numbers: true, symbols: true, excludeAmbiguous: true }, () => 0);
+    const password = generatePassword(
+      {
+        length: 16,
+        lowercase: true,
+        uppercase: true,
+        numbers: true,
+        symbols: true,
+        excludeAmbiguous: true,
+      },
+      () => 0
+    );
     expect(password).toHaveLength(16);
     expect(password).toMatch(/[a-z]/u);
     expect(password).toMatch(/[A-Z]/u);
@@ -66,7 +92,12 @@ describe("expanded media, Chinese, and puzzle utilities", () => {
     expect(password).toMatch(/[!@#$%^&*()[\]{};:,.?/_=+-]/u);
     expect(password).not.toMatch(/[Il1O0o]/u);
     expect(createAsciiTable()).toHaveLength(128);
-    expect(createAsciiTable()[65]).toMatchObject({ character: "A", hex: "41", octal: "101", binary: "01000001" });
+    expect(createAsciiTable()[65]).toMatchObject({
+      character: "A",
+      hex: "41",
+      octal: "101",
+      binary: "01000001",
+    });
     expect(createAsciiTable()[10]).toMatchObject({ display: "LF", escape: "\\n" });
     expect(searchAsciiTable("DEL")[0].code).toBe(127);
     expect(searchAsciiTable("é", true)[0].code).toBe(233);

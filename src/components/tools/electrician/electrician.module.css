@@ -23,7 +23,9 @@
   border-radius: 9px;
   cursor: pointer;
   text-align: left;
-  transition: border-color 140ms ease, background 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
 }
 
 .presetChip:hover {
@@ -63,7 +65,10 @@
   font-size: 12px;
   font-weight: 600;
   text-align: center;
-  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease;
 }
 
 .segButton:hover {
@@ -491,7 +496,9 @@
 .fillBar {
   height: 100%;
   border-radius: 999px;
-  transition: width 160ms ease, background-color 160ms ease;
+  transition:
+    width 160ms ease,
+    background-color 160ms ease;
 }
 
 .fillBarOk {

@@ -4,11 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 import { CaretLeft, Clock, Star, Tag } from "@phosphor-icons/react";
-import {
-  activeCategoryFor,
-  parseHomeViewParam,
-  type HomeView,
-} from "@/lib/shell-navigation";
+import { activeCategoryFor, parseHomeViewParam, type HomeView } from "@/lib/shell-navigation";
 import type { ShellData } from "@/lib/shell-data";
 import { countValidIds, visitorStore } from "@/lib/visitor-state";
 import { ToolIcon } from "./icon";
@@ -25,11 +21,7 @@ function FavoriteCount({
     visitorStore.getSnapshot,
     visitorStore.getServerSnapshot
   );
-  return (
-    <span className="sidebar-count">
-      {countValidIds(favoriteIds, toolCategoryBySlug)}
-    </span>
-  );
+  return <span className="sidebar-count">{countValidIds(favoriteIds, toolCategoryBySlug)}</span>;
 }
 
 function SidebarPersonalLinksList({
@@ -52,11 +44,7 @@ function SidebarPersonalLinksList({
         href="/?view=favorites"
         onClick={onClose}
       >
-        <Star
-          aria-hidden="true"
-          size={19}
-          weight={favActive ? "fill" : "regular"}
-        />
+        <Star aria-hidden="true" size={19} weight={favActive ? "fill" : "regular"} />
         <span>我的收藏</span>
         <FavoriteCount toolCategoryBySlug={toolCategoryBySlug} />
       </Link>
@@ -66,11 +54,7 @@ function SidebarPersonalLinksList({
         href="/?view=recent"
         onClick={onClose}
       >
-        <Clock
-          aria-hidden="true"
-          size={19}
-          weight={recentActive ? "fill" : "regular"}
-        />
+        <Clock aria-hidden="true" size={19} weight={recentActive ? "fill" : "regular"} />
         <span>最近使用</span>
       </Link>
     </>
@@ -115,11 +99,7 @@ export function SidebarNav({ shell, open, onClose, navRef }: SidebarNavProps) {
   const changelogActive = pathname === "/changelog";
 
   return (
-    <aside
-      className={`sidebar ${open ? "is-open" : ""}`}
-      id="sidebar-nav"
-      ref={navRef}
-    >
+    <aside className={`sidebar ${open ? "is-open" : ""}`} id="sidebar-nav" ref={navRef}>
       <nav aria-label="工具分类" className="sidebar-nav">
         <span className="nav-eyebrow">快速</span>
         {shell.sidebarCategories.map((category) => {
@@ -132,11 +112,7 @@ export function SidebarNav({ shell, open, onClose, navRef }: SidebarNavProps) {
               key={category.id}
               onClick={onClose}
             >
-              <ToolIcon
-                icon={category.icon}
-                size={19}
-                weight={active ? "fill" : "regular"}
-              />
+              <ToolIcon icon={category.icon} size={19} weight={active ? "fill" : "regular"} />
               <span>{category.label}</span>
               <span className="sidebar-count">{category.count}</span>
             </Link>
@@ -166,11 +142,7 @@ export function SidebarNav({ shell, open, onClose, navRef }: SidebarNavProps) {
           href="/changelog"
           onClick={onClose}
         >
-          <Tag
-            aria-hidden="true"
-            size={17}
-            weight={changelogActive ? "fill" : "regular"}
-          />
+          <Tag aria-hidden="true" size={17} weight={changelogActive ? "fill" : "regular"} />
           <span>更新日志</span>
           <span className="sidebar-version-tag">v{shell.version}</span>
         </Link>

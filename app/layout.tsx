@@ -34,5 +34,14 @@ export const viewport: Viewport = {
 const themeInitScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}})()`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html data-scroll-behavior="smooth" data-theme="light" lang="zh-CN" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: themeInitScript }} id="theme-init" /></head><body><ThemeProvider>{children}</ThemeProvider></body></html>;
+  return (
+    <html data-scroll-behavior="smooth" data-theme="light" lang="zh-CN" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} id="theme-init" />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
 }

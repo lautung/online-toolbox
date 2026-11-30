@@ -49,7 +49,12 @@ function jsonResponse(body: unknown, status: number, extra: Record<string, strin
   });
 }
 
-function clampInt(value: string | number | null | undefined, fallback: number, min: number, max: number): number {
+function clampInt(
+  value: string | number | null | undefined,
+  fallback: number,
+  min: number,
+  max: number
+): number {
   const parsed = typeof value === "number" ? Math.trunc(value) : Number.parseInt(value ?? "", 10);
   if (!Number.isFinite(parsed)) return fallback;
   return Math.min(max, Math.max(min, parsed));
@@ -82,7 +87,11 @@ function isAllowedEventOrigin(request: Request, configuredAllowedOrigin?: string
       return false;
     }
 
-    const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    const forwardedProto = request.headers
+      .get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim()
+      .toLowerCase();
     if (forwardedProto === "http" || forwardedProto === "https") {
       return originUrl.protocol === `${forwardedProto}:`;
     }
@@ -142,13 +151,15 @@ async function readBoundedText(request: Request, maxBytes: number): Promise<stri
 
 async function throttleKey(ip: string, slug: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${ip}:${slug}`));
-  const hex = [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+  const hex = [...new Uint8Array(digest)]
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
   return `throttle:${hex}`;
 }
 
 export async function queryTopPopularTools(
   db: StatsD1Database,
-  options: { days?: number | string | null; limit?: number | string | null; now?: number } = {},
+  options: { days?: number | string | null; limit?: number | string | null; now?: number } = {}
 ): Promise<TopPopularityPayload> {
   const days = clampInt(options.days, POPULARITY_WINDOW_DAYS, 1, MAX_WINDOW_DAYS);
   const limit = clampInt(options.limit, DEFAULT_TOP_LIMIT, 1, POPULARITY_TOP_LIMIT);
@@ -157,7 +168,7 @@ export async function queryTopPopularTools(
 
   const { results } = await db
     .prepare(
-      "SELECT slug, COUNT(*) AS count FROM usage_events WHERE ts >= ?1 GROUP BY slug ORDER BY count DESC, slug ASC LIMIT ?2",
+      "SELECT slug, COUNT(*) AS count FROM usage_events WHERE ts >= ?1 GROUP BY slug ORDER BY count DESC, slug ASC LIMIT ?2"
     )
     .bind(cutoff, limit)
     .all<{ slug: string; count: number }>();
@@ -169,12 +180,18 @@ export async function queryTopPopularTools(
   };
 }
 
-export async function pruneExpiredUsageEvents(db: StatsD1Database, now = Date.now()): Promise<void> {
+export async function pruneExpiredUsageEvents(
+  db: StatsD1Database,
+  now = Date.now()
+): Promise<void> {
   const cutoff = now - RETENTION_DAYS * DAY_MS;
   await db.prepare("DELETE FROM usage_events WHERE ts < ?1").bind(cutoff).run();
 }
 
-export async function handleStatsEventRequest(request: Request, env: StatsBindings): Promise<Response> {
+export async function handleStatsEventRequest(
+  request: Request,
+  env: StatsBindings
+): Promise<Response> {
   if (!isAllowedEventOrigin(request, env.ALLOWED_ORIGIN)) {
     return jsonResponse({ error: "origin_not_allowed" }, 403, { "Cache-Control": "no-store" });
   }
@@ -212,11 +229,16 @@ export async function handleStatsEventRequest(request: Request, env: StatsBindin
   }
 
   await env.THROTTLE.put(key, "1", { expirationTtl: THROTTLE_TTL_SECONDS });
-  await env.DB.prepare("INSERT INTO usage_events (slug, ts) VALUES (?1, ?2)").bind(slug, Date.now()).run();
+  await env.DB.prepare("INSERT INTO usage_events (slug, ts) VALUES (?1, ?2)")
+    .bind(slug, Date.now())
+    .run();
   return new Response(null, { status: 204 });
 }
 
-export async function handleStatsTopRequest(request: Request, env: StatsBindings): Promise<Response> {
+export async function handleStatsTopRequest(
+  request: Request,
+  env: StatsBindings
+): Promise<Response> {
   if (!env.DB) {
     console.error(JSON.stringify({ message: "stats DB binding unavailable on /api/stats/top" }));
     return jsonResponse({ error: "stats_unavailable" }, 503, { "Cache-Control": "no-store" });
