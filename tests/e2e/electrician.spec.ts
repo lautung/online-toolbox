@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
+import { gotoTool } from "./helpers";
 import { EXECUTOR_MANIFEST } from "../../src/data/executor-manifest";
 
 const ELECTRICIAN_SLUGS =
@@ -108,7 +109,7 @@ test.describe("Electrician category E2E verification", () => {
     const tracker = trackRuntimeErrors(page);
 
     // 1. 交流功率与电流计算（ac-power-current）
-    await page.goto("/tools/ac-power-current");
+    await gotoTool(page, "ac-power-current");
     await expect(page.locator(".tool-workspace-header h2")).toHaveText(
       "交流功率与电流计算"
     );
@@ -123,7 +124,7 @@ test.describe("Electrician category E2E verification", () => {
     await expect(acDetails).toContainText("GB 50052-2009");
 
     // 2. 线缆参考载流量与截面选择（cable-ampacity）：25°C 旧表对照 + 铝芯 < 10 mm² 红线 + 规范未列示拒插值
-    await page.goto("/tools/cable-ampacity");
+    await gotoTool(page, "cable-ampacity");
     await expect(page.locator(".tool-workspace-header h2")).toHaveText(
       "线缆参考载流量与截面选择"
     );
@@ -165,7 +166,7 @@ test.describe("Electrician category E2E verification", () => {
     ).toBeVisible();
 
     // 3. 线路电压降计算（voltage-drop）：红(>5%) / 琥珀(3%-5%) / 绿(<=3%) 三级分级
-    await page.goto("/tools/voltage-drop");
+    await gotoTool(page, "voltage-drop");
     await expect(
       page.getByRole("status").filter({ hasText: "压降校核达标" })
     ).toBeVisible();
@@ -186,7 +187,7 @@ test.describe("Electrician category E2E verification", () => {
     ).toBeVisible();
 
     // 4. 断路器与漏保选型（breaker-rcd-selector）：In > Iz 保护失配红线 + 绿/琥珀分级
-    await page.goto("/tools/breaker-rcd-selector");
+    await gotoTool(page, "breaker-rcd-selector");
     await expect(
       page.getByRole("status").filter({ hasText: "配合校验通过" })
     ).toBeVisible();
@@ -204,7 +205,7 @@ test.describe("Electrician category E2E verification", () => {
     ).toBeVisible();
 
     // 5. 室内照明照度与 LPD 估算（lighting-illuminance）：强制 LPD 超限红线 vs 参考 LPD 超限琥珀提醒
-    await page.goto("/tools/lighting-illuminance");
+    await gotoTool(page, "lighting-illuminance");
     await expect(
       page.getByRole("status").filter({ hasText: "维持照度偏差达标" })
     ).toBeVisible();
@@ -231,7 +232,7 @@ test.describe("Electrician category E2E verification", () => {
     const tracker = trackRuntimeErrors(page);
 
     // 1. 电机星三角起动交互 SVG（motor-star-delta）
-    await page.goto("/tools/motor-star-delta");
+    await gotoTool(page, "motor-star-delta");
     const starDeltaSvg = page.locator(
       'svg[aria-label="三相电机星三角起动与热继电器整定位置示意图"]'
     );
@@ -261,7 +262,7 @@ test.describe("Electrician category E2E verification", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
     // 2. 双控与多控开关接线交互 SVG（two-way-switch-wiring）
-    await page.goto("/tools/two-way-switch-wiring");
+    await gotoTool(page, "two-way-switch-wiring");
     await expect(
       page.getByRole("alert").filter({ hasText: "高压触电危险与作业边界" })
     ).toBeVisible();
@@ -293,7 +294,7 @@ test.describe("Electrician category E2E verification", () => {
     );
 
     // 3. 相序线色与接地规范 SVG（wiring-color-grounding）+ TT > 50 V 校验
-    await page.goto("/tools/wiring-color-grounding");
+    await gotoTool(page, "wiring-color-grounding");
     await expect(
       page.getByRole("alert").filter({ hasText: "高压触电危险与作业边界" })
     ).toBeVisible();
@@ -328,14 +329,14 @@ test.describe("Electrician category E2E verification", () => {
     ).toBeVisible();
 
     // 4. 无参跨工具互链跳转（ac-power-current -> ohms-law；cable-ampacity -> breaker-rcd-selector & awg-wire-gauge）
-    await page.goto("/tools/ac-power-current");
+    await gotoTool(page, "ac-power-current");
     const ohmsLink = page.locator('.tool-actions a[href="/tools/ohms-law"]');
     await expect(ohmsLink).toBeVisible();
     await ohmsLink.click();
     await expect(page).toHaveURL(/\/tools\/ohms-law$/);
     expect(page.url()).not.toContain("?");
 
-    await page.goto("/tools/cable-ampacity");
+    await gotoTool(page, "cable-ampacity");
     const cableRelatedLinks = page.locator(".tool-actions a[href^='/tools/']");
     await expect(cableRelatedLinks).toHaveCount(3);
     for (const href of await cableRelatedLinks.evaluateAll((els) =>
@@ -351,7 +352,7 @@ test.describe("Electrician category E2E verification", () => {
     await expect(page).toHaveURL(/\/tools\/breaker-rcd-selector$/);
     expect(page.url()).not.toContain("?");
 
-    await page.goto("/tools/cable-ampacity");
+    await gotoTool(page, "cable-ampacity");
     await page.locator('.tool-actions a[href="/tools/awg-wire-gauge"]').click();
     await expect(page).toHaveURL(/\/tools\/awg-wire-gauge$/);
     expect(page.url()).not.toContain("?");
@@ -382,7 +383,7 @@ test.describe("Electrician category E2E verification", () => {
     );
     await assertNoOverflow("/category/electrician");
 
-    await page.goto("/tools/motor-star-delta");
+    await gotoTool(page, "motor-star-delta");
     await expect(
       page.locator(
         'svg[aria-label="三相电机星三角起动与热继电器整定位置示意图"]'
@@ -390,13 +391,13 @@ test.describe("Electrician category E2E verification", () => {
     ).toBeVisible();
     await assertNoOverflow("/tools/motor-star-delta");
 
-    await page.goto("/tools/two-way-switch-wiring");
+    await gotoTool(page, "two-way-switch-wiring");
     await expect(
       page.locator('svg[aria-label="双控与多控开关接线交互仿真图"]')
     ).toBeVisible();
     await assertNoOverflow("/tools/two-way-switch-wiring");
 
-    await page.goto("/tools/wiring-color-grounding");
+    await gotoTool(page, "wiring-color-grounding");
     await page
       .getByRole("tab", { name: "接地拓扑 SVG、绝缘电阻与 TT 校验" })
       .click();
@@ -405,7 +406,7 @@ test.describe("Electrician category E2E verification", () => {
     ).toBeVisible();
     await assertNoOverflow("/tools/wiring-color-grounding");
 
-    await page.goto("/tools/cable-ampacity");
+    await gotoTool(page, "cable-ampacity");
     await expect(page.locator(".tool-workspace-header h2")).toHaveText(
       "线缆参考载流量与截面选择"
     );
@@ -423,7 +424,7 @@ test.describe("Electrician category E2E verification", () => {
     expect(avoidedTerms.length).toBeGreaterThanOrEqual(10);
 
     for (const slug of ELECTRICIAN_SLUGS) {
-      await page.goto(`/tools/${slug}`);
+      await gotoTool(page, slug);
       await expect(page.locator(".tool-workspace")).toBeVisible();
       const bodyText = await page.locator("main").innerText();
       for (const term of avoidedTerms) {
