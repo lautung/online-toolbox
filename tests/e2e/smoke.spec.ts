@@ -71,6 +71,9 @@ test.describe("Online Toolbox Cloudflare preview smoke", () => {
     }
 
     await page.goto("/tools/calculator");
+    // 工具组按需加载：data-tool-ready 只在当前组的 chunk 下载并水合后出现，
+    // 用它作确定性就绪信号，避免在受控输入水合前填值被初始值覆盖。
+    await page.locator('[data-tool-ready="true"]').waitFor({ state: "attached" });
     await page.locator("#expression").fill("(15 + 25) * 2");
     await expect(page.locator(".result-box")).toHaveText("80");
   });
