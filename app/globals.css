@@ -1338,9 +1338,11 @@ a {
   background: transparent;
   margin-top: 10vh;
 }
+
 .route-error-actions {
   justify-content: center;
 }
+
 .route-error-actions a {
   display: inline-flex;
   align-items: center;
