@@ -1,30 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ToolIcon } from "@/components/icon";
 import { categories } from "@/data/categories";
 import type { ChangelogInlineNode, ChangelogSectionKind } from "@/lib/changelog";
 import { loadChangelog } from "@/lib/changelog-server";
 import { toolRegistry } from "@/lib/tool-registry";
+import { localeHref, type Locale } from "@/i18n/locales";
+import type { Messages } from "@/i18n/messages";
 
-export const metadata: Metadata = {
-  title: "更新日志",
-  description: "查看在线工具箱各对外版本的版本号、发布日期及功能演进记录。",
-  alternates: { canonical: "/changelog" },
-  openGraph: {
-    title: "更新日志",
-    description: "查看在线工具箱各对外版本的版本号、发布日期及功能演进记录。",
-    type: "website",
-    url: "/changelog",
-  },
-};
-
+/**
+ * 更新日志正文（docs/adr/0007）：英文站这一期不提供该页，因此本视图只由
+ * 中文路由使用；保留 `locale` 参数是为了让它与其它页面视图形状一致，将来
+ * 提供英文更新日志时无需改签名。
+ */
 const SECTION_CLASS: Record<ChangelogSectionKind, string> = {
   新增: "is-added",
   优化: "is-improved",
   修复: "is-fixed",
 };
 
-function renderInlineNodes(nodes: readonly ChangelogInlineNode[]) {
+function renderInlineNodes(nodes: readonly ChangelogInlineNode[], locale: Locale) {
   return nodes.map((node, index) => {
     if (node.type === "code") {
       return (
@@ -36,7 +30,7 @@ function renderInlineNodes(nodes: readonly ChangelogInlineNode[]) {
     if (node.type === "link") {
       if (node.href.startsWith("/")) {
         return (
-          <Link className="changelog-inline-link" href={node.href} key={index}>
+          <Link className="changelog-inline-link" href={localeHref(locale, node.href)} key={index}>
             {node.label}
           </Link>
         );
@@ -57,16 +51,17 @@ function renderInlineNodes(nodes: readonly ChangelogInlineNode[]) {
   });
 }
 
-export default function ChangelogPage() {
+export function ChangelogPageView({ locale }: { locale: Locale; messages: Messages }) {
   const { version, entries } = loadChangelog();
   const totalTools = toolRegistry.all().length;
   const totalCategories = categories.length;
+  const homePath = localeHref(locale, "/");
 
   return (
     <div className="directory-page changelog-page">
       <div className="directory-header">
         <nav aria-label="面包屑" className="directory-breadcrumb">
-          <Link href="/">首页</Link>
+          <Link href={homePath}>首页</Link>
           <ToolIcon icon="arrow-right" size={13} />
           <span>更新日志</span>
         </nav>
@@ -99,7 +94,7 @@ export default function ChangelogPage() {
             </header>
 
             {entry.summary && (
-              <p className="changelog-summary">{renderInlineNodes(entry.summary)}</p>
+              <p className="changelog-summary">{renderInlineNodes(entry.summary, locale)}</p>
             )}
 
             <div className="changelog-sections">
@@ -110,7 +105,7 @@ export default function ChangelogPage() {
                   </h3>
                   <ul className="changelog-items">
                     {section.items.map((item, itemIndex) => (
-                      <li key={itemIndex}>{renderInlineNodes(item)}</li>
+                      <li key={itemIndex}>{renderInlineNodes(item, locale)}</li>
                     ))}
                   </ul>
                 </section>
@@ -121,7 +116,7 @@ export default function ChangelogPage() {
       </div>
 
       <div className="tool-footer">
-        <Link className="refresh-button" href="/">
+        <Link className="refresh-button" href={homePath}>
           <ToolIcon icon="arrow-left" size={14} /> 返回首页
         </Link>
       </div>

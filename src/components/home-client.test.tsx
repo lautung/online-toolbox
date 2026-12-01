@@ -7,12 +7,19 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+import { getMessages } from "@/i18n/messages";
 import { toHomeSummaries } from "@/lib/tool-summary";
 import { toolRegistry } from "@/lib/tool-registry";
 import { HomeClient } from "./home-client";
 
 function renderHome() {
-  return renderToStaticMarkup(<HomeClient tools={toHomeSummaries(toolRegistry.all())} />);
+  return renderToStaticMarkup(
+    <HomeClient
+      locale="zh-CN"
+      messages={getMessages("zh-CN")}
+      tools={toHomeSummaries(toolRegistry.all(), "zh-CN")}
+    />
+  );
 }
 
 describe("HomeClient accessibility baseline", () => {

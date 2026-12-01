@@ -21,7 +21,9 @@
     ├── 0002-cloudflare-worker-popular-tools.md
     ├── 0003-cloudflare-workers-migration.md
     ├── 0004-merge-stats-into-main-worker.md
-    └── 0005-cloudflare-pages-migration.md
+    ├── 0005-cloudflare-pages-migration.md
+    ├── 0006-catalog-only-noindex.md
+    └── 0007-bilingual-routing-and-catalog.md
 ```
 
 ## 使用 glossary 的词汇

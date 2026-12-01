@@ -7,7 +7,19 @@ import { visitorStore } from "@/lib/visitor-state";
 
 // 工具页头部动作（issue #34 决策 3/5）：主题切换收拢到共享顶栏，此处只
 // 保留收藏；使用事件上报（docs/adr/0002）随挂载发生，必须保留。
-export function ToolPageActions({ toolId, toolTitle }: { toolId: string; toolTitle: string }) {
+export function ToolPageActions({
+  toolId,
+  favoriteLabel,
+  favoriteOn,
+  favoriteOff,
+}: {
+  toolId: string;
+  favoriteLabel: string;
+  /** 已收藏状态下按下的读屏标签。 */
+  favoriteOn: string;
+  /** 未收藏状态下按下的读屏标签。 */
+  favoriteOff: string;
+}) {
   const { favoriteIds } = useSyncExternalStore(
     visitorStore.subscribe,
     visitorStore.getSnapshot,
@@ -36,13 +48,13 @@ export function ToolPageActions({ toolId, toolTitle }: { toolId: string; toolTit
   return (
     <div className="tool-header-actions">
       <button
-        aria-label={favorite ? `取消收藏 ${toolTitle}` : `收藏 ${toolTitle}`}
+        aria-label={favorite ? favoriteOn : favoriteOff}
         aria-pressed={favorite}
         className={`tool-action-button ${favorite ? "is-active" : ""}`}
         onClick={toggleFavorite}
         type="button"
       >
-        <Star aria-hidden="true" size={18} weight={favorite ? "fill" : "regular"} /> 收藏
+        <Star aria-hidden="true" size={18} weight={favorite ? "fill" : "regular"} /> {favoriteLabel}
       </button>
     </div>
   );

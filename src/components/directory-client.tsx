@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, MagnifyingGlass } from "@phosphor-icons/react";
+import { localeHref, type Locale } from "@/i18n/locales";
+import { formatMessage, type Messages } from "@/i18n/messages";
 import { filterTools } from "@/lib/tool-search";
 import type { DirectoryToolSummary } from "@/lib/tool-summary";
 import { ToolIcon } from "./icon";
@@ -25,17 +27,23 @@ export function DirectoryClient({
   tools,
   heading,
   description,
+  locale,
+  messages,
   initialQuery = "",
   syncQueryFromUrl = false,
 }: {
   tools: readonly DirectoryToolSummary[];
   heading: string;
   description: string;
+  locale: Locale;
+  messages: Messages;
   initialQuery?: string;
   syncQueryFromUrl?: boolean;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const filteredTools = useMemo(() => filterTools(tools, query), [query, tools]);
+  const homePath = localeHref(locale, "/");
+  const searchPath = localeHref(locale, "/search");
 
   return (
     <div className="directory-page">
@@ -45,8 +53,8 @@ export function DirectoryClient({
         </Suspense>
       )}
       <div className="directory-header">
-        <nav aria-label="面包屑" className="directory-breadcrumb">
-          <Link href="/">首页</Link>
+        <nav aria-label={messages.directory.breadcrumbAriaLabel} className="directory-breadcrumb">
+          <Link href={homePath}>{messages.directory.home}</Link>
           <ArrowRight aria-hidden="true" size={13} />
           <span>{heading}</span>
         </nav>
@@ -54,36 +62,44 @@ export function DirectoryClient({
         <p>{description}</p>
       </div>
       <form
-        action="/search"
-        aria-label="目录内筛选"
+        action={searchPath}
+        aria-label={messages.directory.searchLabel}
         className="directory-search"
         onSubmit={(event) => event.preventDefault()}
         role="search"
       >
         <label className="visually-hidden" htmlFor="directory-query">
-          搜索工具
+          {messages.directory.searchLabel}
         </label>
         <input
           autoComplete="off"
           id="directory-query"
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="搜索名称、分类或关键词"
+          placeholder={messages.directory.searchPlaceholder}
           spellCheck={false}
           type="search"
           value={query}
         />
         <button className="primary-button" type="submit">
-          <MagnifyingGlass aria-hidden="true" size={16} /> 搜索
+          <MagnifyingGlass aria-hidden="true" size={16} /> {messages.directory.searchButton}
         </button>
       </form>
       <div className="directory-toolbar">
-        <h2>{query ? `“${query}”的搜索结果` : "工具目录"}</h2>
-        <span>{filteredTools.length} 个工具</span>
+        <h2>
+          {query
+            ? formatMessage(messages.directory.resultsHeading, { query })
+            : messages.directory.catalogHeading}
+        </h2>
+        <span>{formatMessage(messages.directory.toolCount, { count: filteredTools.length })}</span>
       </div>
       {filteredTools.length > 0 ? (
         <div className="directory-grid">
           {filteredTools.map((tool) => (
-            <Link className="directory-card" href={`/tools/${tool.slug}`} key={tool.id}>
+            <Link
+              className="directory-card"
+              href={localeHref(locale, `/tools/${tool.slug}`)}
+              key={tool.id}
+            >
               <span
                 className="icon-box"
                 style={{ "--icon-color": tool.color } as React.CSSProperties}
@@ -102,16 +118,16 @@ export function DirectoryClient({
       ) : (
         <div className="empty-state-large">
           <MagnifyingGlass aria-hidden="true" size={28} />
-          <strong>没有找到匹配的工具</strong>
-          <span>换一个关键词，或者清除搜索条件后继续浏览。</span>
+          <strong>{messages.directory.emptyTitle}</strong>
+          <span>{messages.directory.emptyBody}</span>
           <button className="secondary-button" onClick={() => setQuery("")} type="button">
-            清除搜索
+            {messages.directory.clearSearch}
           </button>
         </div>
       )}
       <div className="tool-footer">
-        <Link className="refresh-button" href="/">
-          <ArrowLeft aria-hidden="true" size={14} /> 返回首页
+        <Link className="refresh-button" href={homePath}>
+          <ArrowLeft aria-hidden="true" size={14} /> {messages.directory.backHome}
         </Link>
       </div>
     </div>

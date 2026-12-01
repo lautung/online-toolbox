@@ -4,14 +4,18 @@ import { List, Moon, Sun, Toolbox } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { localeHref, splitLocalePath, type Locale } from "@/i18n/locales";
+import type { Messages } from "@/i18n/messages";
 import type { ShellData } from "@/lib/shell-data";
 import { SidebarNav } from "./sidebar-nav";
+import { LanguageSwitcher } from "./language-switcher";
 import { useTheme } from "./theme-provider";
 import { TopbarSearch, TopbarSearchFallback } from "./topbar-search";
 
 interface AppShellProps {
   children: React.ReactNode;
   shell: ShellData;
+  messages: Messages;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -21,8 +25,12 @@ const FOCUSABLE_SELECTOR =
 // 主题按钮）+ 持久侧边栏 + 内容区。children 由服务端 layout 传入，页面
 // 内容保持服务端渲染（ADR-0001）；客户端状态只限主题按钮、收藏计数、
 // 抽屉开关与搜索框。
-export function AppShell({ children, shell }: AppShellProps) {
+export function AppShell({ children, shell, messages }: AppShellProps) {
   const pathname = usePathname();
+  const locale: Locale = shell.locale;
+  // 路由高亮一律用「无语言前缀」的站内路径判断：语言只是地址前缀，
+  // 分类页与工具页在两种语言下是同一个站点路径（docs/adr/0007）。
+  const { path: sitePath } = splitLocalePath(pathname);
   const [openForPath, setOpenForPath] = useState<string | null>(null);
   const drawerOpen = openForPath === pathname;
   const { darkMode, toggleTheme } = useTheme();
@@ -91,14 +99,14 @@ export function AppShell({ children, shell }: AppShellProps) {
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
-        跳到主内容
+        {messages.shell.skipToContent}
       </a>
       <header className="topbar">
         <div className="topbar-brand-area">
           <button
             aria-controls="sidebar-nav"
             aria-expanded={drawerOpen}
-            aria-label="打开导航菜单"
+            aria-label={messages.shell.openMenu}
             className="topbar-menu-button"
             onClick={() => setOpenForPath(pathname)}
             ref={menuButtonRef}
@@ -106,24 +114,30 @@ export function AppShell({ children, shell }: AppShellProps) {
           >
             <List aria-hidden="true" size={20} />
           </button>
-          <Link className="brand-area" href="/">
+          <Link className="brand-area" href={localeHref(locale, "/")}>
             <span className="brand-mark">
               <Toolbox aria-hidden="true" size={21} weight="duotone" />
             </span>
-            <span className="brand-name">工具箱</span>
+            <span className="brand-name">{messages.shell.brand}</span>
           </Link>
         </div>
-        <Suspense fallback={<TopbarSearchFallback />}>
-          <TopbarSearch />
+        <Suspense fallback={<TopbarSearchFallback locale={locale} messages={messages} />}>
+          <TopbarSearch locale={locale} messages={messages} />
         </Suspense>
         <div className="top-actions">
-          <button aria-label="切换主题" className="top-action" onClick={toggleTheme} type="button">
+          <LanguageSwitcher locale={locale} messages={messages} />
+          <button
+            aria-label={messages.shell.themeToggle}
+            className="top-action"
+            onClick={toggleTheme}
+            type="button"
+          >
             {darkMode ? (
               <Moon aria-hidden="true" size={18} />
             ) : (
               <Sun aria-hidden="true" size={18} />
             )}{" "}
-            <span>主题</span>
+            <span>{messages.shell.themeLabel}</span>
           </button>
         </div>
       </header>
@@ -131,7 +145,14 @@ export function AppShell({ children, shell }: AppShellProps) {
         {drawerOpen && (
           <div aria-hidden="true" className="sidebar-backdrop" onClick={closeDrawer} />
         )}
-        <SidebarNav navRef={sidebarRef} onClose={closeDrawer} open={drawerOpen} shell={shell} />
+        <SidebarNav
+          messages={messages}
+          navRef={sidebarRef}
+          onClose={closeDrawer}
+          open={drawerOpen}
+          pathname={sitePath}
+          shell={shell}
+        />
         <main
           aria-hidden={drawerOpen || undefined}
           className="main-content"

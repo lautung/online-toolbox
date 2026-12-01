@@ -7,8 +7,12 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+import { getMessages } from "@/i18n/messages";
 import { DirectoryClient } from "./directory-client";
 import { TopbarSearchFallback } from "./topbar-search";
+
+const locale = "zh-CN" as const;
+const messages = getMessages(locale);
 
 function firstInput(html: string): string {
   const match = /<input\b[^>]*>/.exec(html);
@@ -23,7 +27,9 @@ function hasAttr(tag: string, name: string, value?: string): boolean {
 
 describe("form control accessibility and input ergonomics", () => {
   it("marks the topbar search as a search field without spellcheck or autocomplete", () => {
-    const input = firstInput(renderToStaticMarkup(<TopbarSearchFallback />));
+    const input = firstInput(
+      renderToStaticMarkup(<TopbarSearchFallback locale={locale} messages={messages} />)
+    );
 
     expect(hasAttr(input, "type", "search")).toBe(true);
     expect(hasAttr(input, "autoComplete", "off")).toBe(true);
@@ -32,7 +38,13 @@ describe("form control accessibility and input ergonomics", () => {
 
   it("applies the same input ergonomics to the labelled directory filter", () => {
     const html = renderToStaticMarkup(
-      <DirectoryClient description="图片工具" heading="图片工具" tools={[]} />
+      <DirectoryClient
+        description="图片工具"
+        heading="图片工具"
+        locale={locale}
+        messages={messages}
+        tools={[]}
+      />
     );
     const input = firstInput(html);
 
@@ -44,7 +56,7 @@ describe("form control accessibility and input ergonomics", () => {
   });
 
   it("marks presentation icons inside the shell search as decorative", () => {
-    const html = renderToStaticMarkup(<TopbarSearchFallback />);
+    const html = renderToStaticMarkup(<TopbarSearchFallback locale={locale} messages={messages} />);
     const svgs = html.match(/<svg\b[^>]*>/g) ?? [];
 
     expect(svgs.length).toBeGreaterThan(0);

@@ -1842,6 +1842,56 @@ a {
   }
 }
 
+/* 双语站（docs/adr/0007）：顶栏语言切换、首页偏好提示与英文页的工作区说明。 */
+.language-switch {
+  text-decoration: none;
+}
+
+.locale-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 9px 14px;
+  border: 1px solid color-mix(in srgb, var(--blue) 22%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--blue) 6%, var(--surface, #fff));
+  color: var(--text-soft);
+  font-size: 13px;
+}
+
+.locale-hint-action {
+  color: var(--blue);
+  font-weight: 600;
+}
+
+.locale-hint-dismiss {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.locale-hint-dismiss:hover {
+  color: var(--blue);
+}
+
+.tool-language-note {
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border-left: 3px solid color-mix(in srgb, var(--blue) 45%, transparent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--blue) 5%, transparent);
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
 /* ticket #84：尊重系统「减弱动态效果」偏好——关闭平滑滚动与卡片/抽屉位移过渡。 */
 @media (prefers-reduced-motion: reduce) {
   html {

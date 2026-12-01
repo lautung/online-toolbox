@@ -48,4 +48,6 @@ Judgement-call engineering standards for Online Toolbox. Apply every applicable 
 ## Domain Terminology
 
 - Use the canonical Chinese product vocabulary defined in `GLOSSARY.md` across UI copy, specs, issues, and test descriptions (for example, distinguish `本地处理`, `服务端处理`, and `服务端渲染`, and keep `收藏`, `最近使用`, and `热门工具` distinct).
+- Each term's `_Avoid_` line is a hard gate, not a style note: the vocabulary unit tests and the electrician/electrical E2E suites parse `GLOSSARY.md` at runtime and fail when a page renders an avoided term.
+- English copy uses the `_Avoid (en)_` line of the same term and is gated the same way. When no English line exists for a concept you need to name, add one before shipping the copy (see `docs/adr/0007-bilingual-routing-and-catalog.md`).
 - Keep `GLOSSARY.md` strictly product-domain terminology; record architectural and implementation decisions in `docs/adr/`.

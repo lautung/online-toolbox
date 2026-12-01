@@ -4,7 +4,7 @@ import { toDirectorySummaries, toHomeSummaries } from "./tool-summary";
 
 describe("tool summaries", () => {
   it("home summaries keep catalog order and only display fields", () => {
-    const summaries = toHomeSummaries(toolRegistry.all());
+    const summaries = toHomeSummaries(toolRegistry.all(), "zh-CN");
     expect(summaries.map((tool) => tool.id)).toEqual(toolRegistry.all().map((tool) => tool.id));
     expect(Object.keys(summaries[0]).sort()).toEqual([
       "categoryLabel",
@@ -19,7 +19,7 @@ describe("tool summaries", () => {
   });
 
   it("directory summaries carry search fields but no seo or executor data", () => {
-    const summaries = toDirectorySummaries(toolRegistry.all());
+    const summaries = toDirectorySummaries(toolRegistry.all(), "zh-CN");
     expect(Object.keys(summaries[0]).sort()).toEqual([
       "categoryLabel",
       "color",

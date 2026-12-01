@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
+import { getMessages } from "@/i18n/messages";
 import { toolRegistry } from "@/lib/tool-registry";
 import { toDirectorySummaries } from "@/lib/tool-summary";
 import { DirectoryClient } from "./directory-client";
@@ -18,7 +19,9 @@ describe("breadcrumb navigation semantics", () => {
       <DirectoryClient
         description="图片工具"
         heading="图片工具"
-        tools={toDirectorySummaries(toolRegistry.all())}
+        locale="zh-CN"
+        messages={getMessages("zh-CN")}
+        tools={toDirectorySummaries(toolRegistry.all(), "zh-CN")}
       />
     );
 
@@ -33,7 +36,9 @@ describe("breadcrumb navigation semantics", () => {
     const tool = toolRegistry.all().find((entry) => entry.slug === "base64");
     if (!tool) throw new Error("base64 tool missing");
 
-    const html = renderToStaticMarkup(<ToolPage relatedTools={[]} tool={tool} />);
+    const html = renderToStaticMarkup(
+      <ToolPage locale="zh-CN" messages={getMessages("zh-CN")} relatedTools={[]} tool={tool} />
+    );
 
     const nav = /<nav\b[^>]*>/.exec(html)?.[0];
     expect(nav).toBeDefined();
