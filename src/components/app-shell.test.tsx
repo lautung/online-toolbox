@@ -60,6 +60,7 @@ describe("AppShell accessibility baseline", () => {
       </ThemeProvider>
     );
 
-    expect(html).toMatch(/<a\b[^>]*class="brand-area"[^>]*aria-label="工具箱"/);
+    const brandLink = /<a\b[^>]*class="brand-area"[^>]*>/.exec(html)?.[0] ?? "";
+    expect(brandLink).toContain('aria-label="工具箱"');
   });
 });
