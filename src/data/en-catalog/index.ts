@@ -21,10 +21,14 @@ export const enToolCopy = {
 } satisfies EnToolCatalog;
 
 /**
- * 按 slug 取英文文案。`ToolDefinition.slug` 在数据层是 `string`，但目录里
- * 的 slug 全部来自同一个种子表，因此这里的收窄是安全的；完整性由构造时的
- * 精确 Record 类型与本目录的测试共同保证。
+ * 按 slug 取英文文案。`ToolDefinition.slug` 在数据层是 `string`，所以这里不
+ * 假装类型系统已经证明它命中——而是真的查一次，缺失就抛错。目录完整性由
+ * 批次 Record 类型在编译期保证，这一层兜住「slug 不是目录 slug」的运行时
+ * 路径（例如构造出来的假工具），让英文页宁可构建失败，也不静默回落中文。
+ * 只在服务端调用，抛错不会到达浏览器。
  */
 export function enToolCopyFor(slug: string): EnToolCopy {
-  return enToolCopy[slug as ToolSlug];
+  const copy = enToolCopy[slug as ToolSlug];
+  if (!copy) throw new Error(`英文目录缺少工具文案: ${slug}`);
+  return copy;
 }

@@ -90,3 +90,9 @@ describe("English search recall", () => {
     expect(filterTools(summaries, "平方线")).toHaveLength(0);
   });
 });
+
+describe("English copy lookup", () => {
+  it("throws instead of silently falling back when a slug has no English copy", () => {
+    expect(() => enToolCopyFor("not-a-real-slug")).toThrow(/英文目录缺少工具文案/);
+  });
+});
