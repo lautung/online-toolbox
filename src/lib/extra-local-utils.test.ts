@@ -75,6 +75,9 @@ describe("extra local utilities", () => {
     expect(
       sanitizeSvgMarkup('<svg><script>alert(1)</script><rect onclick="alert(2)"/></svg>')
     ).not.toContain("script");
+    expect(
+      sanitizeSvgMarkup("<svg><scr<script>ipt>alert(1)</scr</script>ipt></svg>")
+    ).not.toContain("script");
     expect(renderSimpleMermaidSvg("graph TD\nA[开始] --> B[结束]")).toContain("开始");
     expect(renderMindMapSvg("# Root\n## Child")).toContain("Child");
     expect(analyzeCocaText("The algorithm is resilient").coverage).toBeGreaterThan(0);
