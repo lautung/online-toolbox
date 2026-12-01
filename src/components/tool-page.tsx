@@ -59,11 +59,12 @@ export function ToolPage({
           </span>
         </div>
       </section>
-      {/* 工作区仍是中文（docs/adr/0007）：英文站显式说明，而不是假装已完成翻译。 */}
-      {locale !== "zh-CN" && messages.toolPage.workspaceChineseOnly && (
-        <p className="tool-language-note" lang="zh-CN">
-          {messages.toolPage.workspaceChineseOnly}
-        </p>
+      {/* 工作区仍是中文（docs/adr/0007）：消息字典用空串表示「该语言不需要
+          这句」，因此这里只看文案数据、不按语言分支——新增语言只需补文案。
+          说明文本与页面语言一致，故不覆盖 lang（若标成 zh-CN，读屏器会用
+          中文规则念英文）。 */}
+      {messages.toolPage.workspaceChineseOnly && (
+        <p className="tool-language-note">{messages.toolPage.workspaceChineseOnly}</p>
       )}
       <ToolWorkspace
         category={tool.category}

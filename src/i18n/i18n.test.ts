@@ -114,4 +114,11 @@ describe("messages", () => {
     expect(formatMessage("“{query}”的结果", { query: "图片" })).toBe("“图片”的结果");
     expect(formatMessage("{missing} 保持原样", {})).toBe("{missing} 保持原样");
   });
+
+  // 工作区仍是中文（docs/adr/0007）：说明只在「工作区不是页面语言」时出现，
+  // 由文案数据表达——中文页用空串表示「没有这句」，英文页必须给出这句。
+  it("carries the Chinese-only workspace notice only in the English messages", () => {
+    expect(messages["zh-CN"].toolPage.workspaceChineseOnly).toBe("");
+    expect(messages.en.toolPage.workspaceChineseOnly).toContain("Chinese only");
+  });
 });
