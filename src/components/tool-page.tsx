@@ -69,6 +69,7 @@ export function ToolPage({
       <ToolWorkspace
         category={tool.category}
         description={view.description}
+        errorMessages={messages.toolError}
         executor={tool.executor}
         title={view.title}
         toolId={tool.slug}
