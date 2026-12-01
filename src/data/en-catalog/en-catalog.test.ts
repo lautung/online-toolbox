@@ -4,6 +4,8 @@ import { enCategoryCopy } from "@/data/categories.en";
 import { enToolCopy, enToolCopyFor } from "@/data/en-catalog";
 import { checkEnCategoryCopy, checkEnToolCopy, containsCjk } from "@/data/en-catalog/validate";
 import { expandedToolSeeds } from "@/data/expanded-tool-seeds";
+import { filterTools } from "@/lib/tool-search";
+import { toDirectorySummaries } from "@/lib/tool-summary";
 import { toolRegistry } from "@/lib/tool-registry";
 
 // 双语目录的完整性 seam（ticket #95）：只断言对外可观察的事实——每个 slug
@@ -68,5 +70,23 @@ describe("bilingual catalog completeness", () => {
         expect(stopwords.has(keyword.toLowerCase()), `${slug}: ${keyword}`).toBe(false);
       }
     }
+  });
+});
+
+describe("English search recall", () => {
+  it("finds tools by their English names and keywords", () => {
+    const summaries = toDirectorySummaries(toolRegistry.all(), "en");
+    expect(filterTools(summaries, "base64").map((tool) => tool.slug)).toContain("base64");
+    expect(filterTools(summaries, "voltage drop").map((tool) => tool.slug)).toContain(
+      "voltage-drop"
+    );
+    expect(filterTools(summaries, "ampacity").map((tool) => tool.slug)).toContain("cable-ampacity");
+  });
+
+  it("does not match Chinese queries against the English catalog", () => {
+    // 英文站的关键词只含英文词（spec 的关键取舍），因此中文查询不应在英文站
+    // 命中——中文召回由中文站自己的关键词负责。
+    const summaries = toDirectorySummaries(toolRegistry.all(), "en");
+    expect(filterTools(summaries, "平方线")).toHaveLength(0);
   });
 });
