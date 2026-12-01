@@ -121,6 +121,12 @@ test.describe("home locale hint", () => {
       await page.getByRole("button", { name: "关闭" }).click();
       await expect(hint).toHaveCount(0);
       await expect(page).toHaveURL(/\/$/);
+
+      // 「关闭后不再打扰本次浏览」（spec #93 用户故事 24）：离开首页再回来，
+      // 提示条不应重新出现。这是会话级存储的职责，组件 state 做不到。
+      await page.goto("/tools/bmi");
+      await page.goto("/");
+      await expect(hint).toHaveCount(0);
     } finally {
       await context.close();
     }
@@ -169,5 +175,31 @@ test.describe("visitor state across languages", () => {
     await expect(
       page.locator(".tool-list").locator('a.tool-row-main[href="/en/tools/json"]')
     ).toHaveCount(1);
+  });
+});
+
+test.describe("language switcher", () => {
+  test("keeps the search query when switching language", async ({ page }) => {
+    // 规格 #93 用户故事 18：英文站搜索后，URL 里的查询串要能保留与回显。
+    await page.goto("/en/search?q=base64");
+    await expect(page.locator(".directory-card").first()).toBeVisible();
+
+    await page.locator(".language-switch").click();
+    await page.waitForURL("**/search?q=base64");
+
+    // 语言确实换了，查询串与结果集随之保留。
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.locator(".directory-card").first()).toBeVisible();
+    await expect(
+      page.locator(".directory-card").filter({ hasText: "Base64" }).first()
+    ).toBeVisible();
+  });
+
+  test("falls back to the target home from a page only one language has", async ({ page }) => {
+    // /changelog 只有中文（docs/adr/0007）：切到英文时应落在英文首页。
+    await page.goto("/changelog");
+    await page.locator(".language-switch").click();
+    await page.waitForURL("**/en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 });
