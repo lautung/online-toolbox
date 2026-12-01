@@ -1,7 +1,7 @@
 import type { ToolDefinition } from "@/data/types";
 import { enToolCopyFor } from "@/data/en-catalog";
 import { enCategoryCopy } from "@/data/categories.en";
-import { isLocale, type Locale } from "./locales";
+import type { Locale } from "./locales";
 import { localized, pick, type Localized } from "./localized";
 
 /**
@@ -56,12 +56,4 @@ function copyFor(tool: ToolDefinition): Localized<ToolView> {
 
 export function toolView(tool: ToolDefinition, locale: Locale): ToolView {
   return pick(copyFor(tool), locale);
-}
-
-/**
- * 静态导出的路由段只可能是已知语言：把 `params.locale` 之类的 `string`
- * 收窄成 `Locale`，未知值一律归入默认语言，避免把任意路径段当成语言。
- */
-export function resolveLocale(value: string): Locale {
-  return isLocale(value) ? value : "zh-CN";
 }

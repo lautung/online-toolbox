@@ -22,6 +22,3 @@ export interface EnCategoryCopy {
 
 /** 按 slug 索引的英文工具文案；分文件维护，最终由 `index.ts` 合并。 */
 export type EnToolCatalog = Readonly<Record<string, EnToolCopy>>;
-
-/** 按分类 id 索引的英文分类文案。 */
-export type EnCategoryCatalog = Readonly<Record<string, EnCategoryCopy>>;

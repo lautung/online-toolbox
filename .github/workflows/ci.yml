@@ -61,6 +61,7 @@ jobs:
       - run: npm run cf-typecheck
       - run: npm run lint
       - run: npm run lint:boundaries
+      - run: npm run lint:deadcode
       - run: npm test
       - run: npm run build:cf
 

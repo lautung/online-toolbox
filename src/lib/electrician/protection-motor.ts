@@ -1,4 +1,4 @@
-import { COPPER_PVC_B1_30C_OPTIONS, type ConductorB1Entry } from "./cable";
+import { COPPER_PVC_B1_30C_OPTIONS } from "./cable";
 import {
   overallAlertSeverity,
   parsePositiveNumber,
@@ -23,7 +23,7 @@ export type BreakerDeviceType = "MCB" | "MCCB" | "ACB";
 export type RcdRecommendation = "30mA-instant" | "selective-delayed" | "optional";
 export type IzSourceMode = "quick" | "manual";
 
-export { COPPER_PVC_B1_30C_OPTIONS as CONDUCTOR_IZ_B1_30C, type ConductorB1Entry };
+export { COPPER_PVC_B1_30C_OPTIONS as CONDUCTOR_IZ_B1_30C };
 
 export const MCB_PREFERRED_RATINGS = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125] as const;
 export const MCCB_PREFERRED_RATINGS = [160, 200, 250, 315, 400, 500, 630] as const;

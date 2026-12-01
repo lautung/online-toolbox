@@ -15,8 +15,6 @@ export const POPULARITY_WINDOW_DAYS = 30;
 // Maximum entries fetched for home popularity ranking.
 export const POPULARITY_TOP_LIMIT = 250;
 
-export const POPULARITY_REVALIDATE_SECONDS = 3600;
-
 export const STATS_EVENTS_PATH = "/api/stats/events";
 
 export const STATS_TOP_PATH = "/api/stats/top";
