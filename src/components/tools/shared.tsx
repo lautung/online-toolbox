@@ -11,14 +11,6 @@ import {
 
 export { errorMessage, formatBytes } from "@/lib/format";
 
-export function isSafeObjectUrl(url: string): boolean {
-  try {
-    return new URL(url).protocol === "blob:";
-  } catch {
-    return false;
-  }
-}
-
 export function ToolIntro({ children }: { children: React.ReactNode }) {
   return <p className="tool-intro">{children}</p>;
 }
@@ -31,7 +23,7 @@ export function useObjectUrl(blob: Blob | null): string {
       return () => window.clearTimeout(timer);
     }
     const nextUrl = URL.createObjectURL(blob);
-    const timer = window.setTimeout(() => setUrl(isSafeObjectUrl(nextUrl) ? nextUrl : ""), 0);
+    const timer = window.setTimeout(() => setUrl(nextUrl), 0);
     return () => {
       window.clearTimeout(timer);
       URL.revokeObjectURL(nextUrl);
