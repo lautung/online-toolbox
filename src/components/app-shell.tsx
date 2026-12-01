@@ -8,7 +8,7 @@ import { localeHref, splitLocalePath, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n/messages";
 import type { ShellData } from "@/lib/shell-data";
 import { SidebarNav } from "./sidebar-nav";
-import { LanguageSwitcher } from "./language-switcher";
+import { LanguageSwitcher, LanguageSwitcherFallback } from "./language-switcher";
 import { useTheme } from "./theme-provider";
 import { TopbarSearch, TopbarSearchFallback } from "./topbar-search";
 
@@ -125,7 +125,12 @@ export function AppShell({ children, shell, messages }: AppShellProps) {
           <TopbarSearch locale={locale} messages={messages} />
         </Suspense>
         <div className="top-actions">
-          <LanguageSwitcher locale={locale} messages={messages} />
+          {/* 切换器要读当前查询串才能把它带到目标语言；useSearchParams 在静态
+              导出下必须待在 Suspense 边界内。回退是一枚不带查询串的普通链接，
+              覆盖静态 HTML 与首帧。 */}
+          <Suspense fallback={<LanguageSwitcherFallback locale={locale} messages={messages} />}>
+            <LanguageSwitcher locale={locale} messages={messages} />
+          </Suspense>
           <button
             aria-label={messages.shell.themeToggle}
             className="top-action"

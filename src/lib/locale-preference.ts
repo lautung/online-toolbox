@@ -36,3 +36,31 @@ export function writeLocalePreference(storage: StorageLike | null, locale: Local
 export function shouldPromptLocaleSwitch(preference: Locale | null, current: Locale): boolean {
   return preference !== null && preference !== current;
 }
+
+/**
+ * 「已关闭首页语言提示」标记（规格 #93 用户故事 24）。关闭只应压住**本次浏览**，
+ * 不该改写语言偏好、也不该永久屏蔽提示——所以它放在会话级存储（sessionStorage）
+ * 而不是偏好本身，也不是组件 state：组件 state 在下一次导航后就没了，访客每次
+ * 回首页都会被重新打扰。
+ */
+export const localeHintDismissedStorageKey = "toolbox:locale-hint-dismissed";
+
+/** 只读一次，任何非空值都算「已关闭」。 */
+export function isLocaleHintDismissed(storage: StorageLike | null): boolean {
+  if (!storage) return false;
+  try {
+    return storage.getItem(localeHintDismissedStorageKey) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** 存储不可用时静默降级：提示条会再出现，但浏览与切换不受影响。 */
+export function markLocaleHintDismissed(storage: StorageLike | null): void {
+  if (!storage) return;
+  try {
+    storage.setItem(localeHintDismissedStorageKey, "1");
+  } catch {
+    // 隐私模式或配额已满：关闭状态丢失只意味着提示条可能再出现一次。
+  }
+}
