@@ -14,11 +14,13 @@ export const ZERO_CATALOG_PAGES: readonly string[] = [
 export interface BundleBudgetLimits {
   readonly maxUniqueFirstLoadBytes: number;
   readonly maxPageBytes: number;
+  readonly maxSharedBytes: number;
 }
 
 export const DEFAULT_BUNDLE_BUDGET: BundleBudgetLimits = {
   maxUniqueFirstLoadBytes: 820_000,
   maxPageBytes: 800_000,
+  maxSharedBytes: 780_000,
 };
 
 export interface PageBundleResult {
@@ -38,6 +40,7 @@ export interface BundleBudgetReport {
   readonly uniqueFirstLoadHeadroomBytes: number;
   readonly uniqueChunkCount: number;
   readonly sharedBytes: number;
+  readonly sharedHeadroomBytes: number;
   readonly sharedChunkCount: number;
   readonly pages: readonly PageBundleResult[];
   readonly errors: readonly string[];
@@ -89,6 +92,7 @@ function emptyFailureReport(
     uniqueFirstLoadHeadroomBytes: budget.maxUniqueFirstLoadBytes,
     uniqueChunkCount: 0,
     sharedBytes: 0,
+    sharedHeadroomBytes: budget.maxSharedBytes,
     sharedChunkCount: 0,
     pages: [],
     errors: [message],
@@ -204,6 +208,13 @@ export function evaluateBundleBudget(
     );
   }
 
+  const sharedHeadroomBytes = budget.maxSharedBytes - sharedBytes;
+  if (sharedBytes > budget.maxSharedBytes) {
+    errors.push(
+      `Shared JS exceeds budget: ${sharedBytes} B > ${budget.maxSharedBytes} B (over by ${-sharedHeadroomBytes} B)`
+    );
+  }
+
   return {
     ok: errors.length === 0,
     outDir,
@@ -212,6 +223,7 @@ export function evaluateBundleBudget(
     uniqueFirstLoadHeadroomBytes,
     uniqueChunkCount: chunkSizes.size,
     sharedBytes,
+    sharedHeadroomBytes,
     sharedChunkCount,
     pages: pageResults,
     errors,
@@ -235,11 +247,17 @@ export function formatBundleBudgetReport(report: BundleBudgetReport): string {
 
   if (report.uniqueChunkCount > 0) {
     lines.push(
-      `  Unique first-load JS: ${formatByteCount(report.uniqueFirstLoadBytes)} / ceiling ${formatByteCount(report.budget.maxUniqueFirstLoadBytes)} (headroom ${formatSignedBytes(report.uniqueFirstLoadHeadroomBytes)}; ${report.uniqueChunkCount} unique chunks, ${report.sharedChunkCount} shared = ${formatByteCount(report.sharedBytes)})`
+      `  Unique first-load JS: ${formatByteCount(report.uniqueFirstLoadBytes)} / ceiling ${formatByteCount(report.budget.maxUniqueFirstLoadBytes)} (headroom ${formatSignedBytes(report.uniqueFirstLoadHeadroomBytes)}; ${report.uniqueChunkCount} unique chunks)`
+    );
+    lines.push(
+      `  Shared JS: ${formatByteCount(report.sharedBytes)} / ceiling ${formatByteCount(report.budget.maxSharedBytes)} (headroom ${formatSignedBytes(report.sharedHeadroomBytes)}; ${report.sharedChunkCount} shared chunks)`
     );
   } else {
     lines.push(
       `  Unique first-load JS: not measured (ceiling ${formatByteCount(report.budget.maxUniqueFirstLoadBytes)})`
+    );
+    lines.push(
+      `  Shared JS: not measured (ceiling ${formatByteCount(report.budget.maxSharedBytes)})`
     );
   }
 

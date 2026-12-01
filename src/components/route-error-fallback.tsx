@@ -15,26 +15,43 @@ export function RouteErrorFallback({
   locale,
   messages,
   error,
-  onRetry,
-}: {
+  retry,
+  reset,
+  isGlobal = false,
+}: RouteErrorProps & {
   locale: Locale;
   messages: Messages["routeError"];
-  error: unknown;
-  onRetry: () => void;
+  isGlobal?: boolean;
 }) {
   const detail = errorMessage(error, "");
+  const homeHref = localeHref(locale, "/");
   return (
     <section className="empty-state-large not-found-state route-error-state" role="alert">
-      <strong>{messages.title}</strong>
-      <span>{messages.body}</span>
+      <strong>{isGlobal ? messages.globalTitle : messages.title}</strong>
+      <span>{isGlobal ? messages.globalBody : messages.body}</span>
       {detail && <p className="tool-error">{detail}</p>}
       <div className="tool-actions route-error-actions">
-        <button className="primary-button" onClick={onRetry} type="button">
+        <button className="primary-button" onClick={() => (retry ?? reset)?.()} type="button">
           {messages.retry}
         </button>
-        <Link className="secondary-button" href={localeHref(locale, "/")}>
-          {messages.backHome}
-        </Link>
+        {isGlobal ? (
+          <>
+            <button
+              className="secondary-button"
+              onClick={() => window.location.reload()}
+              type="button"
+            >
+              {messages.reloadPage}
+            </button>
+            <a className="secondary-button" href={homeHref}>
+              {messages.backHome}
+            </a>
+          </>
+        ) : (
+          <Link className="secondary-button" href={homeHref}>
+            {messages.backHome}
+          </Link>
+        )}
       </div>
     </section>
   );

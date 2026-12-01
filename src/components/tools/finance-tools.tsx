@@ -92,7 +92,6 @@ function Output({ label, value, error }: { label: string; value: string; error?:
 function ExpressionCalculator() {
   const [expression, setExpression] = useState("(120 + 80) * 1.13");
   const result = useMemo(() => {
-    if (!/^[0-9+\-*/%().\s]+$/u.test(expression)) return "只允许数字、括号和四则运算符";
     try {
       const value = evaluateArithmeticExpression(expression);
       return Number.isFinite(value) ? String(Number(value.toFixed(12))) : "结果不是有限数字";

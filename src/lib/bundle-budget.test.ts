@@ -58,6 +58,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1600,
         maxPageBytes: 1350,
+        maxSharedBytes: 1100,
       },
     });
 
@@ -67,6 +68,7 @@ describe("evaluateBundleBudget", () => {
     expect(report.uniqueFirstLoadHeadroomBytes).toBe(100);
     expect(report.uniqueChunkCount).toBe(3);
     expect(report.sharedBytes).toBe(1000);
+    expect(report.sharedHeadroomBytes).toBe(100);
     expect(report.sharedChunkCount).toBe(1);
     expect(report.pages).toEqual([
       {
@@ -106,6 +108,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 2000,
         maxPageBytes: 1200,
+        maxSharedBytes: 1500,
       },
     });
 
@@ -139,6 +142,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1100,
         maxPageBytes: 1000,
+        maxSharedBytes: 1000,
       },
     });
 
@@ -150,6 +154,39 @@ describe("evaluateBundleBudget", () => {
     );
   });
 
+  it("fails when shared JS exceeds maxSharedBytes even if unique and per-page budgets pass", () => {
+    const outDir = createTempOutDir();
+    writeOutFile(outDir, "_next/static/chunks/shared.js", Buffer.alloc(900, "a"));
+    writeOutFile(outDir, "_next/static/chunks/zh.js", Buffer.alloc(100, "b"));
+    writeOutFile(outDir, "_next/static/chunks/en.js", Buffer.alloc(150, "c"));
+
+    writeOutFile(
+      outDir,
+      "index.html",
+      makeHtml(["/_next/static/chunks/shared.js", "/_next/static/chunks/zh.js"])
+    );
+    writeOutFile(
+      outDir,
+      "en.html",
+      makeHtml(["/_next/static/chunks/shared.js", "/_next/static/chunks/en.js"])
+    );
+
+    const report = evaluateBundleBudget({
+      outDir,
+      pages: ["index.html", "en.html"],
+      budget: {
+        maxUniqueFirstLoadBytes: 1500,
+        maxPageBytes: 1200,
+        maxSharedBytes: 850,
+      },
+    });
+
+    expect(report.ok).toBe(false);
+    expect(report.sharedBytes).toBe(900);
+    expect(report.sharedHeadroomBytes).toBe(-50);
+    expect(report.errors.some((error) => error.includes("Shared JS exceeds budget"))).toBe(true);
+  });
+
   it("fails cleanly when the build output directory is missing", () => {
     const missingDir = path.join(tmpdir(), `nonexistent-out-${Date.now()}`);
 
@@ -159,6 +196,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1000,
         maxPageBytes: 1000,
+        maxSharedBytes: 1000,
       },
     });
 
@@ -178,6 +216,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1000,
         maxPageBytes: 1000,
+        maxSharedBytes: 1000,
       },
     });
 
@@ -200,6 +239,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1000,
         maxPageBytes: 1000,
+        maxSharedBytes: 1000,
       },
     });
 
@@ -217,6 +257,7 @@ describe("evaluateBundleBudget", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1000,
         maxPageBytes: 1000,
+        maxSharedBytes: 1000,
       },
     });
 
@@ -243,6 +284,7 @@ describe("formatBundleBudgetReport", () => {
       budget: {
         maxUniqueFirstLoadBytes: 2000,
         maxPageBytes: 1800,
+        maxSharedBytes: 1200,
       },
     });
     const passText = formatBundleBudgetReport(passReport);
@@ -251,6 +293,9 @@ describe("formatBundleBudgetReport", () => {
     expect(passText).toContain("1,500 B");
     expect(passText).toContain("2,000 B");
     expect(passText).toContain("+500 B");
+    expect(passText).toContain("Shared JS: 1,000 B");
+    expect(passText).toContain("1,200 B");
+    expect(passText).toContain("+200 B");
     expect(passText).toContain("index.html");
     expect(passText).toContain("search.html");
 
@@ -260,6 +305,7 @@ describe("formatBundleBudgetReport", () => {
       budget: {
         maxUniqueFirstLoadBytes: 1400,
         maxPageBytes: 1200,
+        maxSharedBytes: 900,
       },
     });
     const failText = formatBundleBudgetReport(failReport);
@@ -267,6 +313,7 @@ describe("formatBundleBudgetReport", () => {
     expect(failText).toContain("FAILED");
     expect(failText).toContain("-100 B");
     expect(failText).toContain("-300 B");
+    expect(failText).toContain("Shared JS exceeds budget");
     expect(failText).toContain("search.html");
   });
 });
