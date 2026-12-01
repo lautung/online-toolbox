@@ -11,6 +11,10 @@ import {
 
 export { errorMessage, formatBytes } from "@/lib/format";
 
+export function isSafeObjectUrl(url: string): boolean {
+  return /^blob:https?:\/\/[^/?#]+\/[^/?#]+$/i.test(url);
+}
+
 export function ToolIntro({ children }: { children: React.ReactNode }) {
   return <p className="tool-intro">{children}</p>;
 }

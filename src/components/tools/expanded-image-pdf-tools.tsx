@@ -31,6 +31,7 @@ import {
   FilePicker,
   formatBytes,
   formatFileName,
+  isSafeObjectUrl,
   loadImage,
   ToolError,
   ToolLabel,
