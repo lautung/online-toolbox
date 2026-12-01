@@ -5,7 +5,7 @@ import type { Locale } from "@/i18n/locales";
 import { localeHref } from "@/i18n/locales";
 import { getMessages } from "@/i18n/messages";
 import { resolveSiteUrl } from "@/lib/site-url";
-import { themeStorageKey } from "@/lib/theme";
+import { themeInitScript } from "@/lib/theme";
 
 /**
  * 两个 root layout（app/(zh)/layout.tsx 与 app/(en)/en/layout.tsx）共用的站点
@@ -39,8 +39,6 @@ export const siteViewport: Viewport = {
   initialScale: 1,
   themeColor: "#1266f5",
 };
-
-const themeInitScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(themeStorageKey)});if(t==="dark")document.documentElement.setAttribute("data-theme","dark")}catch(e){}})()`;
 
 export function SiteRoot({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
