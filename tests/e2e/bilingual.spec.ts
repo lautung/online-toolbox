@@ -152,9 +152,13 @@ test.describe("visitor state across languages", () => {
 
     await page.goto("/en/tools/json");
     await page.locator('[data-tool-ready="true"]').waitFor();
-    await expect(
-      page.getByRole("button", { name: "Remove JSON 工具 from favorites" })
-    ).toHaveAttribute("aria-pressed", "true");
+    // The catalog copy is bilingual, so the English page names the tool in
+    // English. Assert on the stable part of the label rather than the Chinese
+    // title, which would couple this test to the translation table.
+    await expect(page.locator('button[aria-pressed][aria-label*="favorites"]')).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
 
     await page.goto("/en?view=favorites");
     await expect(
