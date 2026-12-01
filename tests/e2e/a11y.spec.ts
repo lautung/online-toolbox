@@ -111,6 +111,7 @@ test.describe("WCAG 2.0/2.1 A & AA accessibility gate", () => {
   test("dark theme on / and /tools/cable-ampacity has zero serious/critical WCAG A/AA violations", async ({
     page,
   }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.route("**/api/stats/events", (route) => route.fulfill({ status: 204 }));
     const guard = await attachRuntimeGuard(page);
 
@@ -123,6 +124,7 @@ test.describe("WCAG 2.0/2.1 A & AA accessibility gate", () => {
         await page.getByRole("button", { name: "切换主题" }).click();
         await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
       }
+      await expect(page.locator(".app-shell")).toHaveCSS("background-color", "rgb(11, 18, 32)");
 
       const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       const blocking = results.violations.filter(
