@@ -50,6 +50,17 @@ export function splitLocalePath(pathname: string): { locale: Locale; path: strin
   return { locale: defaultLocale, path: pathname };
 }
 
+/**
+ * 页面集合并不完全镜像：英文站这一期没有更新日志（docs/adr/0007）。这是
+ * **路由事实**，不是文案问题，因此单独声明一次，由侧边栏、切换器、站点地图
+ * 与 changelog 的 hreflang 共同消费，避免每处各写一个语言判断。
+ */
+const localesWithChangelog: readonly Locale[] = ["zh-CN"];
+
+export function hasChangelog(locale: Locale): boolean {
+  return localesWithChangelog.includes(locale);
+}
+
 /** 静态导出的路由分组与语言目录一一对应，供 `generateStaticParams` 与测试使用。 */
 export function localeRouteParams(): { locale: Locale }[] {
   return locales.map((locale) => ({ locale }));

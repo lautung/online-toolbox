@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 import { CaretLeft, Clock, Star, Tag } from "@phosphor-icons/react";
-import { localeHref, type Locale } from "@/i18n/locales";
+import { hasChangelog, localeHref, type Locale } from "@/i18n/locales";
 import type { Messages } from "@/i18n/messages";
 import { activeCategoryFor, parseHomeViewParam, type HomeView } from "@/lib/shell-navigation";
 import type { ShellData } from "@/lib/shell-data";
@@ -113,7 +113,9 @@ export function SidebarNav({ shell, messages, pathname, open, onClose, navRef }:
   const activeCategory = activeCategoryFor(pathname, shell.toolCategoryBySlug);
   const changelogActive = pathname === "/changelog";
   // 英文站这一期不提供更新日志（docs/adr/0007），因此不渲染入口。
-  const showChangelog = locale === "zh-CN";
+  // 更新日志目前只有中文页（docs/adr/0007）；入口是否出现取决于该页面在
+  // 当前语言下**是否存在**，而不是「文案有没有翻」。
+  const showChangelog = hasChangelog(locale);
 
   return (
     <aside className={`sidebar ${open ? "is-open" : ""}`} id="sidebar-nav" ref={navRef}>

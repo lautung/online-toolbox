@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { localeHref, otherLocale, splitLocalePath, type Locale } from "@/i18n/locales";
+import {
+  hasChangelog,
+  localeHref,
+  otherLocale,
+  splitLocalePath,
+  type Locale,
+} from "@/i18n/locales";
 import type { Messages } from "@/i18n/messages";
 import { writeLocalePreference } from "@/lib/locale-preference";
 
@@ -18,8 +24,9 @@ export function LanguageSwitcher({ locale, messages }: { locale: Locale; message
   // 站点路径可能已被外壳裁成无前缀形式，这里再兜一次，保证幂等。
   const { path: sitePath } = splitLocalePath(pathname);
   const target = otherLocale(locale);
-  // 英文站不提供更新日志（docs/adr/0007），从 /changelog 切到英文时回首页。
-  const hasCounterpart = !(locale === "zh-CN" && sitePath === "/changelog");
+  // 页面集合不完全镜像（docs/adr/0007）：从只有中文的 /changelog 切到目标语言
+  // 时，目标语言没有对等页，回首页而不是给出死链接。
+  const hasCounterpart = sitePath !== "/changelog" || hasChangelog(target);
   const href = localeHref(target, hasCounterpart ? sitePath : "/");
   const label = target === "en" ? messages.shell.switchToEnglish : messages.shell.switchToChinese;
 

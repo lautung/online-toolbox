@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { categories } from "@/data/categories";
-import { localeHref, locales, type Locale } from "@/i18n/locales";
+import { hasChangelog, localeHref, locales, type Locale } from "@/i18n/locales";
 import { languageAlternates } from "@/i18n/metadata";
 import { isToolIndexable } from "@/lib/seo-policy";
 import { resolveSiteUrl } from "@/lib/site-url";
@@ -45,8 +45,8 @@ function withLocales(
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     ...withLocales("/", "weekly", 1),
-    // 英文站这一期不提供更新日志（docs/adr/0007）。
-    ...withLocales("/changelog", "weekly", 0.7, ["zh-CN"]),
+    // 英文站这一期不提供更新日志（docs/adr/0007）；可用语言集中在 locales.ts。
+    ...withLocales("/changelog", "weekly", 0.7, locales.filter(hasChangelog)),
     ...categories.flatMap((category) => withLocales(`/category/${category.id}`, "monthly", 0.7)),
     ...toolRegistry
       .all()

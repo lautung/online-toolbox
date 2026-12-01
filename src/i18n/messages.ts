@@ -15,6 +15,10 @@ export interface Messages {
     readonly titleTemplate: string;
     readonly defaultDescription: string;
     readonly defaultOpenGraphDescription: string;
+    /** 首页 <title>（各语言不复用 defaultTitle 的站点名缀）。 */
+    readonly homeTitle: string;
+    /** 分类页 description 的本地处理尾句；英文留空，避免重复同义句。 */
+    readonly categoryMetaSuffix: string;
     readonly openGraphLocale: string;
   };
   readonly shell: {
@@ -123,6 +127,8 @@ const zhCN: Messages = {
     titleTemplate: "%s | 工具箱",
     defaultDescription: "快速启动 JSON、图片、PDF、开发和生活计算工具，浏览器本地处理。",
     defaultOpenGraphDescription: "文本、图片、开发、PDF 和生活计算工具，浏览器本地处理。",
+    homeTitle: "在线工具箱",
+    categoryMetaSuffix: "，工具均在浏览器本地处理。",
     openGraphLocale: "zh_CN",
   },
   shell: {
@@ -232,6 +238,8 @@ const en: Messages = {
     defaultDescription: "A no-login online toolbox that runs in your browser whenever possible.",
     defaultOpenGraphDescription:
       "Text, image, developer, PDF, and everyday calculators that run in your browser.",
+    homeTitle: "Online Toolbox",
+    categoryMetaSuffix: "",
     openGraphLocale: "en_US",
   },
   shell: {

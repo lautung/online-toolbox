@@ -8,7 +8,7 @@ import { categories, getCategory } from "@/data/categories";
 import { categoryView } from "@/i18n/category-view";
 import { alternatesFor, openGraphLocale } from "@/i18n/metadata";
 import { formatMessage, getMessages } from "@/i18n/messages";
-import { localeHref, type Locale } from "@/i18n/locales";
+import { hasChangelog, localeHref, locales, type Locale } from "@/i18n/locales";
 import { toolView } from "@/i18n/tool-view";
 import { NOINDEX_ROBOTS, toolRobots } from "@/lib/seo-policy";
 import { toolRegistry } from "@/lib/tool-registry";
@@ -17,7 +17,7 @@ import { toDirectorySummaries, toHomeSummaries } from "@/lib/tool-summary";
 export function homeMetadata(locale: Locale): Metadata {
   const t = getMessages(locale);
   return {
-    title: locale === "zh-CN" ? "在线工具箱" : "Online Toolbox",
+    title: t.meta.homeTitle,
     description: t.meta.defaultDescription,
     alternates: alternatesFor(locale, "/"),
   };
@@ -79,7 +79,7 @@ export function categoryMetadata(locale: Locale, slug: string): Metadata {
   const category = getCategory(slug);
   if (!category) return {};
   const view = categoryView(category, locale);
-  const description = `${view.description}${locale === "zh-CN" ? "，工具均在浏览器本地处理。" : ""}`;
+  const description = `${view.description}${getMessages(locale).meta.categoryMetaSuffix}`;
   const path = `/category/${category.id}`;
   return {
     title: view.label,
@@ -166,7 +166,7 @@ export function changelogMetadata(locale: Locale): Metadata {
   return {
     title,
     description,
-    alternates: alternatesFor(locale, "/changelog", ["zh-CN"]),
+    alternates: alternatesFor(locale, "/changelog", locales.filter(hasChangelog)),
     openGraph: {
       title,
       description,
