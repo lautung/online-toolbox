@@ -36,8 +36,8 @@ jobs:
           archive="actionlint_${version}_linux_amd64.tar.gz"
           tmp_dir="$(mktemp -d)"
           trap 'rm -rf "$tmp_dir"' EXIT
-          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${version}/${archive}" -o "$tmp_dir/${archive}"
-          curl -sSfL "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_checksums.txt" -o "$tmp_dir/checksums.txt"
+          curl --retry 3 --retry-all-errors -sSfL "https://github.com/rhysd/actionlint/releases/download/v${version}/${archive}" -o "$tmp_dir/${archive}"
+          curl --retry 3 --retry-all-errors -sSfL "https://github.com/rhysd/actionlint/releases/download/v${version}/actionlint_${version}_checksums.txt" -o "$tmp_dir/checksums.txt"
           (cd "$tmp_dir" && grep "  ${archive}\$" checksums.txt | sha256sum -c -)
           tar -xzf "$tmp_dir/${archive}" -C "$tmp_dir" actionlint
           "$tmp_dir/actionlint"
@@ -48,7 +48,7 @@ jobs:
           cache: npm
 
       - name: Cache Next.js build cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: .next/cache
           key: ${{ runner.os }}-nextjs-${{ hashFiles('package-lock.json') }}-${{ hashFiles('src/**', 'app/**', 'next.config.ts') }}
@@ -75,7 +75,7 @@ jobs:
 
       - name: Cache Playwright Chromium
         id: playwright-cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ steps.playwright-version.outputs.version }}
@@ -106,7 +106,7 @@ jobs:
       - name: Upload static Pages build artifact
         if: >-
           (github.ref == 'refs/heads/master' && github.event_name != 'pull_request') ||
-          (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+          (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
         uses: actions/upload-artifact@v7
         with:
           name: pages-build
@@ -139,7 +139,7 @@ jobs:
           expected_sha256="551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
           tmp_dir="$(mktemp -d)"
           trap 'rm -rf "$tmp_dir"' EXIT
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${version}/${archive}" -o "$tmp_dir/${archive}"
+          curl --retry 3 --retry-all-errors -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${version}/${archive}" -o "$tmp_dir/${archive}"
           echo "${expected_sha256}  ${tmp_dir}/${archive}" | sha256sum -c -
           tar -xzf "$tmp_dir/${archive}" -C "$tmp_dir" gitleaks
           "$tmp_dir/gitleaks" git --no-banner --redact=100 --verbose .
@@ -162,7 +162,7 @@ jobs:
       - run: npm ci
 
       - name: Download static Pages build artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: pages-build
           path: out
@@ -184,7 +184,10 @@ jobs:
 
   preview:
     needs: verify
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -205,7 +208,7 @@ jobs:
       - run: npm ci
 
       - name: Download static Pages build artifact
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: pages-build
           path: out

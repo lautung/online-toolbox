@@ -4,9 +4,29 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    ignore:
+      # typescript-eslint (via eslint-config-next) does not support TypeScript 7.0 yet
+      # (tracked in typescript-eslint/typescript-eslint#10940).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
+      react:
+        patterns:
+          - "react"
+          - "react-dom"
+          - "@types/react"
+          - "@types/react-dom"
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
       dev-dependencies-minor-patch:
         dependency-type: "development"
+        exclude-patterns:
+          - "@types/react"
+          - "@types/react-dom"
+          - "vitest"
+          - "@vitest/*"
         update-types:
           - "minor"
           - "patch"
