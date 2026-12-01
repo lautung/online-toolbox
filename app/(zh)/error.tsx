@@ -11,7 +11,8 @@ export default function ZhRouteError({ error, retry, reset }: RouteErrorProps) {
       error={error}
       locale={locale}
       messages={getMessages(locale).routeError}
-      onRetry={() => (retry ?? reset)?.()}
+      reset={reset}
+      retry={retry}
     />
   );
 }

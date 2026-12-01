@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { gotoTool } from "./helpers";
-
-async function muteStats(page: Page): Promise<void> {
-  await page.route("**/api/stats/events", (route) => route.fulfill({ status: 204 }));
-}
+import { gotoTool, muteStats } from "./helpers";
 
 async function assertNoHorizontalOverflow(page: Page, contextLabel: string): Promise<void> {
   const overflow = await page.evaluate(() => ({

@@ -1,54 +1,9 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
-
-interface RecordedCspViolation {
-  violatedDirective: string;
-  effectiveDirective: string;
-  blockedURI: string;
-  sourceFile: string;
-}
+import { expect, test } from "@playwright/test";
+import { attachRuntimeGuard, muteStats } from "./helpers";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
-
-async function attachRuntimeGuard(page: Page) {
-  const pageErrors: string[] = [];
-  const runtimeViolations: RecordedCspViolation[] = [];
-
-  await page.addInitScript(() => {
-    const key = "__cspViolations";
-    const win = window as unknown as Record<string, unknown>;
-    if (!Array.isArray(win[key])) {
-      win[key] = [];
-    }
-    document.addEventListener("securitypolicyviolation", (event) => {
-      (win[key] as RecordedCspViolation[]).push({
-        violatedDirective: event.violatedDirective,
-        effectiveDirective: event.effectiveDirective,
-        blockedURI: event.blockedURI,
-        sourceFile: event.sourceFile,
-      });
-    });
-  });
-
-  page.on("pageerror", (error) => {
-    pageErrors.push(error.message);
-  });
-
-  return {
-    async assertClean(route: string) {
-      const captured = await page.evaluate(() => {
-        const win = window as unknown as Record<string, RecordedCspViolation[] | undefined>;
-        const list = win.__cspViolations ?? [];
-        win.__cspViolations = [];
-        return list;
-      });
-      runtimeViolations.push(...captured);
-      expect(runtimeViolations, `Expected zero CSP violations on ${route}`).toEqual([]);
-      expect(pageErrors, `Expected zero uncaught page errors on ${route}`).toEqual([]);
-    },
-  };
-}
 
 interface A11yRouteCase {
   path: string;
@@ -74,7 +29,7 @@ test.describe("WCAG 2.0/2.1 A & AA accessibility gate", () => {
     test(`${routeCase.path} has zero serious/critical WCAG A/AA violations and zero CSP/page errors`, async ({
       page,
     }) => {
-      await page.route("**/api/stats/events", (route) => route.fulfill({ status: 204 }));
+      await muteStats(page);
       const guard = await attachRuntimeGuard(page);
 
       const response = await page.goto(routeCase.path);
@@ -112,7 +67,7 @@ test.describe("WCAG 2.0/2.1 A & AA accessibility gate", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.route("**/api/stats/events", (route) => route.fulfill({ status: 204 }));
+    await muteStats(page);
     const guard = await attachRuntimeGuard(page);
 
     for (const path of ["/", "/tools/cable-ampacity"]) {

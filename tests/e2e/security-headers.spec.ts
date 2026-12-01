@@ -1,14 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { PDFDocument } from "pdf-lib";
 import { encodeWav } from "../../src/lib/audio-pcm";
-import { gotoTool } from "./helpers";
-
-interface RecordedCspViolation {
-  violatedDirective: string;
-  effectiveDirective: string;
-  blockedURI: string;
-  sourceFile: string;
-}
+import { attachRuntimeGuard, gotoTool, muteStats } from "./helpers";
 
 const TINY_PNG_BASE64 =
   "iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAADklEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -39,49 +32,6 @@ function parseCspDirectives(cspHeader: string): Map<string, string[]> {
     if (name) directives.set(name.toLowerCase(), values);
   }
   return directives;
-}
-
-async function attachRuntimeGuard(page: Page) {
-  const pageErrors: string[] = [];
-  const runtimeViolations: RecordedCspViolation[] = [];
-
-  await page.addInitScript(() => {
-    const key = "__cspViolations";
-    const win = window as unknown as Record<string, unknown>;
-    if (!Array.isArray(win[key])) {
-      win[key] = [];
-    }
-    document.addEventListener("securitypolicyviolation", (event) => {
-      (win[key] as RecordedCspViolation[]).push({
-        violatedDirective: event.violatedDirective,
-        effectiveDirective: event.effectiveDirective,
-        blockedURI: event.blockedURI,
-        sourceFile: event.sourceFile,
-      });
-    });
-  });
-
-  page.on("pageerror", (error) => {
-    pageErrors.push(error.message);
-  });
-
-  const drainViolations = async () => {
-    const captured = await page.evaluate(() => {
-      const win = window as unknown as Record<string, RecordedCspViolation[] | undefined>;
-      const list = win.__cspViolations ?? [];
-      win.__cspViolations = [];
-      return list;
-    });
-    runtimeViolations.push(...captured);
-  };
-
-  return {
-    async assertClean() {
-      await drainViolations();
-      expect(runtimeViolations, "Expected zero CSP violations").toEqual([]);
-      expect(pageErrors, "Expected zero uncaught page errors").toEqual([]);
-    },
-  };
 }
 
 function assertSecurityHeaders(headers: Record<string, string>) {
@@ -182,7 +132,7 @@ test.describe("Security headers and pragmatic static CSP", () => {
     await guard.assertClean();
 
     // Avoid polluting shared local D1 ranking (smoke.spec.ts asserts base64 ranks first).
-    await page.route("**/api/stats/events", (route) => route.fulfill({ status: 204 }));
+    await muteStats(page);
 
     // 3. Real PDF processing: pdf-merge (pdf-lib) and pdf-to-img (pdfjs-dist Web Worker + canvas + blob img)
     const pdfOne = await createMinimalPdfBuffer("Page One");
