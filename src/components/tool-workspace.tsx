@@ -3,6 +3,8 @@
 import dynamic from "next/dynamic";
 import { useSyncExternalStore } from "react";
 import type { ToolExecutorId } from "@/data/types";
+import type { Messages } from "@/i18n/messages";
+import { ToolErrorBoundary } from "./tool-error-boundary";
 import { CatalogFallback } from "./tools/catalog-fallback";
 import { ToolSurface } from "./tools/shared";
 import {
@@ -85,12 +87,14 @@ export function ToolWorkspace({
   description,
   toolId,
   category,
+  errorMessages,
 }: {
   executor: ToolExecutorId;
   title: string;
   description: string;
   toolId: string;
   category: string;
+  errorMessages: Messages["toolError"];
 }) {
   // 活跃执行器的键由 TOOL_GROUP_LOADERS 的 Record 类型保证存在；`?? null` 只用于
   // 把 Partial 视图收窄成可渲染组件，不会落到目录回落分支。
@@ -102,7 +106,9 @@ export function ToolWorkspace({
   );
   return (
     <ToolSurface description={description} title={title}>
-      {content}
+      <ToolErrorBoundary messages={errorMessages} toolId={toolId}>
+        {content}
+      </ToolErrorBoundary>
     </ToolSurface>
   );
 }
