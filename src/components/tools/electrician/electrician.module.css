@@ -192,7 +192,7 @@
   color: var(--text);
   font-size: 14px;
   line-height: 1.3;
-  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .alertStack {
@@ -436,8 +436,9 @@
   border-radius: 8px;
   background: var(--surface);
 }
+
 .compareTableWrap:focus-visible {
-  outline: 3px solid rgba(18, 102, 245, 0.35);
+  outline: 3px solid rgb(18 102 245 / 35%);
   outline-offset: 2px;
 }
 
@@ -583,7 +584,7 @@
   margin-top: 12px;
 }
 
-@media (max-width: 760px) {
+@media (width <= 760px) {
   .heroSubMetrics {
     grid-template-columns: 1fr;
   }
@@ -597,7 +598,7 @@
   }
 }
 
-@media (max-width: 440px) {
+@media (width <= 440px) {
   .circuitGrid {
     grid-template-columns: 1fr;
   }
