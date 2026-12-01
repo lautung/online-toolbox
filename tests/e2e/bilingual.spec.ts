@@ -177,3 +177,29 @@ test.describe("visitor state across languages", () => {
     ).toHaveCount(1);
   });
 });
+
+test.describe("language switcher", () => {
+  test("keeps the search query when switching language", async ({ page }) => {
+    // 规格 #93 用户故事 18：英文站搜索后，URL 里的查询串要能保留与回显。
+    await page.goto("/en/search?q=base64");
+    await expect(page.locator(".directory-card").first()).toBeVisible();
+
+    await page.locator(".language-switch").click();
+    await page.waitForURL("**/search?q=base64");
+
+    // 语言确实换了，查询串与结果集随之保留。
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+    await expect(page.locator(".directory-card").first()).toBeVisible();
+    await expect(
+      page.locator(".directory-card").filter({ hasText: "Base64" }).first()
+    ).toBeVisible();
+  });
+
+  test("falls back to the target home from a page only one language has", async ({ page }) => {
+    // /changelog 只有中文（docs/adr/0007）：切到英文时应落在英文首页。
+    await page.goto("/changelog");
+    await page.locator(".language-switch").click();
+    await page.waitForURL("**/en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  });
+});
