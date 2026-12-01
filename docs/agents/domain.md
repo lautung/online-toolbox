@@ -21,7 +21,9 @@
     ├── 0002-cloudflare-worker-popular-tools.md
     ├── 0003-cloudflare-workers-migration.md
     ├── 0004-merge-stats-into-main-worker.md
-    └── 0005-cloudflare-pages-migration.md
+    ├── 0005-cloudflare-pages-migration.md
+    ├── 0006-catalog-only-noindex.md
+    └── 0007-bilingual-routing-and-catalog.md
 ```
 
 ## 使用 glossary 的词汇
@@ -29,6 +31,8 @@
 当输出中命名领域概念（UI 文案、issue 标题、重构提案、假设、测试名）时，使用根目录 `GLOSSARY.md` 定义的术语，不要漂移到 `GLOSSARY.md` 明确规避的同义词。
 
 如果需要的概念还不在 glossary 里，这是一个信号：要么你在发明项目不用的语言（请重新考虑），要么存在真实缺口（记下来交给 `/domain-modeling`）。
+
+英文文案使用同一条目的 `_Avoid (en)_` 列。中文门禁的正则只认 `_Avoid_:`，英文标记写作 `_Avoid (en)_:`，因此新增英文列不会改变中文门禁读到的词集——两条门禁各自独立，改一条不会悄悄影响另一条。英文风格细则见 `docs/i18n/english-catalog-style.md`。
 
 ## 标记 ADR 冲突
 

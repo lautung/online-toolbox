@@ -14,6 +14,8 @@ import {
   Shuffle,
   Star,
 } from "@phosphor-icons/react";
+import { localeHref, type Locale } from "@/i18n/locales";
+import { formatMessage, type Messages } from "@/i18n/messages";
 import type { HomeToolSummary } from "@/lib/tool-summary";
 import {
   hasPopularityData,
@@ -24,6 +26,7 @@ import {
 import type { PopularityIndex } from "@/lib/popular-tools";
 import { parseHomeViewParam, type HomeView } from "@/lib/shell-navigation";
 import { resolveOrderedTools, visitorStore } from "@/lib/visitor-state";
+import { LocaleHint } from "./locale-hint";
 import { ToolIcon } from "./icon";
 
 // 首页 ?view= 读取（issue #34）：收拢在独立 Suspense 子组件内，避免静态渲染时 CSR 裁剪波及首页正文。
@@ -53,25 +56,37 @@ function IconBox({
 function ToolCard({
   tool,
   isFavorite,
+  messages,
+  locale,
   onToggleFavorite,
   onOpen,
   compact = false,
 }: {
   tool: HomeToolSummary;
   isFavorite: boolean;
+  messages: Messages;
+  locale: Locale;
   onToggleFavorite: (id: string) => void;
   onOpen: (tool: HomeToolSummary) => void;
   compact?: boolean;
 }) {
   return (
     <article className={`tool-card ${compact ? "tool-card-compact" : ""}`}>
-      <Link className="tool-card-link" href={`/tools/${tool.slug}`} onClick={() => onOpen(tool)}>
+      <Link
+        className="tool-card-link"
+        href={localeHref(locale, `/tools/${tool.slug}`)}
+        onClick={() => onOpen(tool)}
+      >
         <IconBox color={tool.color} icon={tool.icon} size={compact ? 21 : 23} />
         <span className="tool-card-title">{tool.shortTitle}</span>
       </Link>
       {compact && (
         <button
-          aria-label={isFavorite ? `取消收藏 ${tool.title}` : `收藏 ${tool.title}`}
+          aria-label={
+            isFavorite
+              ? formatMessage(messages.home.favoriteToggleOn, { title: tool.title })
+              : formatMessage(messages.home.favoriteToggleOff, { title: tool.title })
+          }
           aria-pressed={isFavorite}
           className={`favorite-toggle ${isFavorite ? "is-favorite" : ""}`}
           onClick={() => onToggleFavorite(tool.id)}
@@ -90,9 +105,13 @@ function ToolCard({
 export function HomeClient({
   tools: toolItems,
   popularity,
+  locale,
+  messages,
 }: {
   tools: readonly HomeToolSummary[];
   popularity?: PopularityIndex | null;
+  locale: Locale;
+  messages: Messages;
 }) {
   const [viewMode, setViewMode] = useState<HomeView>("all");
   const { favoriteIds, recentIds } = useSyncExternalStore(
@@ -142,9 +161,14 @@ export function HomeClient({
   );
   const visibleTools = showAll || viewMode !== "all" ? filteredTools : filteredTools.slice(0, 8);
   const activeLabel =
-    viewMode === "favorites" ? "我的收藏" : viewMode === "recent" ? "最近使用" : "全部工具";
+    viewMode === "favorites"
+      ? messages.home.favoritesHeading
+      : viewMode === "recent"
+        ? messages.sidebar.recent
+        : messages.home.allToolsLabel;
   // 热门工具标注（见 GLOSSARY.md）：仅在有热度数据时显示，否则排序已退化为目录序。
   const showPopularityHint = hasPopularityData(effectivePopularity) && viewMode === "all";
+  const homePath = localeHref(locale, "/");
 
   const showToast = (message: string) => setToast(message);
   const openTool = (tool: HomeToolSummary) => {
@@ -152,9 +176,12 @@ export function HomeClient({
   };
   const toggleFavorite = (id: string) => {
     const tool = toolById.get(id);
+    const title = tool?.title ?? "";
     const nowFavorite = visitorStore.toggleFavorite(id);
     showToast(
-      nowFavorite ? `已收藏「${tool?.title ?? "工具"}」` : `已取消收藏「${tool?.title ?? "工具"}」`
+      nowFavorite
+        ? formatMessage(messages.home.favoriteAddedToast, { title })
+        : formatMessage(messages.home.favoriteRemovedToast, { title })
     );
   };
 
@@ -164,17 +191,19 @@ export function HomeClient({
         <HomeViewParam onView={setViewMode} />
       </Suspense>
 
-      <h1 className="visually-hidden">在线工具箱：搜索或打开本地处理工具</h1>
+      <LocaleHint locale={locale} messages={messages} />
+
+      <h1 className="visually-hidden">{messages.home.hiddenHeading}</h1>
 
       <section aria-labelledby="favorites-heading" className="favorites-section">
         <div className="section-heading">
-          <h2 id="favorites-heading">收藏</h2>
+          <h2 id="favorites-heading">{messages.home.favoritesHeading}</h2>
           <button
             className={`text-button ${manageFavorites ? "is-active" : ""}`}
             onClick={() => setManageFavorites((value) => !value)}
             type="button"
           >
-            {manageFavorites ? "完成" : "管理"}
+            {manageFavorites ? messages.home.done : messages.home.manage}
           </button>
         </div>
         <div className="favorite-grid">
@@ -183,6 +212,8 @@ export function HomeClient({
               compact
               isFavorite={favoriteIds.includes(tool.id)}
               key={tool.id}
+              locale={locale}
+              messages={messages}
               onOpen={openTool}
               onToggleFavorite={toggleFavorite}
               tool={tool}
@@ -191,18 +222,17 @@ export function HomeClient({
           {favoriteTools.length < 9 && (
             <button
               className="tool-card add-favorite"
-              onClick={() => showToast("点击工具右上角的星标即可收藏")}
+              onClick={() => showToast(messages.home.addFavoriteHint)}
               type="button"
             >
               <Plus aria-hidden="true" size={23} />
-              <span className="tool-card-title">添加收藏</span>
+              <span className="tool-card-title">{messages.home.addFavorite}</span>
             </button>
           )}
         </div>
         {manageFavorites && (
           <p className="helper-note">
-            <Star aria-hidden="true" size={14} weight="fill" />{" "}
-            点击工具右上角的星标即可移除或重新收藏
+            <Star aria-hidden="true" size={14} weight="fill" /> {messages.home.manageHint}
           </p>
         )}
       </section>
@@ -214,10 +244,12 @@ export function HomeClient({
             <div className="panel-header-meta">
               {showPopularityHint && (
                 <span className="popularity-hint">
-                  <Fire aria-hidden="true" size={12} weight="fill" /> 热门 · 按最近 30 天使用量排序
+                  <Fire aria-hidden="true" size={12} weight="fill" /> {messages.home.popularityHint}
                 </span>
               )}
-              <span className="result-count">{filteredTools.length} 个工具</span>
+              <span className="result-count">
+                {formatMessage(messages.home.toolCount, { count: filteredTools.length })}
+              </span>
             </div>
           </div>
           {visibleTools.length > 0 ? (
@@ -228,7 +260,7 @@ export function HomeClient({
                   <div className="tool-row" key={tool.id}>
                     <Link
                       className="tool-row-main"
-                      href={`/tools/${tool.slug}`}
+                      href={localeHref(locale, `/tools/${tool.slug}`)}
                       onClick={() => openTool(tool)}
                     >
                       <IconBox color={tool.color} icon={tool.icon} size={22} />
@@ -238,11 +270,16 @@ export function HomeClient({
                       </span>
                       <span className="tool-row-category">{tool.categoryLabel}</span>
                       <span className="tool-row-open">
-                        打开 <ArrowRight aria-hidden="true" size={15} weight="bold" />
+                        {messages.home.open}{" "}
+                        <ArrowRight aria-hidden="true" size={15} weight="bold" />
                       </span>
                     </Link>
                     <button
-                      aria-label={isFavorite ? `取消收藏 ${tool.title}` : `收藏 ${tool.title}`}
+                      aria-label={
+                        isFavorite
+                          ? formatMessage(messages.home.favoriteToggleOn, { title: tool.title })
+                          : formatMessage(messages.home.favoriteToggleOff, { title: tool.title })
+                      }
                       aria-pressed={isFavorite}
                       className={`favorite-toggle tool-row-favorite ${isFavorite ? "is-favorite" : ""}`}
                       onClick={() => toggleFavorite(tool.id)}
@@ -257,13 +294,17 @@ export function HomeClient({
           ) : (
             <div className="empty-state">
               <MagnifyingGlass aria-hidden="true" size={28} />
-              <strong>{viewMode === "favorites" ? "还没有收藏工具" : "暂无最近使用"}</strong>
+              <strong>
+                {viewMode === "favorites"
+                  ? messages.home.emptyFavoritesTitle
+                  : messages.home.emptyRecentTitle}
+              </strong>
               <span>
                 {viewMode === "favorites"
-                  ? "点击工具右侧的星标即可添加收藏。"
-                  : "打开任意工具后会记录在这里。"}
+                  ? messages.home.emptyFavoritesBody
+                  : messages.home.emptyRecentBody}
               </span>
-              <Link href="/">浏览全部工具</Link>
+              <Link href={homePath}>{messages.home.browseAll}</Link>
             </div>
           )}
           {viewMode === "all" && filteredTools.length > 8 && (
@@ -272,7 +313,9 @@ export function HomeClient({
               onClick={() => setShowAll((value) => !value)}
               type="button"
             >
-              {showAll ? "收起工具" : `查看全部 ${toolItems.length} 个工具`}{" "}
+              {showAll
+                ? messages.home.collapseTools
+                : formatMessage(messages.home.viewAllTools, { count: toolItems.length })}{" "}
               <CaretDown aria-hidden="true" className={showAll ? "rotate-180" : ""} size={16} />
             </button>
           )}
@@ -280,7 +323,7 @@ export function HomeClient({
 
         <aside aria-labelledby="recommend-heading" className="recommend-panel">
           <div className="panel-header">
-            <h2 id="recommend-heading">今日推荐</h2>
+            <h2 id="recommend-heading">{messages.home.recommendationsHeading}</h2>
             <button
               className="refresh-button"
               onClick={() =>
@@ -288,14 +331,14 @@ export function HomeClient({
               }
               type="button"
             >
-              <Shuffle aria-hidden="true" size={14} /> 换一换
+              <Shuffle aria-hidden="true" size={14} /> {messages.home.shuffle}
             </button>
           </div>
           <div className="recommend-list">
             {rotatedRecommendations.map((tool) => (
               <Link
                 className="recommend-item"
-                href={`/tools/${tool.slug}`}
+                href={localeHref(locale, `/tools/${tool.slug}`)}
                 key={tool.id}
                 onClick={() => openTool(tool)}
               >
@@ -314,9 +357,9 @@ export function HomeClient({
 
       <section aria-labelledby="new-heading" className="new-section">
         <div className="panel-header">
-          <h2 id="new-heading">工具精选</h2>
-          <Link className="refresh-button" href="/search">
-            查看工具目录 <ArrowRight aria-hidden="true" size={14} />
+          <h2 id="new-heading">{messages.home.featuredHeading}</h2>
+          <Link className="refresh-button" href={localeHref(locale, "/search")}>
+            {messages.home.viewDirectory} <ArrowRight aria-hidden="true" size={14} />
           </Link>
         </div>
         <div className="new-grid">
@@ -325,7 +368,7 @@ export function HomeClient({
             return tool ? (
               <Link
                 className="new-card"
-                href={`/tools/${tool.slug}`}
+                href={localeHref(locale, `/tools/${tool.slug}`)}
                 key={tool.id}
                 onClick={() => openTool(tool)}
               >
@@ -340,8 +383,7 @@ export function HomeClient({
         </div>
       </section>
       <footer className="footer-note">
-        <ShieldCheck aria-hidden="true" size={15} /> 浏览器本地处理 · 无需登录 ·
-        不上传原始文本和文件
+        <ShieldCheck aria-hidden="true" size={15} /> {messages.home.footerNote}
       </footer>
       {toast && (
         <div className="toast" role="status">

@@ -7,7 +7,8 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
 
-import { shellData } from "@/lib/shell-data";
+import { getMessages } from "@/i18n/messages";
+import { shellDataFor } from "@/lib/shell-data";
 import { AppShell } from "./app-shell";
 import { ThemeProvider } from "./theme-provider";
 
@@ -21,7 +22,7 @@ describe("AppShell accessibility baseline", () => {
   it("offers a skip link to the focusable main content before the topbar", () => {
     const html = renderToStaticMarkup(
       <ThemeProvider>
-        <AppShell shell={shellData}>
+        <AppShell messages={getMessages("zh-CN")} shell={shellDataFor("zh-CN")}>
           <p>页面内容</p>
         </AppShell>
       </ThemeProvider>
@@ -39,7 +40,7 @@ describe("AppShell accessibility baseline", () => {
   it("keeps main content interactive while the mobile drawer is closed", () => {
     const html = renderToStaticMarkup(
       <ThemeProvider>
-        <AppShell shell={shellData}>
+        <AppShell messages={getMessages("zh-CN")} shell={shellDataFor("zh-CN")}>
           <p>页面内容</p>
         </AppShell>
       </ThemeProvider>

@@ -1,5 +1,8 @@
 import Link from "next/link";
 import type { ToolDefinition } from "@/data/types";
+import { localeHref, type Locale } from "@/i18n/locales";
+import { formatMessage, type Messages } from "@/i18n/messages";
+import { toolView } from "@/i18n/tool-view";
 import { ToolIcon } from "./icon";
 import { ToolPageActions } from "./tool-page-actions";
 import { ToolWorkspace } from "./tool-workspace";
@@ -9,59 +12,85 @@ import { ToolWorkspace } from "./tool-workspace";
 export function ToolPage({
   tool,
   relatedTools,
+  locale,
+  messages,
 }: {
   tool: ToolDefinition;
   relatedTools: readonly ToolDefinition[];
+  locale: Locale;
+  messages: Messages;
 }) {
+  const view = toolView(tool, locale);
+  const categoryPath = localeHref(locale, `/category/${tool.category}`);
+  const relatedViews = relatedTools.map((related) => ({
+    tool: related,
+    view: toolView(related, locale),
+  }));
+
   return (
     <div className="tool-page-main">
-      <nav aria-label="面包屑" className="tool-breadcrumb">
-        <Link href="/">首页</Link>
+      <nav aria-label={messages.toolPage.breadcrumbAriaLabel} className="tool-breadcrumb">
+        <Link href={localeHref(locale, "/")}>{messages.toolPage.home}</Link>
         <ToolIcon icon="arrow-right" size={13} />
-        <Link href={`/category/${tool.category}`}>{tool.categoryLabel}</Link>
+        <Link href={categoryPath}>{view.categoryLabel}</Link>
         <ToolIcon icon="arrow-right" size={13} />
-        <span>{tool.title}</span>
+        <span>{view.title}</span>
       </nav>
       <section className="tool-page-heading">
         <div className="tool-page-title-row">
-          <h1>{tool.title}</h1>
-          <ToolPageActions toolId={tool.id} toolTitle={tool.title} />
+          <h1>{view.title}</h1>
+          <ToolPageActions
+            favoriteLabel={messages.toolPage.favorite}
+            favoriteOff={formatMessage(messages.toolPage.favoriteOff, { title: view.title })}
+            favoriteOn={formatMessage(messages.toolPage.favoriteOn, { title: view.title })}
+            toolId={tool.id}
+          />
         </div>
-        <p>{tool.description}</p>
+        <p>{view.description}</p>
         <div className="tool-meta-row">
-          <span className="tool-meta-chip">{tool.categoryLabel}</span>
-          <span className="tool-meta-chip local">浏览器本地处理</span>
+          <span className="tool-meta-chip">{view.categoryLabel}</span>
+          <span className="tool-meta-chip local">{messages.toolPage.localProcessing}</span>
           <span className="tool-meta-chip">
             {tool.coverage === "full"
-              ? "专用工作区已接入"
+              ? messages.toolPage.coverageFull
               : tool.coverage === "partial"
-                ? "部分能力已接入"
-                : "目录已收录，执行器接入中"}
+                ? messages.toolPage.coveragePartial
+                : messages.toolPage.coverageCatalogOnly}
           </span>
         </div>
       </section>
+      {/* 工作区仍是中文（docs/adr/0007）：消息字典用空串表示「该语言不需要
+          这句」，因此这里只看文案数据、不按语言分支——新增语言只需补文案。
+          说明文本与页面语言一致，故不覆盖 lang（若标成 zh-CN，读屏器会用
+          中文规则念英文）。 */}
+      {messages.toolPage.workspaceChineseOnly && (
+        <p className="tool-language-note">{messages.toolPage.workspaceChineseOnly}</p>
+      )}
       <ToolWorkspace
         category={tool.category}
-        description={tool.description}
+        description={view.description}
         executor={tool.executor}
-        title={tool.title}
+        title={view.title}
         toolId={tool.slug}
       />
       <p className="tool-note">
-        <ToolIcon icon="shield" size={16} /> {tool.privacyNote}{" "}
-        原始输入、文件和处理结果不会写入服务端日志。
+        <ToolIcon icon="shield" size={16} /> {view.privacyNote} {messages.toolPage.privacyTail}
       </p>
-      {relatedTools.length > 0 && (
+      {relatedViews.length > 0 && (
         <section className="related-tools">
           <div className="panel-header">
-            <h2>相关工具</h2>
-            <Link className="refresh-button" href={`/category/${tool.category}`}>
-              查看分类 <ToolIcon icon="arrow-right" size={14} />
+            <h2>{messages.toolPage.relatedHeading}</h2>
+            <Link className="refresh-button" href={categoryPath}>
+              {messages.toolPage.viewCategory} <ToolIcon icon="arrow-right" size={14} />
             </Link>
           </div>
           <div className="directory-grid">
-            {relatedTools.map((related) => (
-              <Link className="directory-card" href={`/tools/${related.slug}`} key={related.id}>
+            {relatedViews.map(({ tool: related, view: relatedView }) => (
+              <Link
+                className="directory-card"
+                href={localeHref(locale, `/tools/${related.slug}`)}
+                key={related.id}
+              >
                 <span
                   className="icon-box"
                   style={{ "--icon-color": related.color } as React.CSSProperties}
@@ -69,8 +98,8 @@ export function ToolPage({
                   <ToolIcon color={related.color} icon={related.icon} size={22} />
                 </span>
                 <span className="directory-card-copy">
-                  <strong>{related.title}</strong>
-                  <span>{related.description}</span>
+                  <strong>{relatedView.title}</strong>
+                  <span>{relatedView.description}</span>
                 </span>
               </Link>
             ))}
@@ -78,8 +107,8 @@ export function ToolPage({
         </section>
       )}
       <div className="tool-footer">
-        <Link className="refresh-button" href="/">
-          <ToolIcon icon="arrow-left" size={14} /> 返回工具箱首页
+        <Link className="refresh-button" href={localeHref(locale, "/")}>
+          <ToolIcon icon="arrow-left" size={14} /> {messages.toolPage.backHome}
         </Link>
       </div>
     </div>

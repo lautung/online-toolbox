@@ -3,22 +3,27 @@
 import { MagnifyingGlass, X } from "@phosphor-icons/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { buildSearchHref, isSearchShortcut } from "@/lib/shell-navigation";
-
-const searchPlaceholder = "快速启动：搜索工具（如：图片压缩、PDF 合并）";
+import type { Locale } from "@/i18n/locales";
+import type { Messages } from "@/i18n/messages";
+import { buildSearchHref, isSearchShortcut, searchPath } from "@/lib/shell-navigation";
 
 // 静态回退表单：静态渲染时（/、/category/*、/tools/*）useSearchParams
 // 触发的 CSR 裁剪只到这个 Suspense 边界，初始 HTML 里保留可提交的
 // 搜索框（同旧 SiteHeader 的纯 form），水合后换成交互版。
-export function TopbarSearchFallback() {
+export function TopbarSearchFallback({ messages, locale }: { messages: Messages; locale: Locale }) {
   return (
-    <form action="/search" aria-label="全站搜索" className="search-bar" role="search">
+    <form
+      action={searchPath(locale)}
+      aria-label={messages.search.formAriaLabel}
+      className="search-bar"
+      role="search"
+    >
       <MagnifyingGlass aria-hidden="true" size={19} />
       <input
-        aria-label="搜索工具"
+        aria-label={messages.search.inputAriaLabel}
         autoComplete="off"
         name="q"
-        placeholder={searchPlaceholder}
+        placeholder={messages.search.placeholder}
         spellCheck={false}
         type="search"
       />
@@ -29,7 +34,7 @@ export function TopbarSearchFallback() {
 
 // 全站搜索框（issue #34 决策 3）：Ctrl/Cmd+K 聚焦，Esc 清空，
 // 提交跳 /search?q=；搜索页回显当前 q。
-export function TopbarSearch() {
+export function TopbarSearch({ messages, locale }: { messages: Messages; locale: Locale }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const query = searchParams.get("q") ?? "";
@@ -60,19 +65,25 @@ export function TopbarSearch() {
 
   const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const href = buildSearchHref(value);
+    const href = buildSearchHref(value, locale);
     if (href) router.push(href);
   };
 
   return (
-    <form aria-label="全站搜索" className="search-bar" onSubmit={submitSearch} role="search">
+    <form
+      action={searchPath(locale)}
+      aria-label={messages.search.formAriaLabel}
+      className="search-bar"
+      onSubmit={submitSearch}
+      role="search"
+    >
       <MagnifyingGlass aria-hidden="true" size={19} />
       <input
         aria-keyshortcuts="Control+K Meta+K"
-        aria-label="搜索工具"
+        aria-label={messages.search.inputAriaLabel}
         autoComplete="off"
         onChange={(event) => setValue(event.target.value)}
-        placeholder={searchPlaceholder}
+        placeholder={messages.search.placeholder}
         ref={inputRef}
         spellCheck={false}
         type="search"
@@ -81,7 +92,7 @@ export function TopbarSearch() {
       <kbd className="search-shortcut">Ctrl K</kbd>
       {value && (
         <button
-          aria-label="清空搜索"
+          aria-label={messages.search.clearLabel}
           className="search-clear"
           onClick={() => setValue("")}
           type="button"

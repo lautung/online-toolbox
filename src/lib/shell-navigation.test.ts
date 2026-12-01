@@ -47,9 +47,9 @@ describe("shell-navigation", () => {
   });
 
   it("builds search hrefs for non-empty trimmed queries only", () => {
-    expect(buildSearchHref("   ")).toBeNull();
-    expect(buildSearchHref("")).toBeNull();
-    expect(buildSearchHref("  图片 压缩 ")).toBe(
+    expect(buildSearchHref("   ", "zh-CN")).toBeNull();
+    expect(buildSearchHref("", "zh-CN")).toBeNull();
+    expect(buildSearchHref("  图片 压缩 ", "zh-CN")).toBe(
       "/search?q=%E5%9B%BE%E7%89%87%20%E5%8E%8B%E7%BC%A9"
     );
   });

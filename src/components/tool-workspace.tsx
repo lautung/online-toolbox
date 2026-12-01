@@ -14,6 +14,8 @@ import {
 // 工具工作区调度（issue #79）：20 个活跃工具组全部按需加载，访客只下载并
 // 水合当前工具所属的组。组内容仍参与服务端渲染（保留工具页可爬取的初始
 // HTML），chunk 到达前显示占位。
+// 工作区仍是中文（docs/adr/0007）：调度表在模块加载时创建一次，加载文案
+// 因此固定为中文，与工作区正文一致；英文站由工具页头部说明这一点。
 function ToolGroupLoading() {
   return (
     <p className="tool-loading" role="status">
