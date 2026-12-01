@@ -66,7 +66,7 @@ npm test
 静态站点（Next.js `output: "export"` 输出到 `out/`）与热门统计 Pages Functions（[`functions/api/stats/`](./functions/api/stats)）一起部署到 **Cloudflare Pages**（本地预览可用 `npm run preview`，手动发布可用 `npm run deploy`；复用同源 D1 `DB` 与 `THROTTLE` KV，`/api/stats/top` 通过 `s-maxage=3600` 在 Cloudflare CDN 边缘缓存 1 小时，过期事件由 [`.github/workflows/prune-stats.yml`](./.github/workflows/prune-stats.yml) 每日定时清理）。
 
 - **D1 迁移**：迁移文件位于 [`db/migrations/`](./db/migrations)，由 CI 在部署前自动执行 `wrangler d1 migrations apply online-toolbox-stats --remote`。
-- **构建变量与 CI 凭据**：`NEXT_PUBLIC_SITE_URL` 在构建期内联，可在 GitHub **Repository Variables**（而非 Environment Variables，因为 `verify` 阶段先于 `deploy` 构建产物）配置 `NEXT_PUBLIC_SITE_URL` 为你的自定义域名（默认回退 `https://online-toolbox-bpc.pages.dev`）；GitHub Environment `Production` 中的 `CLOUDFLARE_API_TOKEN` 需具备 Cloudflare Pages、Workers KV Storage 与 D1 的 Edit 权限。
+- **构建变量与 CI 凭据**：`NEXT_PUBLIC_SITE_URL` 在构建期内联，可在 GitHub **Repository Variables**（而非 Environment Variables，因为 `verify` 阶段先于 `deploy` 构建产物）配置 `NEXT_PUBLIC_SITE_URL` 为你的自定义域名（默认回退 `https://online-toolbox-bpc.pages.dev`）；GitHub Environment `Production` 中的 `CLOUDFLARE_API_TOKEN` 需具备 Cloudflare Pages、Workers KV Storage 与 D1 的 Edit 权限；同仓 PR 预览需要在 GitHub Environment `Preview` 配置 `CLOUDFLARE_API_TOKEN`（Pages Edit）与 `CLOUDFLARE_ACCOUNT_ID`，并在 Cloudflare Pages 的 **Preview** 环境变量中将 `ALLOWED_ORIGIN` 设为生产域名（如 `https://online-toolbox-bpc.pages.dev`），使预览站只读展示生产热门工具而不写入使用事件。
 - **架构决策**：详见 [`docs/adr/0005-cloudflare-pages-migration.md`](./docs/adr/0005-cloudflare-pages-migration.md)。
 
 工程规范和隐私边界见 [`AGENTS.md`](./AGENTS.md)，产品术语见 [`GLOSSARY.md`](./GLOSSARY.md)。
