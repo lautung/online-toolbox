@@ -7,58 +7,63 @@
 **工具**：
 可以独立打开并完成一项明确任务的在线功能页面。
 _Avoid_: 功能模块、小程序
+_Avoid (en)_: feature module, mini app（用 **tool**）
 
 **分类**：
 用于组织一组主题相近工具的稳定导航集合，例如“文本工具”或“PDF 工具”。
 _Avoid_: 标签（标签是分类下的补充属性）
+_Avoid (en)_: tag (a tag is an attribute inside a category)（用 **category**）
 
 **工作流**：
 围绕一个真实场景，把多个工具或步骤串联起来的使用路径。
 _Avoid_: 工具合集、教程
+_Avoid (en)_: tool collection（用 **workflow**）
 
 **教程**：
 解释一个问题、工具用法或决策方法的内容页面，可以链接到相关工具或工作流。
 _Avoid_: 帮助文档（帮助文档只描述产品操作）
+_Avoid (en)_: help doc (a help doc only describes product usage)（用 **tutorial**）
 
 ## 语言与呈现
 
 **界面语言**：
 页面呈现给访客所用的语言标识（中文 `zh-CN` 或英文 `en`），只决定文案、元数据与格式化口径，不改变**工具**的身份、能力或本地数据。
 _Avoid_: 语言版本、多语言开关、站点副本
-_Avoid (en)_: language version, site copy, locale switch
+_Avoid (en)_: language version, site copy, locale switch（用 **interface language**）
 
 **默认语言**：
 无需路径前缀即可访问的**界面语言**，当前为中文；其余语言一律带前缀，因此默认语言页面是既有索引地址的稳定归属。
 _Avoid_: 主语言、源语言、主站
-_Avoid (en)_: primary language, source language, default site
+_Avoid (en)_: primary language, source language, default site（用 **default language**）
 
 **双语目录**：
 同一个**工具**同时持有中文与英文的名称、简介与关键词，两种语言指向同一 slug、同一执行器与同一份本地数据。
 _Avoid_: 双份目录、工具副本
-_Avoid (en)_: duplicated catalog, tool variant
+_Avoid (en)_: duplicated catalog, tool variant（用 **bilingual catalog**）
 
 ## 运行与隐私
 
 **本地处理**：
 用户输入或文件在浏览器设备内完成处理，不把原始内容发送到服务端。
 _Avoid_: 离线工具（本地处理仍可能需要联网加载页面或资源）
-_Avoid (en)_: offline tool（本地处理仍可能需要联网加载页面或资源）
+_Avoid (en)_: offline tool (browser-local still needs the network to load)（用 **browser-local processing**）
 
 **服务端处理**：
 需要将数据发送到服务器或第三方服务才能完成的处理方式，必须在工具界面明确说明数据边界。
 _Avoid_: 云端工具（过于宽泛）
-_Avoid (en)_: cloud tool（过于宽泛）
+_Avoid (en)_: cloud tool (too broad)（用 **server-side processing**）
 
 **服务端渲染**：
 在服务器上先生成页面 HTML，再发送给浏览器；它描述页面交付方式，不代表用户输入或文件会被发送到服务器处理。
 _Avoid_: 服务端处理（两者必须分开）
-_Avoid (en)_: server processing（两者必须分开）
+_Avoid (en)_: server processing (these two must stay distinct)（用 **server-side rendering**）
 
 ## 访客状态与全站热度
 
 **收藏**：
 单个访客在本设备上标记的工具集合，只存在于该设备，与全站无关。
 _Avoid_: 常用工具（口语说法，易与热门工具混淆）
+_Avoid (en)_: common tools (colloquial; easily confused with popular tools)（用 **favorites**）
 
 **最近使用**：
 本设备记录的最近打开过的工具（上限 8 个）。
@@ -66,10 +71,12 @@ _Avoid_: 常用工具（口语说法，易与热门工具混淆）
 **热门工具**：
 按全站匿名使用量排序的工具视图，是所有访客的聚合信号，与任何个人无关。
 _Avoid_: 常用工具、常用收藏
+_Avoid (en)_: common tools, common favorites（用 **popular tools**）
 
 **使用事件**：
 一次工具页访问所计的一次匿名使用，只含工具 slug 与时间戳，不含设备或个人信息。
 _Avoid_: 点击、PV、浏览量
+_Avoid (en)_: page view, PV（用 **usage event**）
 
 **热度窗口**：
 计算热门排序的时间范围，当前为最近 30 天。
@@ -79,61 +86,75 @@ _Avoid_: 点击、PV、浏览量
 **强电**：
 面向 220V/380V 50Hz 建筑与工业低压配电及现场施工的应用领域，由「电工工具」**分类**承载，与聚焦弱电与板级电路的「电子工程」**分类**独立隔离。
 _Avoid_: 弱电、高压电、电力设计院计算
+_Avoid (en)_: weak current, high voltage, design-institute calculations（用 **low-voltage electrical work**）
 
 **标称截面**：
 国标电线电缆以 mm² 为主口径标示的导体规格，区别于「电子工程」**分类**中以美标编号表达的 AWG 线规。
 _Avoid_: 平方线、线号、美标线径
+_Avoid (en)_: square wire, wire gauge number, AWG size（用 **nominal cross-section**）
 
 **参考载流量**：
 在显式标注的基准标准、环境温度与敷设条件下估算的导线连续允许载流值，并非不限工况的绝对安全上限。
 _Avoid_: 最大安全电流、额定保证电流
+_Avoid (en)_: maximum safe current, guaranteed rated current（用 **reference ampacity**）
 
 **保护导体（PE）与中性线（N）**：
 分别承担安全保护接地与工作电流回流功能的导体，在接线与线色标识上必须严格区分。
 _Avoid_: 零地混称、共用回线
+_Avoid (en)_: mixed neutral-ground naming, shared return path（用 **protective conductor (PE) and neutral (N)**）
 
 **施工估算**：
 基于现行国标公开公式与典型工况得出的**工具**参考结果，仅用于现场备料与方案预估，不替代设计院施工图或持证电工的现场仪表实测验收。
 _Avoid_: 设计依据、合规证明、验收标准
+_Avoid (en)_: design basis, compliance certificate, acceptance standard（用 **site estimate**）
 
 ## 电气与结构工程领域
 
 **供配电系统**：
 面向 0.4kV–10kV/35kV 建筑与工业供配电系统设计估算的应用领域，由「电气工程」**分类**承载，与聚焦弱电板级的「电子工程」及聚焦 220V/380V 现场施工的「电工工具」**分类**独立隔离。
 _Avoid_: 35kV 以上高压输变电、电网潮流仿真、继保定值整定
+_Avoid (en)_: transmission above 35kV, grid power-flow simulation, protection setting（用 **power distribution system**）
 
 **工程估算**：
 基于现行国标公开公式与典型参数得出的**工具**参考结果，仅作方案比选与复核参考，不替代正式设计计算书及审图结论。
 _Avoid_: 正式计算书、审图依据、施工图签章、合规证明
+_Avoid (en)_: formal calculation report, drawing-review basis, sealed construction drawing, compliance certificate（用 **engineering estimate**）
 
 **结构工程**：
 面向建筑与土木结构构件校核、截面速查及荷载地基**本地处理**估算的应用领域，由「结构工程」**分类**承载。凡涉及建筑主体结构材料、截面特性与现行结构国标（混凝土、钢筋、热轧型钢、荷载、地基）的估算，统一归入「结构工程」**分类**；「生活与杂务」**分类**仅保留室内装修饰面主材（地板、瓷砖、涂料、壁纸）与居家日常计算，互不跨界。
 _Avoid_: 有限元分析、整体抗震建模、机械结构公差、岩土基坑支护
+_Avoid (en)_: finite element analysis, global seismic modeling, mechanical tolerance, geotechnical excavation support（用 **structural engineering**）
 
 **极限状态**：
 明确区分承载能力极限状态与正常使用极限状态，分别对应安全性校核与变形/裂缝验算，不可混用同一分项系数。
 _Avoid_: 安全系数笼统倍乘
+_Avoid (en)_: blanket safety-factor multiplication（用 **limit state**）
 
 **现行结构材料牌号**：
 仅收录现行国标有效牌号与强度等级（如混凝土 C25 起步、钢筋 HRB400/HRB500、结构钢 Q235/Q355），禁止输出已废止牌号或将其作为默认选项。
 _Avoid_: HRB335、旧版 3 号钢
+_Avoid (en)_: HRB335, legacy grade 3 steel（用 **current structural material grade**）
 
 **型钢与钢筋基础数据**：
 显式标注所依据的现行国标热轧系列与公称尺寸的本地静态几何/力学特性参数。
 _Avoid_: 经验估算截面、非标定制断面
+_Avoid (en)_: estimated section, non-standard custom section（用 **section and rebar reference data**）
 
 ## 当前版本边界
 
 **扩展版工具箱**：
 包含首页、分类页、工具详情页、搜索和主题切换，并维护与目标站点同步的工具目录、分类体系；目录规模与分布以 `src/lib/tool-registry.test.ts` 的断言为准。每个工具必须通过 `coverage` 标识为完整工作区、部分能力或仅目录收录；目录收录不能被描述成已完成的算法。
 _Avoid_: 用占位页面声称已经实现全部功能
+_Avoid (en)_: claiming completion with placeholder pages（用 **extended toolbox**）
 
 ## 版本与发布
 
 **版本号**：
 标识**扩展版工具箱**当前对外发布状态的语义化编号（遵循 SemVer），用于标记全站功能演进，区别于单个**工具**的能力覆盖标识。
 _Avoid_: Build 号、内部版本、工具版本
+_Avoid (en)_: build number, internal version, tool version（用 **version number**）
 
 **更新日志**：
 按**版本号**倒序记录面向访客的产品功能新增、体验优化与问题修复的公开说明集合。
 _Avoid_: 版本历史、变更记录、Release Notes
+_Avoid (en)_: version history, change record, release notes（用 **changelog**）

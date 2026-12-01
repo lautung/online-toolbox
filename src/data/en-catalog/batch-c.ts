@@ -424,7 +424,7 @@ export const enCatalogC: Record<SlugsIn<"life" | "finance" | "chinese">, EnToolC
   "asset-heatmap": {
     title: "Asset Allocation Heatmap",
     description:
-      "Map multi-currency holdings into a treemap sized by market value and grouped by tag to see your asset structure at a glance",
+      "Map multi-currency holdings into a treemap sized by market value and grouped by category to see your asset structure at a glance",
     keywords: ["asset", "asset heatmap", "allocation", "treemap", "portfolio"],
   },
   "asset-level": {

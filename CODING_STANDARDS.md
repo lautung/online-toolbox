@@ -51,3 +51,13 @@ Judgement-call engineering standards for Online Toolbox. Apply every applicable 
 - Each term's `_Avoid_` line is a hard gate, not a style note: the vocabulary unit tests and the electrician/electrical E2E suites parse `GLOSSARY.md` at runtime and fail when a page renders an avoided term.
 - English copy uses the `_Avoid (en)_` line of the same term and is gated the same way. When no English line exists for a concept you need to name, add one before shipping the copy (see `docs/adr/0007-bilingual-routing-and-catalog.md`).
 - Keep `GLOSSARY.md` strictly product-domain terminology; record architectural and implementation decisions in `docs/adr/`.
+
+## Bilingual Copy (zh-CN / en)
+
+- The site ships two **interface languages** (`src/i18n/locales.ts`). Chinese is the **default language** and stays un-prefixed; every other language is mounted under its prefix (`/en/...`). See `docs/adr/0007-bilingual-routing-and-catalog.md`.
+- Never branch on language at a call site. Build internal links with `localeHref(locale, path)` using an un-prefixed site path; `splitLocalePath` is the only reverse mapping. Both live in one module so a routing bug has one place to look.
+- Catalog copy is a **bilingual catalog**: a tool's Chinese and English title, description, and keywords are both mandatory. English lives in `src/data/en-catalog/` (indexed by slug) and every batch is typed `Record<SlugsIn<...>, EnToolCopy>`, so a missing translation fails `tsc`, not the English page at runtime.
+- Shell and shared UI strings live in `src/i18n/messages.ts`, one typed `Messages` implementation per locale. Parameterized strings use `{placeholder}` templates plus `formatMessage`; never store a function in a message (it cannot cross the Server/Client boundary).
+- Server Components resolve the current language and pass only that language's strings to Client Components. Do not ship both languages' catalog to the browser.
+- English copy is gated on `npm run check`: length ceilings, no CJK residue, and no `_Avoid (en)_` synonym from `GLOSSARY.md` (`src/data/en-catalog/{validate,glossary-gate}.test.ts`).
+- Adding a language means adding one message dictionary, one catalog table, and one route-group entry — not editing every call site.
