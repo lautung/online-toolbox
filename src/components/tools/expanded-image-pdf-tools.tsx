@@ -31,6 +31,7 @@ import {
   FilePicker,
   formatBytes,
   formatFileName,
+  isSafeObjectUrl,
   loadImage,
   ToolError,
   ToolLabel,
@@ -72,12 +73,13 @@ const ASPECT_PRESETS: Record<string, number | null> = {
 
 function ImageFilePreview({ file, alt }: { file: File | null; alt: string }) {
   const url = useObjectUrl(file);
+  const safeUrl = isSafeObjectUrl(url) ? url : "";
   if (!file || !url)
     return <div className="result-box muted">选择图片后，这里会显示本地预览。</div>;
   return (
     <img
       alt={alt}
-      src={url}
+      src={safeUrl}
       style={{
         display: "block",
         width: "100%",
