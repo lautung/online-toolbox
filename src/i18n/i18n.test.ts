@@ -34,6 +34,15 @@ describe("locale routing helpers", () => {
     }
   });
 
+  it("does not mistake a site path starting with /en for the English locale", () => {
+    // `/engineering` 之类以 en 开头的站内路径不得被当成语言段切走。
+    expect(splitLocalePath("/engineering")).toEqual({
+      locale: "zh-CN",
+      path: "/engineering",
+    });
+    expect(splitLocalePath("/en-engine")).toEqual({ locale: "zh-CN", path: "/en-engine" });
+  });
+
   it("treats unknown prefixes as default-locale paths", () => {
     expect(splitLocalePath("/english/tools")).toEqual({
       locale: "zh-CN",
