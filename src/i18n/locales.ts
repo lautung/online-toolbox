@@ -60,8 +60,3 @@ const localesWithChangelog: readonly Locale[] = ["zh-CN"];
 export function hasChangelog(locale: Locale): boolean {
   return localesWithChangelog.includes(locale);
 }
-
-/** 静态导出的路由分组与语言目录一一对应，供 `generateStaticParams` 与测试使用。 */
-export function localeRouteParams(): { locale: Locale }[] {
-  return locales.map((locale) => ({ locale }));
-}

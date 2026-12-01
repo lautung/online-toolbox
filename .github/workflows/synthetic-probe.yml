@@ -1,0 +1,26 @@
+name: Synthetic Probe
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: synthetic-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Probe live production endpoints
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.NEXT_PUBLIC_SITE_URL || 'https://online-toolbox-bpc.pages.dev' }}
+        run: sh scripts/probe-production.sh "$NEXT_PUBLIC_SITE_URL"

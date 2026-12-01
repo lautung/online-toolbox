@@ -1,4 +1,4 @@
-import { expandedToolSeeds } from "./expanded-tool-seeds";
+import type { expandedToolSeeds } from "./expanded-tool-seeds";
 
 /**
  * 目录里全部工具 slug 的联合类型。`expandedToolSeeds` 是 `as const` 的，
@@ -11,6 +11,3 @@ export type ToolSlug = Seed["slug"];
 
 /** 某个分类（或分类联合）下的全部工具 slug；用于按分类给英文文案表定型。 */
 export type SlugsIn<C extends Seed["categoryId"]> = Extract<Seed, { categoryId: C }>["slug"];
-
-/** 运行期同名的 slug 列表，供测试与自检比对。 */
-export const toolSlugs: readonly ToolSlug[] = expandedToolSeeds.map((seed) => seed.slug);
