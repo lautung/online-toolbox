@@ -14,6 +14,7 @@ export interface Messages {
     readonly defaultTitle: string;
     readonly titleTemplate: string;
     readonly defaultDescription: string;
+    readonly defaultOpenGraphDescription: string;
     readonly openGraphLocale: string;
   };
   readonly shell: {
@@ -46,6 +47,8 @@ export interface Messages {
     readonly home: string;
     readonly searchLabel: string;
     readonly searchPlaceholder: string;
+    readonly searchMetaDescription: string;
+    readonly searchIntro: string;
     readonly searchButton: string;
     readonly catalogHeading: string;
     readonly resultsHeading: string;
@@ -118,7 +121,8 @@ const zhCN: Messages = {
     siteName: "工具箱",
     defaultTitle: "工具箱 · 快速启动常用工具",
     titleTemplate: "%s | 工具箱",
-    defaultDescription: "无需登录、优先浏览器本地处理的中文在线工具箱。",
+    defaultDescription: "快速启动 JSON、图片、PDF、开发和生活计算工具，浏览器本地处理。",
+    defaultOpenGraphDescription: "文本、图片、开发、PDF 和生活计算工具，浏览器本地处理。",
     openGraphLocale: "zh_CN",
   },
   shell: {
@@ -151,6 +155,8 @@ const zhCN: Messages = {
     home: "首页",
     searchLabel: "搜索工具",
     searchPlaceholder: "搜索名称、分类或关键词",
+    searchMetaDescription: "搜索工具名称、分类和关键词，快速找到适合当前任务的工具。",
+    searchIntro: "按名称、简介、分类和关键词搜索 {count} 个本地工具。",
     searchButton: "搜索",
     catalogHeading: "工具目录",
     resultsHeading: "“{query}”的搜索结果",
@@ -224,6 +230,8 @@ const en: Messages = {
     defaultTitle: "Toolbox · Quick launch for everyday tools",
     titleTemplate: "%s | Toolbox",
     defaultDescription: "A no-login online toolbox that runs in your browser whenever possible.",
+    defaultOpenGraphDescription:
+      "Text, image, developer, PDF, and everyday calculators that run in your browser.",
     openGraphLocale: "en_US",
   },
   shell: {
@@ -256,6 +264,9 @@ const en: Messages = {
     home: "Home",
     searchLabel: "Search tools",
     searchPlaceholder: "Search by name, category, or keyword",
+    searchMetaDescription:
+      "Search tools by name, category, and keyword to find the right tool for the task.",
+    searchIntro: "Search {count} browser-local tools by name, description, category, and keyword.",
     searchButton: "Search",
     catalogHeading: "Tool directory",
     resultsHeading: "Results for “{query}”",

@@ -7,8 +7,8 @@ import { ToolPage } from "@/components/tool-page";
 import { categories, getCategory } from "@/data/categories";
 import { categoryView } from "@/i18n/category-view";
 import { alternatesFor, openGraphLocale } from "@/i18n/metadata";
-import { getMessages } from "@/i18n/messages";
-import type { Locale } from "@/i18n/locales";
+import { formatMessage, getMessages } from "@/i18n/messages";
+import { localeHref, type Locale } from "@/i18n/locales";
 import { toolView } from "@/i18n/tool-view";
 import { NOINDEX_ROBOTS, toolRobots } from "@/lib/seo-policy";
 import { toolRegistry } from "@/lib/tool-registry";
@@ -36,18 +36,21 @@ export function renderHome(locale: Locale) {
 export function searchMetadata(locale: Locale): Metadata {
   const t = getMessages(locale);
   const title = t.directory.searchLabel;
-  const description = `${t.directory.searchPlaceholder}.`;
+  // 中文描述必须与改版前逐字一致（搜索引擎与分享卡片已缓存旧文本）；
+  // 不要从 placeholder 拼句，那会改掉既有 meta description。
+  const description = t.directory.searchMetaDescription;
+  const path = "/search";
   return {
     title,
     description,
-    alternates: alternatesFor(locale, "/search"),
+    alternates: alternatesFor(locale, path),
     robots: NOINDEX_ROBOTS,
     openGraph: {
       title,
       description,
       type: "website",
       locale: openGraphLocale(locale),
-      url: "/search",
+      url: localeHref(locale, path),
     },
   };
 }
@@ -56,7 +59,9 @@ export function renderDirectorySearch(locale: Locale) {
   const t = getMessages(locale);
   return (
     <DirectoryClient
-      description={t.directory.searchPlaceholder}
+      description={formatMessage(t.directory.searchIntro, {
+        count: toolRegistry.all().length,
+      })}
       heading={t.directory.searchLabel}
       locale={locale}
       messages={t}
@@ -75,16 +80,17 @@ export function categoryMetadata(locale: Locale, slug: string): Metadata {
   if (!category) return {};
   const view = categoryView(category, locale);
   const description = `${view.description}${locale === "zh-CN" ? "，工具均在浏览器本地处理。" : ""}`;
+  const path = `/category/${category.id}`;
   return {
     title: view.label,
     description,
-    alternates: alternatesFor(locale, `/category/${category.id}`),
+    alternates: alternatesFor(locale, path),
     openGraph: {
       title: view.label,
       description,
       type: "website",
       locale: openGraphLocale(locale),
-      url: `/category/${category.id}`,
+      url: localeHref(locale, path),
     },
   };
 }
@@ -113,18 +119,19 @@ export function toolMetadata(locale: Locale, slug: string): Metadata {
   const tool = toolRegistry.getBySlug(slug);
   if (!tool) return {};
   const view = toolView(tool, locale);
+  const path = `/tools/${tool.slug}`;
   return {
     title: view.seoTitle,
     description: view.seoDescription,
     keywords: [...view.keywords],
-    alternates: alternatesFor(locale, `/tools/${tool.slug}`),
+    alternates: alternatesFor(locale, path),
     robots: toolRobots(tool),
     openGraph: {
       title: view.seoTitle,
       description: view.seoDescription,
       type: "website",
       locale: openGraphLocale(locale),
-      url: `/tools/${tool.slug}`,
+      url: localeHref(locale, path),
     },
   };
 }
@@ -147,4 +154,25 @@ export function renderTool(locale: Locale, slug: string) {
 
 export function renderChangelog(locale: Locale) {
   return <ChangelogPageView locale={locale} messages={getMessages(locale)} />;
+}
+
+/**
+ * 更新日志的元数据（ticket #96）：英文站这一期没有该页，因此该页的语言集合
+ * 只有中文——canonical 与 hreflang 都不得出现 `/en/changelog`。
+ */
+export function changelogMetadata(locale: Locale): Metadata {
+  const title = "更新日志";
+  const description = "查看在线工具箱各对外版本的版本号、发布日期及功能演进记录。";
+  return {
+    title,
+    description,
+    alternates: alternatesFor(locale, "/changelog", ["zh-CN"]),
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      locale: openGraphLocale(locale),
+      url: localeHref(locale, "/changelog"),
+    },
+  };
 }

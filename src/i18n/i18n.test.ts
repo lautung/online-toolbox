@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { alternatesFor, openGraphLocale } from "./metadata";
+import { alternatesFor, languageAlternates, openGraphLocale } from "./metadata";
 import {
   defaultLocale,
   isLocale,
@@ -74,6 +74,19 @@ describe("metadata alternates", () => {
       },
     });
     expect(alternatesFor("en", "/tools/bmi")?.canonical).toBe("/en/tools/bmi");
+  });
+
+  it("only declares languages the page actually exists in", () => {
+    // 英文站这一期没有更新日志（docs/adr/0007），因此该页不得把 /en/changelog
+    // 声明成替代页，只声明真实存在的语言。
+    expect(languageAlternates("/changelog", ["zh-CN"])).toEqual({
+      "zh-CN": "/changelog",
+      "x-default": "/changelog",
+    });
+    expect(alternatesFor("zh-CN", "/changelog", ["zh-CN"])).toEqual({
+      canonical: "/changelog",
+      languages: { "zh-CN": "/changelog", "x-default": "/changelog" },
+    });
   });
 
   it("maps locales to Open Graph locale identifiers", () => {

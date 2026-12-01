@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "@/components/theme-provider";
 import { alternatesFor, openGraphLocale } from "@/i18n/metadata";
 import type { Locale } from "@/i18n/locales";
+import { localeHref } from "@/i18n/locales";
 import { getMessages } from "@/i18n/messages";
 import { resolveSiteUrl } from "@/lib/site-url";
 import { themeStorageKey } from "@/lib/theme";
@@ -26,8 +27,8 @@ export function siteMetadata(locale: Locale): Metadata {
       locale: openGraphLocale(locale),
       siteName: t.siteName,
       title: t.defaultTitle,
-      description: t.defaultDescription,
-      url: siteUrl,
+      description: t.defaultOpenGraphDescription,
+      url: localeHref(locale, "/"),
     },
     robots: { index: true, follow: true },
   };
