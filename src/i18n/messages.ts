@@ -339,7 +339,7 @@ export function formatMessage(
   template: string,
   values: Readonly<Record<string, string | number>>
 ): string {
-  return template.replace(/([{])(\w+)([}])/g, (match, _open, key: string, _close) =>
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
     key in values ? String(values[key]) : match
   );
 }

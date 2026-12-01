@@ -44,10 +44,8 @@ const themeInitScript = `(function(){try{var t=localStorage.getItem(${JSON.strin
 export function SiteRoot({ locale, children }: { locale: Locale; children: React.ReactNode }) {
   return (
     <html data-scroll-behavior="smooth" data-theme="light" lang={locale} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} id="theme-init" />
-      </head>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} id="theme-init" />
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>

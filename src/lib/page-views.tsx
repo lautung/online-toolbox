@@ -73,7 +73,6 @@ export function categoryStaticParams() {
 export function categoryMetadata(locale: Locale, slug: string): Metadata {
   const category = getCategory(slug);
   if (!category) return {};
-  const t = getMessages(locale);
   const view = categoryView(category, locale);
   const description = `${view.description}${locale === "zh-CN" ? "，工具均在浏览器本地处理。" : ""}`;
   return {
