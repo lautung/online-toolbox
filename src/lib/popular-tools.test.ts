@@ -203,6 +203,43 @@ describe("stats store route handlers & cron cleanup", () => {
     expect(pinned.rows).toEqual([]);
   });
 
+  it("keeps *.pages.dev previews read-only when ALLOWED_ORIGIN is pinned to production", async () => {
+    const productionOrigin = "https://online-toolbox-bpc.pages.dev";
+    const previewOrigin = "https://pr-110.online-toolbox-bpc.pages.dev";
+    const { env, rows } = createFakeStatsBindings(productionOrigin);
+
+    const productionWrite = await handleStatsEventRequest(
+      new Request(`${productionOrigin}/api/stats/events`, {
+        method: "POST",
+        headers: { Origin: productionOrigin, "CF-Connecting-IP": "198.51.100.1" },
+        body: JSON.stringify({ slug: "json" }),
+      }),
+      env
+    );
+    expect(productionWrite.status).toBe(204);
+    expect(rows.map((row) => row.slug)).toEqual(["json"]);
+
+    const previewWrite = await handleStatsEventRequest(
+      new Request(`${previewOrigin}/api/stats/events`, {
+        method: "POST",
+        headers: { Origin: previewOrigin, "CF-Connecting-IP": "198.51.100.2" },
+        body: JSON.stringify({ slug: "base64" }),
+      }),
+      env
+    );
+    expect(previewWrite.status).toBe(403);
+    expect(await previewWrite.json()).toEqual({ error: "origin_not_allowed" });
+    expect(rows.map((row) => row.slug)).toEqual(["json"]);
+
+    const previewRead = await handleStatsTopRequest(
+      new Request(`${previewOrigin}/api/stats/top`),
+      env
+    );
+    expect(previewRead.status).toBe(200);
+    const body = (await previewRead.json()) as { top: Array<{ slug: string; count: number }> };
+    expect(body.top).toEqual([{ slug: "json", count: 1 }]);
+  });
+
   it("validates payload size, JSON syntax, slug format, and missing bindings", async () => {
     const { env, rows } = createFakeStatsBindings();
     const post = (body: string, extraHeaders: Record<string, string> = {}) =>
