@@ -57,3 +57,106 @@ export function addDays(dateValue: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+/**
+ * Evaluate a basic arithmetic expression (+, -, *, /, %, parentheses, unary +/-)
+ * with a pure recursive-descent parser so CSP can forbid unsafe-eval.
+ */
+export function evaluateArithmeticExpression(expression: string): number {
+  if (!/^[0-9+\-*/%().\s]+$/u.test(expression)) {
+    throw new Error("Invalid arithmetic character");
+  }
+
+  let cursor = 0;
+
+  const skipSpaces = () => {
+    while (cursor < expression.length && /\s/u.test(expression[cursor])) {
+      cursor += 1;
+    }
+  };
+
+  const parseNumber = (): number => {
+    const start = cursor;
+    let sawDigit = false;
+    let sawDot = false;
+    while (cursor < expression.length) {
+      const ch = expression[cursor];
+      if (ch >= "0" && ch <= "9") {
+        sawDigit = true;
+        cursor += 1;
+      } else if (ch === "." && !sawDot) {
+        sawDot = true;
+        cursor += 1;
+      } else {
+        break;
+      }
+    }
+    if (!sawDigit) {
+      throw new Error("Expected number");
+    }
+    const value = Number(expression.slice(start, cursor));
+    if (Number.isNaN(value)) {
+      throw new Error("Invalid number");
+    }
+    return value;
+  };
+
+  const parsePrimary = (): number => {
+    skipSpaces();
+    if (expression[cursor] === "(") {
+      cursor += 1;
+      const inner = parseAddSub();
+      skipSpaces();
+      if (expression[cursor] !== ")") {
+        throw new Error("Unclosed parenthesis");
+      }
+      cursor += 1;
+      return inner;
+    }
+    return parseNumber();
+  };
+
+  const parseUnary = (): number => {
+    skipSpaces();
+    const ch = expression[cursor];
+    if (ch === "+" || ch === "-") {
+      cursor += 1;
+      const operand = parseUnary();
+      return ch === "-" ? -operand : operand;
+    }
+    return parsePrimary();
+  };
+
+  const parseMulDiv = (): number => {
+    let left = parseUnary();
+    while (true) {
+      skipSpaces();
+      const op = expression[cursor];
+      if (op !== "*" && op !== "/" && op !== "%") break;
+      cursor += 1;
+      const right = parseUnary();
+      left = op === "*" ? left * right : op === "/" ? left / right : left % right;
+    }
+    return left;
+  };
+
+  const parseAddSub = (): number => {
+    let left = parseMulDiv();
+    while (true) {
+      skipSpaces();
+      const op = expression[cursor];
+      if (op !== "+" && op !== "-") break;
+      cursor += 1;
+      const right = parseMulDiv();
+      left = op === "+" ? left + right : left - right;
+    }
+    return left;
+  };
+
+  const value = parseAddSub();
+  skipSpaces();
+  if (cursor !== expression.length) {
+    throw new Error("Unexpected trailing token");
+  }
+  return value;
+}
