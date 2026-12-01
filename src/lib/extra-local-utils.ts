@@ -520,10 +520,17 @@ export function jsonToSimpleYaml(input: string): string {
 
 export function sanitizeSvgMarkup(input: string): string {
   if (!/<svg(?:\s|>)/iu.test(input)) throw new Error("输入必须包含一个 SVG 根元素。 ");
-  return input
-    .replace(/<script[\s\S]*?<\/script>/giu, "")
-    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*')/giu, "")
-    .replace(/(?:href|xlink:href)\s*=\s*(?:"|')\s*javascript:[^"']*(?:"|')/giu, "");
+  let sanitized = input;
+  let previous;
+  do {
+    previous = sanitized;
+    sanitized = sanitized
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/giu, "")
+      .replace(/<\/?script\b[^>]*>/giu, "")
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*')/giu, "")
+      .replace(/(?:href|xlink:href)\s*=\s*(?:"|')\s*javascript:[^"']*(?:"|')/giu, "");
+  } while (sanitized !== previous);
+  return sanitized;
 }
 
 export function renderSimpleMermaidSvg(input: string): string {
