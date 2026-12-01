@@ -1,6 +1,8 @@
 import type { ToolDefinition } from "@/data/types";
+import { enToolCopyFor } from "@/data/en-catalog";
+import { enCategoryCopy } from "@/data/categories.en";
 import { isLocale, type Locale } from "./locales";
-import { pick, sameForAllLocales, type Localized } from "./localized";
+import { localized, pick, type Localized } from "./localized";
 
 /**
  * 一个**工具**在某个**界面语言**下呈现的全部文案（docs/adr/0007）。
@@ -18,18 +20,38 @@ export interface ToolView {
   readonly seoDescription: string;
 }
 
+/**
+ * 英文文案来自 `src/data/en-catalog`（ticket #95）。中文介绍性字段原样保留，
+ * 英文的介绍性字段（隐私说明、SEO 标题与描述）由英文名称与简介按模板派生，
+ * 避免 266 条记录各写三遍重复句子。
+ */
+const enPrivacyNote =
+  "This tool processes your input and files entirely in the current browser and never uploads them to a server.";
+
 function copyFor(tool: ToolDefinition): Localized<ToolView> {
-  // 票② 在此接入 expanded-tool-seeds.en.ts；在此之前两种语言共用中文目录文案。
-  return sameForAllLocales({
-    title: tool.title,
-    shortTitle: tool.shortTitle,
-    description: tool.description,
-    categoryLabel: tool.categoryLabel,
-    keywords: tool.keywords,
-    privacyNote: tool.privacyNote,
-    seoTitle: tool.seoTitle,
-    seoDescription: tool.seoDescription,
-  });
+  const en = enToolCopyFor(tool.slug);
+  return localized(
+    {
+      title: tool.title,
+      shortTitle: tool.shortTitle,
+      description: tool.description,
+      categoryLabel: tool.categoryLabel,
+      keywords: tool.keywords,
+      privacyNote: tool.privacyNote,
+      seoTitle: tool.seoTitle,
+      seoDescription: tool.seoDescription,
+    },
+    {
+      title: en.title,
+      shortTitle: en.title,
+      description: en.description,
+      categoryLabel: enCategoryCopy[tool.category].label,
+      keywords: en.keywords,
+      privacyNote: enPrivacyNote,
+      seoTitle: `${en.title} - Online Toolbox (runs in your browser)`,
+      seoDescription: `${en.description}. Your input is processed only in the current browser, with no login required.`,
+    }
+  );
 }
 
 export function toolView(tool: ToolDefinition, locale: Locale): ToolView {
