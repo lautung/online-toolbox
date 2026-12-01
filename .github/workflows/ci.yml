@@ -63,7 +63,7 @@ jobs:
       - run: npm run lint:boundaries
       - run: npm run lint:css
       - run: npm run lint:deadcode
-      - run: npm test
+      - run: npm run test:coverage
       - run: npm run build:cf
       - run: npm run check:budget
 
