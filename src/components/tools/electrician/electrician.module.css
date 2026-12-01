@@ -76,7 +76,7 @@
 }
 
 .segButtonActive {
-  color: #15803d;
+  color: #166534;
   background: color-mix(in srgb, #16a34a 14%, var(--surface));
   border-color: #16a34a;
 }
@@ -110,7 +110,7 @@
 }
 
 .quickChipActive {
-  color: #15803d;
+  color: #166534;
   background: color-mix(in srgb, #16a34a 14%, var(--surface));
   border-color: #16a34a;
 }
@@ -414,7 +414,7 @@
   align-items: center;
   gap: 5px;
   padding: 6px 11px;
-  color: #15803d;
+  color: #166534;
   background: color-mix(in srgb, #16a34a 12%, var(--surface));
   border: 1px solid color-mix(in srgb, #16a34a 35%, transparent);
   border-radius: 7px;
@@ -435,6 +435,10 @@
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
+}
+.compareTableWrap:focus-visible {
+  outline: 3px solid rgba(18, 102, 245, 0.35);
+  outline-offset: 2px;
 }
 
 .compareTable {

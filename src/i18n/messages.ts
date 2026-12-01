@@ -325,8 +325,8 @@ const en: Messages = {
     viewCategory: "View category",
     backHome: "Back to the toolbox home",
     favorite: "Favorite",
-    favoriteOn: "Remove {title} from favorites",
-    favoriteOff: "Add {title} to favorites",
+    favoriteOn: "Favorite: remove {title} from favorites",
+    favoriteOff: "Favorite: add {title} to favorites",
     workspaceChineseOnly:
       "This tool's workspace interface is currently available in Chinese only. Inputs and files are still processed entirely in your browser.",
   },

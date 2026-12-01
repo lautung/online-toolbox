@@ -85,7 +85,7 @@ jobs:
         if: steps.playwright-cache.outputs.cache-hit == 'true'
         run: npx playwright install-deps chromium
 
-      - name: Run Playwright smoke tests on Pages preview
+      - name: Run Playwright desktop, mobile, and a11y E2E tests on Pages preview
         id: e2e
         run: npm run test:e2e
 

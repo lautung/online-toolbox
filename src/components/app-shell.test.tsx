@@ -50,4 +50,16 @@ describe("AppShell accessibility baseline", () => {
     expect(main).not.toContain("inert");
     expect(main).not.toContain("aria-hidden");
   });
+
+  it("gives the brand link an accessible name even when its text label is hidden on mobile", () => {
+    const html = renderToStaticMarkup(
+      <ThemeProvider>
+        <AppShell messages={getMessages("zh-CN")} shell={shellDataFor("zh-CN")}>
+          <p>页面内容</p>
+        </AppShell>
+      </ThemeProvider>
+    );
+
+    expect(html).toMatch(/<a\b[^>]*class="brand-area"[^>]*aria-label="工具箱"/);
+  });
 });

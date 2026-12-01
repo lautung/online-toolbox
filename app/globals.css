@@ -12,9 +12,10 @@
   --line: #e4eaf2;
   --line-strong: #d9e1ec;
   --text: #111827;
-  --text-soft: #53647c;
-  --text-muted: #8492a7;
-  --blue: #1266f5;
+  --text-soft: #475569;
+  --text-muted: #5c6b80;
+  --blue: #105ee5;
+  --blue-text: #105ee5;
   --blue-soft: #eef4ff;
   --tok-key: #0b6aa6;
   --tok-str: #217346;
@@ -69,6 +70,7 @@ select:focus-visible {
   --text: #eff5ff;
   --text-soft: #b3c1d6;
   --text-muted: #8496b2;
+  --blue-text: #60a5fa;
   --blue-soft: #1b355f;
   --tok-key: #7cb8e8;
   --tok-str: #7fc799;
@@ -119,7 +121,7 @@ select:focus-visible {
   display: grid;
   place-items: center;
   color: #fff;
-  background: #1266f5;
+  background: var(--blue);
   border-radius: 9px;
   box-shadow: 0 6px 14px rgba(18, 102, 245, 0.2);
 }
@@ -184,7 +186,7 @@ select:focus-visible {
   font-size: 14px;
 }
 .search-bar input::placeholder {
-  color: #99a6b8;
+  color: var(--text-muted);
 }
 .search-shortcut {
   padding: 3px 8px;
@@ -221,7 +223,7 @@ select:focus-visible {
 .refresh-button:hover,
 .text-button:hover,
 .show-all-button:hover {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 .workspace {
   display: flex;
@@ -277,7 +279,7 @@ select:focus-visible {
   background: var(--surface-soft);
 }
 .sidebar-item.is-active {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
   font-weight: 600;
 }
@@ -289,13 +291,13 @@ select:focus-visible {
   white-space: nowrap;
 }
 .sidebar-count {
-  color: #8593a7;
+  color: var(--text-muted);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 .sidebar-item.is-active .sidebar-count {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 .sidebar-separator {
   height: 1px;
@@ -331,7 +333,7 @@ select:focus-visible {
   background: var(--surface-soft);
 }
 .sidebar-version.is-active {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
   font-weight: 600;
 }
@@ -352,7 +354,7 @@ select:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 .sidebar-version.is-active .sidebar-version-tag {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--surface);
 }
 .sidebar-collapse {
@@ -372,7 +374,7 @@ select:focus-visible {
   flex: 1;
 }
 .sidebar-collapse:hover {
-  color: var(--blue);
+  color: var(--blue-text);
   border-color: rgba(18, 102, 245, 0.42);
 }
 .main-content {
@@ -405,7 +407,7 @@ select:focus-visible {
 .refresh-button {
   gap: 5px;
   padding: 0;
-  color: var(--blue);
+  color: var(--blue-text);
   background: transparent;
   cursor: pointer;
   font-size: 13px;
@@ -614,7 +616,7 @@ select:focus-visible {
   font-size: 12px;
 }
 .tool-row:hover .tool-row-open {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 .show-all-button {
   justify-content: center;
@@ -622,7 +624,7 @@ select:focus-visible {
   width: 100%;
   margin-top: 12px;
   padding: 4px;
-  color: var(--blue);
+  color: var(--blue-text);
   background: transparent;
   cursor: pointer;
   font-size: 13px;
@@ -655,7 +657,7 @@ select:focus-visible {
   border-bottom: 0;
 }
 .recommend-item:hover {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 .recommend-copy {
   min-width: 0;
@@ -695,7 +697,7 @@ select:focus-visible {
 }
 .empty-state svg {
   margin-bottom: 4px;
-  color: var(--blue);
+  color: var(--blue-text);
 }
 .empty-state strong {
   color: var(--text);
@@ -708,7 +710,7 @@ select:focus-visible {
 .empty-state a {
   margin-top: 5px;
   padding: 7px 12px;
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
   border-radius: 7px;
   cursor: pointer;
@@ -812,7 +814,7 @@ select:focus-visible {
   .top-actions {
     gap: 10px;
   }
-  .top-action span {
+  .top-action:not(.language-switch) span {
     display: none;
   }
   .sidebar-backdrop {
@@ -1043,7 +1045,7 @@ a {
 }
 .directory-breadcrumb a,
 .tool-breadcrumb a {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 .directory-header h1 {
   margin: 20px 0 8px;
@@ -1088,7 +1090,7 @@ a {
   background: #0758df;
 }
 .secondary-button {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
 }
 .danger-button {
@@ -1149,7 +1151,7 @@ a {
   line-height: 1.6;
 }
 .directory-card-copy em {
-  color: var(--blue);
+  color: var(--blue-text);
   font-size: 11px;
   font-style: normal;
 }
@@ -1198,7 +1200,7 @@ a {
 }
 .tool-action-button:hover,
 .tool-action-button.is-active {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
 }
 
@@ -1448,7 +1450,7 @@ a {
   cursor: pointer;
 }
 .file-picker:hover {
-  color: var(--blue);
+  color: var(--blue-text);
   border-color: rgba(18, 102, 245, 0.6);
   background: var(--blue-soft);
 }
@@ -1498,7 +1500,7 @@ a {
 }
 .range-value {
   min-width: 46px;
-  color: var(--blue);
+  color: var(--blue-text);
   font-size: 12px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1644,7 +1646,7 @@ a {
   width: 84px;
   height: 84px;
   overflow: hidden;
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--surface);
   border-radius: 8px;
   text-align: center;
@@ -1714,7 +1716,7 @@ a {
   width: min(100%, 880px);
 }
 .changelog-version-chip {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-weight: 600;
@@ -1755,7 +1757,7 @@ a {
 }
 .changelog-latest-badge {
   padding: 3px 9px;
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
   border-radius: 999px;
   font-size: 11px;
@@ -1797,7 +1799,7 @@ a {
   background: #e8faf3;
 }
 .changelog-section-badge.is-improved {
-  color: var(--blue);
+  color: var(--blue-text);
   background: var(--blue-soft);
 }
 .changelog-section-badge.is-fixed {
@@ -1823,7 +1825,7 @@ a {
   line-height: 1.7;
 }
 .changelog-inline-link {
-  color: var(--blue);
+  color: var(--blue-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -1861,7 +1863,7 @@ a {
 }
 
 .locale-hint-action {
-  color: var(--blue);
+  color: var(--blue-text);
   font-weight: 600;
 }
 
@@ -1878,7 +1880,7 @@ a {
 }
 
 .locale-hint-dismiss:hover {
-  color: var(--blue);
+  color: var(--blue-text);
 }
 
 .tool-language-note {
