@@ -410,7 +410,12 @@ export function CableAmpacityTool() {
           )}
 
           {result.comparisonRows.length > 0 && (
-            <div className={styles.compareTableWrap}>
+            <div
+              aria-label="标称截面与参考载流量对照表"
+              className={styles.compareTableWrap}
+              role="region"
+              tabIndex={0}
+            >
               <table className={styles.compareTable}>
                 <thead>
                   <tr>

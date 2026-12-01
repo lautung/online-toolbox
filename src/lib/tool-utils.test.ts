@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { addDays, calculateBmi, decodeBase64, differenceInDays, encodeBase64 } from "./tool-utils";
+import {
+  addDays,
+  calculateBmi,
+  decodeBase64,
+  differenceInDays,
+  encodeBase64,
+  evaluateArithmeticExpression,
+} from "./tool-utils";
 
 describe("local tool utilities", () => {
   it("round-trips Unicode text through Base64", () => {
@@ -25,5 +32,20 @@ describe("local tool utilities", () => {
     expect(addDays("2026-08-01", 8)).toBe("2026-08-09");
     expect(addDays("2026-08-01", -1)).toBe("2026-07-31");
     expect(Number.isNaN(differenceInDays("2026-02-30", "2026-03-01"))).toBe(true);
+  });
+
+  it("evaluates arithmetic expressions without Function/eval", () => {
+    expect(evaluateArithmeticExpression("(15 + 25) * 2")).toBe(80);
+    expect(evaluateArithmeticExpression("(120 + 80) * 1.13")).toBeCloseTo(226, 10);
+    expect(evaluateArithmeticExpression("10 - 3 * 2 + 8 / 4 - 5 % 3")).toBe(4);
+    expect(evaluateArithmeticExpression("-3 + +5 * -(2 - 4)")).toBe(7);
+    expect(evaluateArithmeticExpression(".5 + 1.5")).toBe(2);
+    expect(Number.isFinite(evaluateArithmeticExpression("1 / 0"))).toBe(false);
+    expect(() => evaluateArithmeticExpression("")).toThrow();
+    expect(() => evaluateArithmeticExpression("()")).toThrow();
+    expect(() => evaluateArithmeticExpression("(1 + 2")).toThrow();
+    expect(() => evaluateArithmeticExpression("1 + * 2")).toThrow();
+    expect(() => evaluateArithmeticExpression("1.2.3")).toThrow();
+    expect(() => evaluateArithmeticExpression("alert(1)")).toThrow();
   });
 });

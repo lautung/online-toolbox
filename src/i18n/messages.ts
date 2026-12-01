@@ -112,6 +112,22 @@ export interface Messages {
     readonly body: string;
     readonly back: string;
   };
+  readonly toolError: {
+    readonly title: string;
+    readonly body: string;
+    readonly fallbackMessage: string;
+    readonly resetTool: string;
+    readonly reloadPage: string;
+  };
+  readonly routeError: {
+    readonly title: string;
+    readonly body: string;
+    readonly retry: string;
+    readonly backHome: string;
+    readonly globalTitle: string;
+    readonly globalBody: string;
+    readonly reloadPage: string;
+  };
   readonly banner: {
     readonly viewInEnglish: string;
     readonly viewInChinese: string;
@@ -222,6 +238,22 @@ const zhCN: Messages = {
     body: "链接可能已失效，返回首页继续浏览。",
     back: "返回工具箱",
   },
+  toolError: {
+    title: "当前工具运行遇到异常。",
+    body: "站点导航与其他工具仍可正常使用；你的输入仅保留在当前浏览器内。",
+    fallbackMessage: "当前工具渲染失败，请重置当前工具或刷新页面重试。",
+    resetTool: "重置当前工具",
+    reloadPage: "刷新页面",
+  },
+  routeError: {
+    title: "页面渲染遇到异常",
+    body: "你可以重试加载当前页面，或返回在线工具箱首页继续浏览。",
+    retry: "重试",
+    backHome: "返回首页",
+    globalTitle: "站点加载遇到异常",
+    globalBody: "请重试或刷新页面；你也可以直接返回首页。",
+    reloadPage: "刷新页面",
+  },
   banner: {
     viewInEnglish: "View this site in English",
     viewInChinese: "以中文浏览本站",
@@ -325,8 +357,8 @@ const en: Messages = {
     viewCategory: "View category",
     backHome: "Back to the toolbox home",
     favorite: "Favorite",
-    favoriteOn: "Remove {title} from favorites",
-    favoriteOff: "Add {title} to favorites",
+    favoriteOn: "Favorite: remove {title} from favorites",
+    favoriteOff: "Favorite: add {title} to favorites",
     workspaceChineseOnly:
       "This tool's workspace interface is currently available in Chinese only. Inputs and files are still processed entirely in your browser.",
   },
@@ -334,6 +366,23 @@ const en: Messages = {
     title: "We couldn't find that page",
     body: "The link may have expired. Head back home to keep browsing.",
     back: "Back to the toolbox",
+  },
+  toolError: {
+    title: "This tool ran into an unexpected error.",
+    body: "Site navigation and other tools remain available; your inputs stay in your browser.",
+    fallbackMessage:
+      "This tool failed to render. Reset the current tool or reload the page to try again.",
+    resetTool: "Reset current tool",
+    reloadPage: "Reload page",
+  },
+  routeError: {
+    title: "Something went wrong while rendering this page",
+    body: "You can try rendering this page again or return to the toolbox home to keep browsing.",
+    retry: "Try again",
+    backHome: "Back to home",
+    globalTitle: "Something went wrong while loading the site",
+    globalBody: "Try again, reload the page, or return to the toolbox home.",
+    reloadPage: "Reload page",
   },
   banner: {
     viewInEnglish: "View this site in English",

@@ -11,6 +11,7 @@ import {
 } from "@/lib/ee-utils";
 // ticket #26：11 类单位换算注册表与 convert 纯函数（单一数据源，UI 只做消费）。
 import { UNIT_CATEGORIES, convert, getUnitCategory } from "@/lib/unit-convert";
+import { evaluateArithmeticExpression } from "@/lib/tool-utils";
 import { CopyButton, ToolError, ToolLabel, errorMessage } from "./shared";
 
 export function FinanceTools({ toolId }: { toolId: string }) {
@@ -91,9 +92,8 @@ function Output({ label, value, error }: { label: string; value: string; error?:
 function ExpressionCalculator() {
   const [expression, setExpression] = useState("(120 + 80) * 1.13");
   const result = useMemo(() => {
-    if (!/^[0-9+\-*/%().\s]+$/u.test(expression)) return "只允许数字、括号和四则运算符";
     try {
-      const value = Function(`"use strict"; return (${expression})`)();
+      const value = evaluateArithmeticExpression(expression);
       return Number.isFinite(value) ? String(Number(value.toFixed(12))) : "结果不是有限数字";
     } catch {
       return "表达式无法计算";

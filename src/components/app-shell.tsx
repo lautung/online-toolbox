@@ -114,7 +114,11 @@ export function AppShell({ children, shell, messages }: AppShellProps) {
           >
             <List aria-hidden="true" size={20} />
           </button>
-          <Link className="brand-area" href={localeHref(locale, "/")}>
+          <Link
+            aria-label={messages.shell.brand}
+            className="brand-area"
+            href={localeHref(locale, "/")}
+          >
             <span className="brand-mark">
               <Toolbox aria-hidden="true" size={21} weight="duotone" />
             </span>

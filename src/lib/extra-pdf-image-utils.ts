@@ -31,15 +31,6 @@ export type ExifInfo = {
   dateTime?: string;
 };
 
-export type ImageInfo = {
-  name: string;
-  type: string;
-  size: number;
-  width: number;
-  height: number;
-  exif: ExifInfo;
-};
-
 const ASCII_GRADIENT = "@%#*+=-:. ";
 
 function clamp(value: number, minimum: number, maximum: number): number {
