@@ -121,6 +121,12 @@ test.describe("home locale hint", () => {
       await page.getByRole("button", { name: "关闭" }).click();
       await expect(hint).toHaveCount(0);
       await expect(page).toHaveURL(/\/$/);
+
+      // 「关闭后不再打扰本次浏览」（spec #93 用户故事 24）：离开首页再回来，
+      // 提示条不应重新出现。这是会话级存储的职责，组件 state 做不到。
+      await page.goto("/tools/bmi");
+      await page.goto("/");
+      await expect(hint).toHaveCount(0);
     } finally {
       await context.close();
     }

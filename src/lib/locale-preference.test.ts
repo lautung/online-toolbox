@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  isLocaleHintDismissed,
+  localeHintDismissedStorageKey,
   localePreferenceStorageKey,
+  markLocaleHintDismissed,
   parseLocalePreference,
   readLocalePreference,
   shouldPromptLocaleSwitch,
@@ -78,5 +81,49 @@ describe("locale preference storage", () => {
     expect(shouldPromptLocaleSwitch("zh-CN", "zh-CN")).toBe(false);
     expect(shouldPromptLocaleSwitch("en", "zh-CN")).toBe(true);
     expect(shouldPromptLocaleSwitch("zh-CN", "en")).toBe(true);
+  });
+});
+
+// 规格（#93 用户故事 24）：关闭提示条后「不再打扰本次浏览」。组件 state 只活到
+// 下一次导航，因此关闭状态必须落在浏览会话级存储里，而不是内存里。
+describe("locale hint dismissal", () => {
+  it("remembers a dismissal for the rest of the session", () => {
+    const { storage } = memoryStorage();
+    expect(isLocaleHintDismissed(storage)).toBe(false);
+
+    markLocaleHintDismissed(storage);
+    expect(isLocaleHintDismissed(storage)).toBe(true);
+    expect(storage.keys()).toEqual([localeHintDismissedStorageKey]);
+  });
+
+  it("keeps the dismissal key separate from the language preference", () => {
+    const { storage } = memoryStorage();
+
+    writeLocalePreference(storage, "en");
+    markLocaleHintDismissed(storage);
+
+    expect(storage.keys().sort()).toEqual(
+      [localeHintDismissedStorageKey, localePreferenceStorageKey].sort()
+    );
+    expect(readLocalePreference(storage)).toBe("en");
+  });
+
+  it("degrades silently when storage throws", () => {
+    const throwing: StorageLike = {
+      getItem: () => {
+        throw new Error("blocked");
+      },
+      setItem: () => {
+        throw new Error("blocked");
+      },
+    };
+
+    expect(isLocaleHintDismissed(throwing)).toBe(false);
+    expect(() => markLocaleHintDismissed(throwing)).not.toThrow();
+  });
+
+  it("treats missing storage as not dismissed", () => {
+    expect(isLocaleHintDismissed(null)).toBe(false);
+    expect(() => markLocaleHintDismissed(null)).not.toThrow();
   });
 });
